@@ -1,0 +1,109 @@
+# Appendix C. References
+
+
+All works below were cited in the text. Legal sources are dated; items marked **\[news report\]** or **\[secondary source\]** in Chapter 12 rest on reporting or commentary rather than a court document I opened.
+
+- Abadi et al. (2016). [Deep Learning with Differential Privacy](https://arxiv.org/abs/1607.00133). CCS.
+- Abbas et al. (2023). [SemDeDup](https://arxiv.org/abs/2303.09540).
+- Alemohammad et al. (2023). [Self-Consuming Generative Models Go MAD](https://arxiv.org/abs/2307.01850).
+- Ardila et al. (2020). [Common Voice: A Massively-Multilingual Speech Corpus](https://arxiv.org/abs/1912.06670). LREC.
+- Aroyo and Welty (2015). [Truth Is a Lie: Crowd Truth and the Seven Myths of Human Annotation](https://doi.org/10.1609/aimag.v36i1.2564). AI Magazine.
+- Bai et al. (2022). [Constitutional AI: Harmlessness from AI Feedback](https://arxiv.org/abs/2212.08073).
+- Bender and Friedman (2018). [Data Statements for NLP](https://aclanthology.org/Q18-1041/). TACL.
+- Bonawitz et al. (2017). [Practical Secure Aggregation for Privacy-Preserving Machine Learning](https://eprint.iacr.org/2017/281). CCS.
+- Broder (1997). [On the Resemblance and Containment of Documents](https://doi.org/10.1109/SEQUEN.1997.666900).
+- Brown et al. (2020). [Language Models are Few-Shot Learners](https://arxiv.org/abs/2005.14165).
+- Buolamwini and Gebru (2018). [Gender Shades](https://proceedings.mlr.press/v81/buolamwini18a.html). FAccT.
+- Carlini et al. (2021). [Extracting Training Data from Large Language Models](https://arxiv.org/abs/2012.07805). USENIX Security.
+- Carlini et al. (2023). [Quantifying Memorization Across Neural Language Models](https://arxiv.org/abs/2202.07646). ICLR.
+- Chen et al. (2024). [Panda-70M](https://arxiv.org/abs/2402.19479). CVPR.
+- Cohen (1960). [A Coefficient of Agreement for Nominal Scales](https://doi.org/10.1177/001316446002000104).
+- Conneau et al. (2020). [Unsupervised Cross-lingual Representation Learning at Scale](https://arxiv.org/abs/1911.02116). ACL.
+- Cui et al. (2023). [UltraFeedback](https://arxiv.org/abs/2310.01377).
+- Dawid and Skene (1979). [Maximum Likelihood Estimation of Observer Error-Rates Using the EM Algorithm](https://doi.org/10.2307/2346806).
+- DeVries et al. (2019). [Does Object Recognition Work for Everyone?](https://arxiv.org/abs/1906.02659)
+- Dodge et al. (2021). [Documenting Large Webtext Corpora: C4](https://arxiv.org/abs/2104.08758). EMNLP.
+- Dwork et al. (2006). [Calibrating Noise to Sensitivity in Private Data Analysis](https://doi.org/10.1007/11681878_14). TCC.
+- Ethayarajh et al. (2024). [KTO: Model Alignment as Prospect Theoretic Optimization](https://arxiv.org/abs/2402.01306).
+- European Data Protection Board (2024). [Opinion 28/2024 on AI models](https://www.edpb.europa.eu/our-work-tools/our-documents/opinion-board-art-64/opinion-282024-certain-data-protection-aspects_en).
+- European Commission (2026). [AI Omnibus enters into force](https://digital-strategy.ec.europa.eu/en/news/ai-omnibus-enters-force).
+- Eyuboglu et al. (2022). [Domino: Discovering Systematic Errors with Cross-Modal Embeddings](https://arxiv.org/abs/2203.14960). ICLR.
+- Gadre et al. (2023). [DataComp](https://arxiv.org/abs/2304.14108). NeurIPS.
+- Gao et al. (2020). [The Pile](https://arxiv.org/abs/2101.00027).
+- Gebru et al. (2021). [Datasheets for Datasets](https://arxiv.org/abs/1803.09010). CACM.
+- Geirhos et al. (2020). [Shortcut Learning in Deep Neural Networks](https://arxiv.org/abs/2004.07780).
+- Gerstgrasser et al. (2024). [Is Model Collapse Inevitable?](https://arxiv.org/abs/2404.01413)
+- Ghorbani and Zou (2019). [Data Shapley](https://arxiv.org/abs/1904.02868). ICML.
+- Gilardi, Alizadeh and Kubli (2023). [ChatGPT Outperforms Crowd Workers for Text-Annotation Tasks](https://doi.org/10.1073/pnas.2305016120). PNAS.
+- Golchin and Surdeanu (2023). [Time Travel in LLMs: Tracing Data Contamination](https://arxiv.org/abs/2308.08493).
+- Grattafiori et al. (2024). [The Llama 3 Herd of Models](https://arxiv.org/abs/2407.21783).
+- Gunasekar et al. (2023). [Textbooks Are All You Need](https://arxiv.org/abs/2306.11644).
+- Guo et al. (2025). [DeepSeek-R1](https://arxiv.org/abs/2501.12948).
+- Hoffmann et al. (2022). [Training Compute-Optimal Large Language Models](https://arxiv.org/abs/2203.15556).
+- Jain et al. (2024). [LiveCodeBench](https://arxiv.org/abs/2403.07974).
+- Joulin et al. (2016). [Bag of Tricks for Efficient Text Classification](https://arxiv.org/abs/1607.01759).
+- Kaplan et al. (2020). [Scaling Laws for Neural Language Models](https://arxiv.org/abs/2001.08361).
+- Kapoor and Narayanan (2023). [Leakage and the Reproducibility Crisis in ML-based Science](https://doi.org/10.1016/j.patter.2023.100804). Patterns.
+- Khazatsky et al. (2024). [DROID](https://arxiv.org/abs/2403.12945).
+- Kocetkov et al. (2022). [The Stack](https://arxiv.org/abs/2211.15533).
+- Koh and Liang (2017). [Understanding Black-box Predictions via Influence Functions](https://arxiv.org/abs/1703.04730). ICML.
+- Landis and Koch (1977). [The Measurement of Observer Agreement for Categorical Data](https://doi.org/10.2307/2529310).
+- Lee et al. (2022). [Deduplicating Training Data Makes Language Models Better](https://arxiv.org/abs/2107.06499). ACL.
+- Li et al. (2024). [DataComp-LM](https://arxiv.org/abs/2406.11794).
+- Lightman et al. (2023). [Let’s Verify Step by Step](https://arxiv.org/abs/2305.20050).
+- Liu et al. (2024). [RegMix](https://arxiv.org/abs/2407.01492).
+- Longpre et al. (2023). [The Flan Collection](https://arxiv.org/abs/2301.13688).
+- Longpre et al. (2023). [The Data Provenance Initiative](https://arxiv.org/abs/2310.16787).
+- Longpre et al. (2024). [Consent in Crisis](https://arxiv.org/abs/2407.14933).
+- Lozhkov et al. (2024). [StarCoder 2 and The Stack v2](https://arxiv.org/abs/2402.19173).
+- McMahan et al. (2017). [Communication-Efficient Learning of Deep Networks from Decentralized Data](https://arxiv.org/abs/1602.05629). AISTATS.
+- Muennighoff et al. (2023). [Scaling Data-Constrained Language Models](https://arxiv.org/abs/2305.16264). NeurIPS.
+- Narayanan and Shmatikov (2008). [Robust De-anonymization of Large Sparse Datasets](https://doi.org/10.1109/SP.2008.33). IEEE S&P.
+- Nasr et al. (2023). [Scalable Extraction of Training Data from (Production) Language Models](https://arxiv.org/abs/2311.17035).
+- Northcutt, Athalye and Mueller (2021). [Pervasive Label Errors in Test Sets](https://arxiv.org/abs/2103.14749). NeurIPS Datasets and Benchmarks.
+- Northcutt, Jiang and Chuang (2021). [Confident Learning](https://arxiv.org/abs/1911.00068). JAIR.
+- Open X-Embodiment Collaboration (2023). [Open X-Embodiment](https://arxiv.org/abs/2310.08864).
+- Oren et al. (2023). [Proving Test Set Contamination in Black Box Language Models](https://arxiv.org/abs/2310.17623).
+- Ouyang et al. (2022). [Training Language Models to Follow Instructions with Human Feedback](https://arxiv.org/abs/2203.02155).
+- Penedo et al. (2023). [The RefinedWeb Dataset](https://arxiv.org/abs/2306.01116).
+- Penedo et al. (2024). [The FineWeb Datasets](https://arxiv.org/abs/2406.17557).
+- Petrov et al. (2023). [Language Model Tokenizers Introduce Unfairness Between Languages](https://arxiv.org/abs/2305.15425).
+- Pushkarna, Zaldivar and Kjartansson (2022). [Data Cards](https://arxiv.org/abs/2204.01075). FAccT.
+- Radford et al. (2022). [Robust Speech Recognition via Large-Scale Weak Supervision](https://arxiv.org/abs/2212.04356).
+- Rae et al. (2021). [Scaling Language Models: Gopher](https://arxiv.org/abs/2112.11446).
+- Rafailov et al. (2023). [Direct Preference Optimization](https://arxiv.org/abs/2305.18290).
+- Raffel et al. (2020). [Exploring the Limits of Transfer Learning with a Unified Text-to-Text Transformer (C4)](https://arxiv.org/abs/1910.10683). JMLR.
+- Ratner et al. (2017). [Snorkel](https://arxiv.org/abs/1711.10160). VLDB.
+- Rocher, Hendrickx and de Montjoye (2019). [Estimating the Success of Re-identifications](https://doi.org/10.1038/s41467-019-10933-3). Nature Communications.
+- Sagawa et al. (2020). [Distributionally Robust Neural Networks (Waterbirds)](https://arxiv.org/abs/1911.08731). ICLR.
+- Sainz et al. (2023). [NLP Evaluation in Trouble](https://arxiv.org/abs/2310.18018).
+- Sambasivan et al. (2021). [Data Cascades in High-Stakes AI](https://dl.acm.org/doi/10.1145/3411764.3445518). CHI.
+- Schuhmann et al. (2022). [LAION-5B](https://arxiv.org/abs/2210.08402). NeurIPS.
+- Settles (2009). [Active Learning Literature Survey](https://burrsettles.com/pub/settles.activelearning.pdf).
+- Shankar et al. (2017). [No Classification without Representation](https://arxiv.org/abs/1711.08536).
+- Sharma et al. (2023). [Towards Understanding Sycophancy in Language Models](https://arxiv.org/abs/2310.13548).
+- Shi et al. (2023). [Detecting Pretraining Data from Large Language Models](https://arxiv.org/abs/2310.16789).
+- Shokri et al. (2017). [Membership Inference Attacks against Machine Learning Models](https://arxiv.org/abs/1610.05820). IEEE S&P.
+- Shumailov et al. (2024). [AI Models Collapse When Trained on Recursively Generated Data](https://doi.org/10.1038/s41586-024-07566-y). Nature.
+- Singhal et al. (2023). [A Long Way to Go: Length Correlations in RLHF](https://arxiv.org/abs/2310.03716).
+- Snow et al. (2008). [Cheap and Fast, But is it Good?](https://aclanthology.org/D08-1027/) EMNLP.
+- Soldaini et al. (2024). [Dolma](https://arxiv.org/abs/2402.00159). ACL.
+- Sorscher et al. (2022). [Beyond Neural Scaling Laws: Beating Power Law Scaling via Data Pruning](https://arxiv.org/abs/2206.14486). NeurIPS.
+- Srivastava et al. (2022). [Beyond the Imitation Game (BIG-bench)](https://arxiv.org/abs/2206.04615).
+- Stadler, Oprisanu and Troncoso (2022). [Synthetic Data: Anonymisation Groundhog Day](https://arxiv.org/abs/2011.07018). USENIX Security.
+- Sweeney (2000). [Simple Demographics Often Identify People Uniquely](https://dataprivacylab.org/projects/identifiability/paper1.pdf).
+- Sweeney (2002). [k-Anonymity: A Model for Protecting Privacy](https://doi.org/10.1142/S0218488502001648).
+- Thomson Reuters v. ROSS Intelligence (3rd Cir., Sept 30, 2026). [Opinion](http://ca3.uscourts.gov/opinarch/252153p.pdf).
+- Bartz v. Anthropic (N.D. Cal., July 20, 2026). [Order granting final approval](https://law.justia.com/cases/federal/district-courts/california/candce/4:2024cv05417/434709/680/).
+- Tobin et al. (2017). [Domain Randomization for Transferring Deep Neural Networks from Simulation to the Real World](https://arxiv.org/abs/1703.06907). IROS.
+- UK Government (2026). [Report on Copyright and Artificial Intelligence](https://www.gov.uk/government/publications/report-and-impact-assessment-on-copyright-and-artificial-intelligence/report-on-copyright-and-artificial-intelligence).
+- Veselovsky, Ribeiro and West (2023). [Artificial Artificial Artificial Intelligence](https://arxiv.org/abs/2306.07899).
+- Villalobos et al. (2024). [Will We Run Out of Data?](https://arxiv.org/abs/2211.04325)
+- Wang et al. (2023). [Self-Instruct](https://arxiv.org/abs/2212.10560). ACL.
+- Xie et al. (2023). [DoReMi](https://arxiv.org/abs/2305.10429). NeurIPS.
+- Zech et al. (2018). [Variable Generalization Performance of a Deep Learning Model to Detect Pneumonia](https://doi.org/10.1371/journal.pmed.1002683). PLOS Medicine.
+- Zelikman et al. (2022). [STaR: Bootstrapping Reasoning with Reasoning](https://arxiv.org/abs/2203.14465). NeurIPS.
+- Zha et al. (2023). [Data-centric Artificial Intelligence: A Survey](https://arxiv.org/abs/2303.10158).
+- Zhang et al. (2024). [A Careful Examination of LLM Performance on Grade School Arithmetic (GSM1k)](https://arxiv.org/abs/2405.00332).
+- Zhou et al. (2023). [LIMA: Less Is More for Alignment](https://arxiv.org/abs/2305.11206).
+- Zhu, Liu and Han (2019). [Deep Leakage from Gradients](https://arxiv.org/abs/1906.08935). NeurIPS.
