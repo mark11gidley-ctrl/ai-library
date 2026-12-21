@@ -6,120 +6,65 @@ hide:
 
 # The AI Library
 
-<p class="lead">Eleven practitioner books on artificial intelligence, from the mathematics underneath every model to building, evaluating and governing real systems. Free to read, searchable, and written for students, engineers and researchers.</p>
+<p class="lead">Practitioner books on artificial intelligence and programming, from the mathematics underneath every model and the code underneath every program to building, evaluating and governing real systems. Free to read, searchable, and written for students, engineers and researchers.</p>
 
-<div class="stats"><span><b>11</b> books</span><span><b>192</b> chapters and appendices</span><span>Edition of <b>December 2026</b></span></div>
+<div class="stats"><span><b>16</b> books</span><span><b>2</b> shelves</span><span><b>291</b> chapters and appendices</span><span>Edition of <b>December 2026</b></span></div>
 
-[New here? Start with the library guide](guide.md){ .md-button }
+## Shelves
 
-## Foundations
+<div class="grid cards shelves" markdown>
 
-<div class="grid cards" markdown>
-
--   **[The AI Specialist’s Handbook](books/ai-specialists-handbook/index.md)**
+-   **[AI books](ai/index.md)**
 
     ---
 
-    The core map of the field: mathematics, tooling, machine learning, deep learning, LLMs, vision, RL, evaluation, MLOps, safety, ethics, research and careers.
+    Artificial intelligence from the mathematics up: models, data, hardware, agents, research and safety.
 
-    <small>18 chapters and appendices</small>
+    <small>11 books · 192 chapters and appendices</small>
 
--   **[Mathematics for AI: A Workbook](books/mathematics-for-ai/index.md)**
+    **Foundations**
+
+    - [The AI Specialist's Handbook](books/ai-specialists-handbook/index.md)
+    - [Mathematics for AI: A Workbook](books/mathematics-for-ai/index.md)
+    - [AI Research Methods](books/ai-research-methods/index.md)
+
+    **Models and methods**
+
+    - [Large Language Models in Depth](books/large-language-models/index.md)
+    - [Computer Vision and Multimodal AI](books/computer-vision-multimodal/index.md)
+    - [Reinforcement Learning](books/reinforcement-learning/index.md)
+    - [AI Agents and Autonomous Systems](books/ai-agents/index.md)
+
+    **Engineering**
+
+    - [Building AI Systems](books/building-ai-systems/index.md)
+    - [Data for AI](books/data-for-ai/index.md)
+    - [AI Hardware and Efficient On-Device AI](books/ai-hardware-on-device/index.md)
+
+    **Responsibility**
+
+    - [AI Safety and Governance](books/ai-safety-governance/index.md)
+
+    [Browse the AI books :material-arrow-right:](ai/index.md)
+
+-   **[Coding books](coding/index.md)**
 
     ---
 
-    Linear algebra, calculus, probability, statistics, optimization and information theory, taught through worked problems and checked solutions.
+    Programming from first principles: Python, algorithms, software design, developer tools and how computers work.
 
-    <small>10 chapters and appendices</small>
+    <small>5 books · 99 chapters and appendices</small>
 
--   **[AI Research Methods: A Practitioner’s Handbook](books/ai-research-methods/index.md)**
+    **General programming**
 
-    ---
+    - [Programming Fundamentals with Python](coding/programming-fundamentals-python/index.md)
+    - [Data Structures and Algorithms](coding/data-structures-and-algorithms/index.md)
+    - [Clean Code and Software Design](coding/clean-code-and-software-design/index.md)
+    - [The Developer's Toolkit](coding/developers-toolkit/index.md)
+    - [How Computers Work: A Practical Guide Through C](coding/how-computers-work-c/index.md)
 
-    How to read papers, design experiments, run sound statistics, reproduce results and write and publish research in AI.
-
-    <small>15 chapters and appendices</small>
+    [Browse the Coding books :material-arrow-right:](coding/index.md)
 
 </div>
 
-## Models and methods
-
-<div class="grid cards" markdown>
-
--   **[Large Language Models in Depth](books/large-language-models/index.md)**
-
-    ---
-
-    Transformers, tokenization, pretraining, scaling, post-training, inference, retrieval, evaluation and interpretability of LLMs.
-
-    <small>21 chapters and appendices</small>
-
--   **[Computer Vision and Multimodal AI: A Practitioner’s Guide](books/computer-vision-multimodal/index.md)**
-
-    ---
-
-    Image models from CNNs to vision transformers, detection, segmentation, generative vision and vision-language models.
-
-    <small>17 chapters and appendices</small>
-
--   **[Reinforcement Learning: From Foundations to the Frontier](books/reinforcement-learning/index.md)**
-
-    ---
-
-    From bandits and MDPs through deep RL, PPO and SAC, offline and multi-agent RL, robotics and RL for language models.
-
-    <small>16 chapters and appendices</small>
-
--   **[AI Agents and Autonomous Systems](books/ai-agents/index.md)**
-
-    ---
-
-    Designing, building, evaluating and governing agentic AI: tools, planning, memory, multi-agent systems and safety.
-
-    <small>22 chapters and appendices</small>
-
-</div>
-
-## Engineering
-
-<div class="grid cards" markdown>
-
--   **[Building AI Systems: A Practical Engineering Guide](books/building-ai-systems/index.md)**
-
-    ---
-
-    A practical engineering guide to shipping AI products: architecture, retrieval, evaluation, cost, reliability and security.
-
-    <small>18 chapters and appendices</small>
-
--   **[Data for AI: A Practitioner’s Guide](books/data-for-ai/index.md)**
-
-    ---
-
-    Collecting, cleaning, labeling, filtering, governing and evaluating the data that models are trained and tested on.
-
-    <small>17 chapters and appendices</small>
-
--   **[AI Hardware and Efficient On-Device AI](books/ai-hardware-on-device/index.md)**
-
-    ---
-
-    GPUs, accelerators, memory and interconnects, quantization and compression, and running models on phones, wearables and AR devices.
-
-    <small>20 chapters and appendices</small>
-
-</div>
-
-## Responsibility
-
-<div class="grid cards" markdown>
-
--   **[AI Safety and Governance: A Practitioner’s Handbook](books/ai-safety-governance/index.md)**
-
-    ---
-
-    Alignment, evaluations, red teaming, interpretability, risk management, regulation and governance in practice.
-
-    <small>18 chapters and appendices</small>
-
-</div>
+[New to AI? Start with the library guide](guide.md){ .md-button }

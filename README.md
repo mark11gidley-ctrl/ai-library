@@ -1,6 +1,8 @@
 # The AI Library
 
-Eleven practitioner books on artificial intelligence by Mark Gidley, published as one searchable website.
+Practitioner books on artificial intelligence and programming by Mark Gidley, published as one searchable website.
+
+AI books:
 
 | # | Book |
 | --- | --- |
@@ -16,13 +18,30 @@ Eleven practitioner books on artificial intelligence by Mark Gidley, published a
 | 10 | AI Hardware and Efficient On-Device AI |
 | 11 | AI Safety and Governance: A Practitioner's Handbook |
 
-Site: https://mark11gidley-ctrl.github.io/ai-library/ (once GitHub Pages is turned on)
+Coding books are listed in `CODING_BOOKS` in `scripts/build_docs.py`.
+
+Site: https://mark11gidley-ctrl.github.io/ai-library/
 
 ## How it is built
 
+The site has two shelves, each with its own tab and landing page:
+
+| Shelf | Source files | Pages | Landing page |
+| --- | --- | --- | --- |
+| AI books | `books_src/*.md` | `docs/books/<slug>/` | `docs/ai/index.md` |
+| Coding books | `books_src/coding/*.md` | `docs/coding/<slug>/` | `docs/coding/index.md` |
+
+Coding books sit in two groups, General programming and Game development. A shelf or group with no books is left off the site.
+
 - `books_src/` holds each book as one Markdown file, exported from its Claude Doc.
-- `scripts/build_docs.py` splits every book into one page per chapter, turns equations into MathJax, restores the two diagrams from `docs/assets/diagrams/`, and writes the home page and `mkdocs.yml` navigation.
-- `scripts/verify_content.py` checks that every line of every book reached the site.
+- `scripts/build_docs.py` splits every book into one page per chapter, turns equations into MathJax, restores the two diagrams from `docs/assets/diagrams/`, and writes the home page, both shelf pages and the `mkdocs.yml` navigation. It tracks code fences the CommonMark way, so a ```` fence can show ``` lines inside it, and it shows `<placeholder>` text in prose instead of letting the browser hide it.
+- `scripts/verify_content.py` checks that every line of every book on both shelves reached the site.
+
+## Adding a book
+
+1. Export the book's Claude Doc as Markdown into `books_src/` (AI) or `books_src/coding/` (Coding). The file starts with `# Title`, and each `## ` heading becomes its own page.
+2. Add an entry to `AI_BOOKS` or `CODING_BOOKS` in `scripts/build_docs.py`: file name, URL slug, short menu title, one-sentence blurb, and group.
+3. Build and verify locally (below), then push to `main`.
 - The site uses [MkDocs](https://www.mkdocs.org/) with the [Material](https://squidfunk.github.io/mkdocs-material/) theme, with built-in search, dark mode and code copy buttons.
 
 ## Build locally

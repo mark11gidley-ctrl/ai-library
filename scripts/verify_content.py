@@ -1,6 +1,8 @@
 #!/usr/bin/env python3
 """Check that no book lost content on the way to the site.
 
+Covers every book on every shelf (AI books and Coding books).
+
 1. Every non-empty source line (outside the title and the two diagram captions)
    must appear, after the known rewrites, in that book's generated markdown.
 2. Every source word must appear in the built HTML for that book, with counts
@@ -22,8 +24,10 @@ problems = 0
 
 
 def words(text):
-    # Treat an escaped newline in code ("\\nreturn") the way the highlighter splits it.
-    text = text.replace("\\n", " ")
+    # Code escapes such as "\\nreturn", "\\tfour" or "\\ufeffdate" are split by the
+    # highlighter into an escape and a word, so drop the escape on both sides.
+    text = text.replace("\\\\", " ")
+    text = re.sub(r"\\u[0-9A-Fa-f]{4}|\\[A-Za-z]", " ", text)
     return re.findall(r"[A-Za-z0-9]+", text.lower())
 
 
@@ -33,24 +37,27 @@ def norm_line(line):
     return line
 
 
-for fname, slug, *_ in b.BOOKS:
-    src = (b.SRC / fname).read_text(encoding="utf-8").split("\n")
-    gen_dir = b.BOOKS_DIR / slug
+ALL_BOOKS = [(shelf, fname, slug) for shelf in b.SHELVES for fname, slug, *_ in shelf["books"]]
+
+for shelf, fname, slug in ALL_BOOKS:
+    src = (shelf["src"] / fname).read_text(encoding="utf-8").split("\n")
+    gen_dir = shelf["out"] / slug
     gen_text = "\n".join(p.read_text(encoding="utf-8") for p in sorted(gen_dir.glob("*.md")))
     gen_lines = set()
     for l in gen_text.split("\n"):
         gen_lines.add(norm_line(l))
-        gen_lines.add(norm_line(l.replace("\\{", "{").replace("\\}", "}")))
+        unescaped = l.replace("\\{", "{").replace("\\}", "}").replace("&lt;", "<")
+        gen_lines.add(norm_line(unescaped))
     missing = []
     for line in src[1:]:
         s = line.strip()
-        if not s or s.startswith("```") or s in b.DIAGRAMS:
+        if not s or s.startswith(("```", "~~~")) or s in b.DIAGRAMS:
             continue
         s = norm_line(b.clean_byline(s))
         if s not in gen_lines:
             missing.append(s)
     # Rendered HTML word check
-    site_dir = ROOT / "site" / "books" / slug
+    site_dir = ROOT / "site" / shelf["url"] / slug
     html_text = ""
     for p in sorted(site_dir.rglob("index.html")):
         t = p.read_text(encoding="utf-8")
@@ -58,9 +65,19 @@ for fname, slug, *_ in b.BOOKS:
         body = m.group(1) if m else ""
         body = re.sub(r"<[^>]+>", " ", body)
         html_text += " " + html.unescape(body)
-    # Ordered-list numbers and fence language tags are not visible text in HTML.
-    src_text = "\n".join(re.sub(r"^(\s*)\d+\. ", r"\1", l) for l in src[1:])
-    src_text = re.sub(r"```[a-z]+", "```", src_text)
+    # Ordered-list numbers, fence language tags and raw HTML tags in prose are not
+    # visible text in HTML.
+    prose_tag = re.compile(r"</?(?:%s)\b[^>]*>" % "|".join(sorted(b.HTML_TAGS)), re.I)
+    src_lines, state = [], None
+    for l in src[1:]:
+        state, is_fence = b.fence_step(state, l)
+        if state is None and not is_fence:
+            parts = re.split(r"(`+[^`]*`+)", l)
+            l = "".join(p if p.startswith("`") else prose_tag.sub(" ", p) for p in parts)
+        src_lines.append(re.sub(r"^(\s*)\d+\. ", r"\1", l))
+    src_text = "\n".join(src_lines)
+    src_text = re.sub(r"(```|~~~)[A-Za-z0-9_+-]+", "```", src_text)
+    src_text = src_text.replace("~~~", "")
     src_text = re.sub(r"\]\(<[^>]+>\)|\]\((https?://[^)]+)\)", "]", src_text)  # link targets are not visible text
     src_text = src_text.replace("@Mark Gidley", "Mark Gidley").replace("```latex", "").replace("```", "")
     for cap in b.DIAGRAMS:

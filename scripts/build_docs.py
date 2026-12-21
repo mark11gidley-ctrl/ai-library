@@ -1,7 +1,14 @@
 #!/usr/bin/env python3
-"""Turn the 11 exported book files into an MkDocs Material site.
+"""Turn the exported book files into an MkDocs Material site with two shelves.
 
-Each book becomes a folder under docs/books/<slug>/ with:
+The site has two shelves, each with its own tab, landing page and book list:
+  AI Library  books_src/*.md          -> docs/books/<slug>/   (landing page docs/ai/index.md)
+  Coding      books_src/coding/*.md   -> docs/coding/<slug>/  (landing page docs/coding/index.md)
+
+To add a book, put its exported Markdown in the shelf's source folder and add an
+entry to AI_BOOKS or CODING_BOOKS below. A shelf with no books is left off the site.
+
+Each book becomes a folder with:
   index.md      the book's title page, opening text and table of contents
   NN-<ch>.md    one page per top-level section ("## ...") of the book
 
@@ -19,8 +26,11 @@ ROOT = Path(__file__).resolve().parent.parent
 SRC = ROOT / "books_src"
 DOCS = ROOT / "docs"
 BOOKS_DIR = DOCS / "books"
+CODING_SRC = SRC / "coding"
+CODING_DIR = DOCS / "coding"
 
-BOOKS = [
+# (source file, slug, short title for navigation, blurb for the shelf card, group)
+AI_BOOKS = [
     ("01-handbook.md", "ai-specialists-handbook", "The AI Specialist's Handbook",
      "The core map of the field: mathematics, tooling, machine learning, deep learning, "
      "LLMs, vision, RL, evaluation, MLOps, safety, ethics, research and careers.", "Foundations"),
@@ -55,6 +65,61 @@ BOOKS = [
      "Alignment, evaluations, red teaming, interpretability, risk management, "
      "regulation and governance in practice.", "Responsibility"),
 ]
+AI_GROUPS = ["Foundations", "Models and methods", "Engineering", "Responsibility"]
+
+# Coding books, added here as each one is finished. Files live in books_src/coding/.
+CODING_BOOKS = [
+    ("01-programming-fundamentals-python.md", "programming-fundamentals-python",
+     "Programming Fundamentals with Python",
+     "Learn to program from zero: values, decisions, loops, functions, collections, files, "
+     "classes, testing and debugging, ending with three small projects.", "General programming"),
+    ("02-data-structures-and-algorithms.md", "data-structures-and-algorithms",
+     "Data Structures and Algorithms",
+     "Arrays, linked lists, hash tables, trees, heaps and graphs built from scratch in Python, "
+     "with sorting, greedy methods, dynamic programming and interview technique.",
+     "General programming"),
+    ("03-clean-code-and-software-design.md", "clean-code-and-software-design",
+     "Clean Code and Software Design",
+     "Write code that stays easy to read, test and change: naming, functions, testing, "
+     "refactoring, design principles, patterns, architecture and code review.",
+     "General programming"),
+    ("04-git-command-line-and-developer-tools.md", "developers-toolkit",
+     "The Developer's Toolkit",
+     "The terminal and shell, Git and GitHub, editors, debuggers, profilers, package managers, "
+     "build tools, containers and continuous integration.", "General programming"),
+    ("05-how-computers-work-c.md", "how-computers-work-c",
+     "How Computers Work: A Practical Guide Through C",
+     "Bits, memory, pointers, the CPU, caches, compiling and linking, the operating system, "
+     "threads and networking, explored hands-on in C.", "General programming"),
+]
+CODING_GROUPS = ["General programming", "Game development"]
+
+# Kept for older scripts that read the AI list under its first name.
+BOOKS = AI_BOOKS
+
+SHELVES = [
+    {
+        "key": "ai", "name": "AI books", "src": SRC, "out": BOOKS_DIR, "url": "books",
+        "landing": "ai/index.md", "books": AI_BOOKS, "groups": AI_GROUPS,
+        "title": "AI books",
+        "lead": "Practitioner books on artificial intelligence, from the mathematics underneath "
+                "every model to building, evaluating and governing real systems.",
+        "card": "Artificial intelligence from the mathematics up: models, data, hardware, "
+                "agents, research and safety.",
+        "guide": True,
+    },
+    {
+        "key": "coding", "name": "Coding books", "src": CODING_SRC, "out": CODING_DIR, "url": "coding",
+        "landing": "coding/index.md", "books": CODING_BOOKS, "groups": CODING_GROUPS,
+        "title": "Coding books",
+        "lead": "Practitioner books on programming, from writing your first programs to "
+                "designing clean software, working with developer tools and understanding "
+                "the machine underneath.",
+        "card": "Programming from first principles: Python, algorithms, software design, "
+                "developer tools and how computers work.",
+        "guide": False,
+    },
+]
 
 # Caption lines that the export left where a diagram used to be.
 DIAGRAMS = {
@@ -86,32 +151,75 @@ def escape_braces(line):
                    for p in parts)
 
 
+FENCE_RE = re.compile(r"^( {0,3})(`{3,}|~{3,})(.*)$")
+
+
+def fence_step(state, line):
+    """Track fenced code blocks the way CommonMark does.
+
+    state is None outside a fence, or (char, length) inside one. Returns the new
+    state and whether this line opens or closes a fence. A fence closes only on a
+    run of the same character at least as long as the opener, so a ```` fence can
+    show ``` lines inside it (as a Markdown or Git book often does).
+    """
+    m = FENCE_RE.match(line.rstrip("\n"))
+    if state is None:
+        if m and not (m.group(2)[0] == "`" and "`" in m.group(3)):
+            return (m.group(2)[0], len(m.group(2))), True
+        return None, False
+    if m and m.group(2)[0] == state[0] and len(m.group(2)) >= state[1] and not m.group(3).strip():
+        return None, True
+    return state, False
+
+
+# Raw HTML that a book may legitimately use. Anything else that looks like a tag in
+# prose, such as "git switch <branch>", is shown as text instead of being swallowed.
+HTML_TAGS = {
+    "a", "abbr", "b", "br", "code", "del", "details", "div", "em", "figcaption", "figure",
+    "hr", "i", "img", "ins", "kbd", "li", "mark", "ol", "p", "pre", "s", "small", "span",
+    "strong", "sub", "summary", "sup", "table", "tbody", "td", "th", "thead", "tr", "u", "ul",
+}
+ANGLE_RE = re.compile(r"<(/?)([A-Za-z][^\s>/]*)([^<>]*)>")
+
+
+def escape_angles(line):
+    """Escape <placeholder> text outside inline code so the browser shows it."""
+    def fix(m):
+        name = m.group(2).lower()
+        if name in HTML_TAGS or re.match(r"(https?|mailto|ftp):", m.group(2)) or "@" in m.group(2):
+            return m.group(0)
+        start = m.start()
+        if m.string[max(0, start - 2):start] == "](":  # [text](<url with spaces>)
+            return m.group(0)
+        return "&lt;" + m.group(0)[1:]
+    parts = re.split(r"(`+[^`]*`+)", line)
+    return "".join(p if p.startswith("`") else ANGLE_RE.sub(fix, p) for p in parts)
+
+
 def convert_lines(lines, demote):
     """Fence-aware rewrite: latex fences to $$, headings demoted by `demote` levels."""
     out = []
-    in_fence = False
+    state = None
     fence_is_latex = False
     for line in lines:
         stripped = line.rstrip("\n")
-        if stripped.startswith("```"):
-            if not in_fence:
-                in_fence = True
+        state, is_fence = fence_step(state, stripped)
+        if is_fence:
+            if state is not None:  # opening fence
                 fence_is_latex = stripped.strip() == "```latex"
                 if fence_is_latex:
                     if out and out[-1].strip():
                         out.append("")
                     out.append("$$")
                     continue
-            else:
-                in_fence = False
-                if fence_is_latex:
-                    out.append("$$")
-                    out.append("")
-                    fence_is_latex = False
-                    continue
+            elif fence_is_latex:  # closing a latex fence
+                out.append("$$")
+                out.append("")
+                fence_is_latex = False
+                continue
             out.append(stripped)
             continue
-        if not in_fence:
+        if state is None:
             if stripped in DIAGRAMS:
                 img, alt = DIAGRAMS[stripped]
                 caption = stripped.strip("*")
@@ -126,6 +234,8 @@ def convert_lines(lines, demote):
                 stripped = "#" * level + " " + m.group(2)
             if "{" in stripped or "}" in stripped:
                 stripped = escape_braces(stripped)
+            if "<" in stripped:
+                stripped = escape_angles(stripped)
         out.append(stripped)
     return out
 
@@ -136,11 +246,10 @@ def split_book(text):
     assert lines[0].startswith("# "), "book must start with its title"
     title = lines[0][2:].strip()
     front, sections, cur = [], [], None
-    in_fence = False
+    state = None
     for line in lines[1:]:
-        if line.startswith("```"):
-            in_fence = not in_fence
-        if not in_fence and line.startswith("## "):
+        state, _ = fence_step(state, line)
+        if state is None and line.startswith("## "):
             cur = (line[3:].strip(), [])
             sections.append(cur)
             continue
@@ -153,56 +262,156 @@ def clean_byline(line):
     return line.replace("· @Mark Gidley", "· Mark Gidley")
 
 
+def build_book(src_file, bdir):
+    """Split one book into chapter pages in bdir. Returns (title, [(heading, file)])."""
+    text = src_file.read_text(encoding="utf-8")
+    title, front, sections = split_book(text)
+    bdir.mkdir(parents=True)
+    pages = []
+    used = set()
+    for i, (heading, body) in enumerate(sections, 1):
+        base = f"{i:02d}-{slugify(heading)}"
+        while base in used:
+            base += "-x"
+        used.add(base)
+        md = [f"# {heading}", ""] + convert_lines(body, demote=1)
+        (bdir / f"{base}.md").write_text("\n".join(md).rstrip() + "\n", encoding="utf-8")
+        pages.append((heading, f"{base}.md"))
+    # Book title page
+    idx = [f"# {title}", ""]
+    idx += convert_lines([clean_byline(l) for l in front], demote=0)
+    idx += ["", "## Contents", ""]
+    for heading, fn in pages:
+        idx.append(f"- [{heading}]({fn})")
+    idx += ["", f'[Start reading :material-arrow-right:]({pages[0][1]}){{ .md-button .md-button--primary }}', ""]
+    (bdir / "index.md").write_text("\n".join(idx) + "\n", encoding="utf-8")
+    return title, pages
+
+
 def build():
-    if BOOKS_DIR.exists():
-        shutil.rmtree(BOOKS_DIR)
-    BOOKS_DIR.mkdir(parents=True)
-    nav_books = []
-    for order, (fname, slug, short, blurb, group) in enumerate(BOOKS, 1):
-        text = (SRC / fname).read_text(encoding="utf-8")
-        title, front, sections = split_book(text)
-        bdir = BOOKS_DIR / slug
-        bdir.mkdir()
-        pages = []
-        used = set()
-        for i, (heading, body) in enumerate(sections, 1):
-            base = f"{i:02d}-{slugify(heading)}"
-            while base in used:
-                base += "-x"
-            used.add(base)
-            md = [f"# {heading}", ""] + convert_lines(body, demote=1)
-            (bdir / f"{base}.md").write_text("\n".join(md).rstrip() + "\n", encoding="utf-8")
-            pages.append((heading, f"{base}.md"))
-        # Book title page
-        idx = [f"# {title}", ""]
-        front_conv = convert_lines([clean_byline(l) for l in front], demote=0)
-        idx += front_conv
-        idx += ["", "## Contents", ""]
-        for heading, fn in pages:
-            idx.append(f"- [{heading}]({fn})")
-        idx += ["", f'[Start reading :material-arrow-right:]({pages[0][1]}){{ .md-button .md-button--primary }}', ""]
-        (bdir / "index.md").write_text("\n".join(idx) + "\n", encoding="utf-8")
-        nav_books.append((order, slug, title, short, blurb, group, pages))
-    return nav_books
+    """Build every shelf. Returns the shelves that have books, each with its built books."""
+    built = []
+    for shelf in SHELVES:
+        if shelf["out"].exists():
+            shutil.rmtree(shelf["out"])
+        books = []
+        for order, (fname, slug, short, blurb, group) in enumerate(shelf["books"], 1):
+            assert group in shelf["groups"], f"{slug}: unknown group {group!r}"
+            title, pages = build_book(shelf["src"] / fname, shelf["out"] / slug)
+            books.append((order, slug, title, short, blurb, group, pages))
+        if books:
+            built.append(dict(shelf, built=books))
+    return built
 
 
-def write_nav(nav_books):
-    """Write the nav section of mkdocs.yml from a template."""
+def chapters_label(n):
+    return f"{n} chapter" if n == 1 else f"{n} chapters and appendices"
+
+
+def chapter_count(books):
+    return sum(len(b[6]) for b in books)
+
+
+NUMBER_WORDS = ("zero one two three four five six seven eight nine ten eleven twelve thirteen "
+                "fourteen fifteen sixteen seventeen eighteen nineteen twenty").split()
+
+
+def plural(n, word):
+    count = NUMBER_WORDS[n] if n < len(NUMBER_WORDS) else str(n)
+    return f"{count} {word}" + ("" if n == 1 else "s")
+
+
+def write_nav(shelves):
+    """Write mkdocs.yml: the shared settings from mkdocs.base.yml plus one tab per shelf."""
     tpl = (ROOT / "mkdocs.base.yml").read_text(encoding="utf-8")
-    lines = ["nav:", "  - Home: index.md", "  - Library guide: guide.md"]
-    for _, slug, title, short, _, _, pages in nav_books:
-        lines.append(f'  - "{short}":')
-        lines.append(f'    - "Overview": books/{slug}/index.md')
-        for heading, fn in pages:
-            h = heading.replace('"', '\\"')
-            lines.append(f'    - "{h}": books/{slug}/{fn}')
+    if len(shelves) > 1:
+        tpl = re.sub(r"(?m)^site_description: .*$",
+                     "site_description: Practitioner books on artificial intelligence and "
+                     "programming, free to read and searchable.", tpl)
+    lines = ["nav:", "  - Home: index.md"]
+    for shelf in shelves:
+        lines.append(f'  - "{shelf["name"]}":')
+        lines.append(f'    - {shelf["landing"]}')
+        if shelf["guide"]:
+            lines.append("    - Library guide: guide.md")
+        grouped = shelf["key"] != "ai"  # coding books sit under group headings in the menu
+        for group in shelf["groups"]:
+            books = [b for b in shelf["built"] if b[5] == group]
+            if not books:
+                continue
+            ind = "    "
+            if grouped:
+                lines.append(f'    - "{group}":')
+                ind = "      "
+            for _, slug, title, short, _, _, pages in books:
+                lines.append(f'{ind}- "{short}":')
+                lines.append(f'{ind}  - "Overview": {shelf["url"]}/{slug}/index.md')
+                for heading, fn in pages:
+                    h = heading.replace('"', '\\"')
+                    lines.append(f'{ind}  - "{h}": {shelf["url"]}/{slug}/{fn}')
     (ROOT / "mkdocs.yml").write_text(tpl.rstrip() + "\n\n" + "\n".join(lines) + "\n", encoding="utf-8")
 
 
-def write_home(nav_books):
-    groups = {}
-    for b in nav_books:
-        groups.setdefault(b[5], []).append(b)
+def card(link, title, blurb, pages):
+    return [
+        f"-   **[{title}]({link})**",
+        "",
+        "    ---",
+        "",
+        f"    {blurb}",
+        "",
+        f"    <small>{chapters_label(len(pages))}</small>",
+        "",
+    ]
+
+
+def write_shelf(shelf):
+    """Write a shelf's landing page: its books as cards under their group headings."""
+    books = shelf["built"]
+    page = DOCS / shelf["landing"]
+    page.parent.mkdir(parents=True, exist_ok=True)
+    out = [
+        "---",
+        "hide:",
+        "  - toc",
+        "---",
+        "",
+        f"# {shelf['title']}",
+        "",
+        f'<p class="lead">{shelf["lead"]}</p>',
+        "",
+        f'<div class="stats"><span><b>{len(books)}</b> {"book" if len(books) == 1 else "books"}</span>'
+        f'<span><b>{chapter_count(books)}</b> {chapters_label(chapter_count(books)).split(" ", 1)[1]}</span>'
+        '<span>Edition of <b>December 2026</b></span></div>',
+        "",
+    ]
+    if shelf["guide"]:
+        out += ["[New here? Start with the library guide](../guide.md){ .md-button }", ""]
+    for group in shelf["groups"]:
+        group_books = [b for b in books if b[5] == group]
+        if not group_books:
+            continue
+        out += [f"## {group}", "", '<div class="grid cards" markdown>', ""]
+        for _, slug, title, _, blurb, _, pages in group_books:
+            out += card(f"../{shelf['url']}/{slug}/index.md", title, blurb, pages)
+        out += ["</div>", ""]
+    page.write_text("\n".join(out), encoding="utf-8")
+
+
+def write_home(shelves):
+    """Write the home page: one card per shelf, each listing its books."""
+    total_books = sum(len(s["built"]) for s in shelves)
+    total_pages = sum(chapter_count(s["built"]) for s in shelves)
+    if len(shelves) > 1:
+        lead = ("Practitioner books on artificial intelligence and programming, from the "
+                "mathematics underneath every model and the code underneath every program to "
+                "building, evaluating and governing real systems. Free to read, searchable, "
+                "and written for students, engineers and researchers.")
+    else:
+        lead = (f"{plural(total_books, 'practitioner book').capitalize()} on artificial "
+                "intelligence, from the mathematics underneath every model to building, "
+                "evaluating and governing real systems. Free to read, searchable, and written "
+                "for students, engineers and researchers.")
     out = [
         "---",
         "hide:",
@@ -212,36 +421,51 @@ def write_home(nav_books):
         "",
         "# The AI Library",
         "",
-        '<p class="lead">Eleven practitioner books on artificial intelligence, from the mathematics '
-        "underneath every model to building, evaluating and governing real systems. "
-        "Free to read, searchable, and written for students, engineers and researchers.</p>",
+        f'<p class="lead">{lead}</p>',
         "",
-        f'<div class="stats"><span><b>{len(nav_books)}</b> books</span>'
-        f'<span><b>{sum(len(b[6]) for b in nav_books)}</b> chapters and appendices</span>'
+        f'<div class="stats"><span><b>{total_books}</b> books</span>'
+        + (f'<span><b>{len(shelves)}</b> shelves</span>' if len(shelves) > 1 else "")
+        + f'<span><b>{total_pages}</b> chapters and appendices</span>'
         '<span>Edition of <b>December 2026</b></span></div>',
         "",
-        "[New here? Start with the library guide](guide.md){ .md-button }",
+        "## Shelves",
+        "",
+        '<div class="grid cards shelves" markdown>',
         "",
     ]
-    for group in ["Foundations", "Models and methods", "Engineering", "Responsibility"]:
-        out += [f"## {group}", "", '<div class="grid cards" markdown>', ""]
-        for order, slug, title, short, blurb, _, pages in groups[group]:
-            out += [
-                f"-   **[{title}](books/{slug}/index.md)**",
-                "",
-                "    ---",
-                "",
-                f"    {blurb}",
-                "",
-                f"    <small>{len(pages)} chapters and appendices</small>",
-                "",
-            ]
-        out += ["</div>", ""]
+    for shelf in shelves:
+        books = shelf["built"]
+        out += [
+            f"-   **[{shelf['name']}]({shelf['landing']})**",
+            "",
+            "    ---",
+            "",
+            f"    {shelf['card']}",
+            "",
+            f"    <small>{len(books)} {'book' if len(books) == 1 else 'books'} · {chapters_label(chapter_count(books))}</small>",
+            "",
+        ]
+        for group in shelf["groups"]:
+            group_books = [b for b in books if b[5] == group]
+            if not group_books:
+                continue
+            out += [f"    **{group}**", ""]
+            for _, slug, title, short, _, _, _ in group_books:
+                out.append(f"    - [{short}]({shelf['url']}/{slug}/index.md)")
+            out.append("")
+        out += [f"    [Browse the {shelf['name']} :material-arrow-right:]({shelf['landing']})", ""]
+    out += ["</div>", ""]
+    if any(s["guide"] for s in shelves):
+        label = "New to AI? Start with the library guide" if len(shelves) > 1 else "New here? Start with the library guide"
+        out += [f"[{label}](guide.md){{ .md-button }}", ""]
     (DOCS / "index.md").write_text("\n".join(out), encoding="utf-8")
 
 
 if __name__ == "__main__":
-    nav = build()
-    write_nav(nav)
-    write_home(nav)
-    print(f"Built {len(nav)} books, {sum(len(b[6]) for b in nav)} pages")
+    shelves = build()
+    write_nav(shelves)
+    for shelf in shelves:
+        write_shelf(shelf)
+    write_home(shelves)
+    for shelf in shelves:
+        print(f"{shelf['name']}: {len(shelf['built'])} books, {chapter_count(shelf['built'])} pages")

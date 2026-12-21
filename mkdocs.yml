@@ -1,5 +1,5 @@
 site_name: The AI Library
-site_description: Eleven practitioner books on artificial intelligence, from mathematics to agents, safety and hardware.
+site_description: Practitioner books on artificial intelligence and programming, free to read and searchable.
 site_author: Mark Gidley
 site_url: https://mark11gidley-ctrl.github.io/ai-library/
 repo_url: https://github.com/mark11gidley-ctrl/ai-library
@@ -33,6 +33,7 @@ theme:
         icon: material/weather-sunny
         name: Switch to light mode
   features:
+    - navigation.tabs
     - navigation.indexes
     - navigation.footer
     - navigation.top
@@ -89,218 +90,332 @@ extra:
 
 nav:
   - Home: index.md
-  - Library guide: guide.md
-  - "The AI Specialist's Handbook":
-    - "Overview": books/ai-specialists-handbook/index.md
-    - "Preface: how to use this book": books/ai-specialists-handbook/01-preface-how-to-use-this-book.md
-    - "Part I: Mathematical foundations": books/ai-specialists-handbook/02-part-i-mathematical-foundations.md
-    - "Part II: Programming and tooling": books/ai-specialists-handbook/03-part-ii-programming-and-tooling.md
-    - "Part III: Classical machine learning": books/ai-specialists-handbook/04-part-iii-classical-machine-learning.md
-    - "Part IV: Deep learning fundamentals": books/ai-specialists-handbook/05-part-iv-deep-learning-fundamentals.md
-    - "Part V: Transformers and large language models": books/ai-specialists-handbook/06-part-v-transformers-and-large-language-models.md
-    - "Part VI: Computer vision, speech and multimodal models": books/ai-specialists-handbook/07-part-vi-computer-vision-speech-and-multimodal-models.md
-    - "Part VII: Reinforcement learning": books/ai-specialists-handbook/08-part-vii-reinforcement-learning.md
-    - "Part VIII: Generative models": books/ai-specialists-handbook/09-part-viii-generative-models.md
-    - "Part IX: Evaluation and benchmarks": books/ai-specialists-handbook/10-part-ix-evaluation-and-benchmarks.md
-    - "Part X: ML engineering and MLOps": books/ai-specialists-handbook/11-part-x-ml-engineering-and-mlops.md
-    - "Part XI: AI safety, alignment and interpretability": books/ai-specialists-handbook/12-part-xi-ai-safety-alignment-and-interpretability.md
-    - "Part XII: Ethics, law and policy": books/ai-specialists-handbook/13-part-xii-ethics-law-and-policy.md
-    - "Part XIII: Research skills": books/ai-specialists-handbook/14-part-xiii-research-skills.md
-    - "Part XIV: Careers and specialization paths": books/ai-specialists-handbook/15-part-xiv-careers-and-specialization-paths.md
-    - "Appendix A: Foundational papers, textbooks and courses": books/ai-specialists-handbook/16-appendix-a-foundational-papers-textbooks-and-courses.md
-    - "Appendix B: Glossary": books/ai-specialists-handbook/17-appendix-b-glossary.md
-    - "Sources and verification": books/ai-specialists-handbook/18-sources-and-verification.md
-  - "Mathematics for AI: A Workbook":
-    - "Overview": books/mathematics-for-ai/index.md
-    - "How to use this workbook": books/mathematics-for-ai/01-how-to-use-this-workbook.md
-    - "Prerequisites": books/mathematics-for-ai/02-prerequisites.md
-    - "Notation": books/mathematics-for-ai/03-notation.md
-    - "Chapter 1: Linear algebra": books/mathematics-for-ai/04-chapter-1-linear-algebra.md
-    - "Chapter 2: Calculus and matrix calculus": books/mathematics-for-ai/05-chapter-2-calculus-and-matrix-calculus.md
-    - "Chapter 3: Probability and statistics": books/mathematics-for-ai/06-chapter-3-probability-and-statistics.md
-    - "Chapter 4: Optimization": books/mathematics-for-ai/07-chapter-4-optimization.md
-    - "Chapter 5: Information theory": books/mathematics-for-ai/08-chapter-5-information-theory.md
-    - "Chapter 6: The mathematics behind key models": books/mathematics-for-ai/09-chapter-6-the-mathematics-behind-key-models.md
-    - "Appendix: Formula sheet and core library": books/mathematics-for-ai/10-appendix-formula-sheet-and-core-library.md
-  - "AI Research Methods":
-    - "Overview": books/ai-research-methods/index.md
-    - "Preface": books/ai-research-methods/01-preface.md
-    - "Chapter 1. How AI Research Works": books/ai-research-methods/02-chapter-1-how-ai-research-works.md
-    - "Chapter 2. Reading Papers and Reviewing the Literature": books/ai-research-methods/03-chapter-2-reading-papers-and-reviewing-the-literature.md
-    - "Chapter 3. Finding and Choosing Research Problems": books/ai-research-methods/04-chapter-3-finding-and-choosing-research-problems.md
-    - "Chapter 4. Research Questions and Hypotheses": books/ai-research-methods/05-chapter-4-research-questions-and-hypotheses.md
-    - "Chapter 5. Experiment Design": books/ai-research-methods/06-chapter-5-experiment-design.md
-    - "Chapter 6. Datasets and Benchmarks": books/ai-research-methods/07-chapter-6-datasets-and-benchmarks.md
-    - "Chapter 7. Reproducibility": books/ai-research-methods/08-chapter-7-reproducibility.md
-    - "Chapter 8. Writing a Strong Paper": books/ai-research-methods/09-chapter-8-writing-a-strong-paper.md
-    - "Chapter 9. Submitting, Rebuttals and Reviewing": books/ai-research-methods/10-chapter-9-submitting-rebuttals-and-reviewing.md
-    - "Chapter 10. Research Ethics and Responsible Disclosure": books/ai-research-methods/11-chapter-10-research-ethics-and-responsible-disclosure.md
-    - "Chapter 11. Presenting and Communicating Results": books/ai-research-methods/12-chapter-11-presenting-and-communicating-results.md
-    - "Chapter 12. Independent Research Without Big Compute": books/ai-research-methods/13-chapter-12-independent-research-without-big-compute.md
-    - "Chapter 13. Templates and Checklists": books/ai-research-methods/14-chapter-13-templates-and-checklists.md
-    - "References and Further Reading": books/ai-research-methods/15-references-and-further-reading.md
-  - "Large Language Models in Depth":
-    - "Overview": books/large-language-models/index.md
-    - "Preface": books/large-language-models/01-preface.md
-    - "Chapter 1. From n-grams to transformers": books/large-language-models/02-chapter-1-from-n-grams-to-transformers.md
-    - "Chapter 2. Tokenization": books/large-language-models/03-chapter-2-tokenization.md
-    - "Chapter 3. Embeddings and positional information": books/large-language-models/04-chapter-3-embeddings-and-positional-information.md
-    - "Chapter 4. Attention and the transformer block": books/large-language-models/05-chapter-4-attention-and-the-transformer-block.md
-    - "Chapter 5. Architecture variants": books/large-language-models/06-chapter-5-architecture-variants.md
-    - "Chapter 6. Pretraining data and curation": books/large-language-models/07-chapter-6-pretraining-data-and-curation.md
-    - "Chapter 7. Training at scale": books/large-language-models/08-chapter-7-training-at-scale.md
-    - "Chapter 8. Scaling laws": books/large-language-models/09-chapter-8-scaling-laws.md
-    - "Chapter 9. Post-training": books/large-language-models/10-chapter-9-post-training.md
-    - "Chapter 10. Reasoning and test-time compute": books/large-language-models/11-chapter-10-reasoning-and-test-time-compute.md
-    - "Chapter 11. Multimodality": books/large-language-models/12-chapter-11-multimodality.md
-    - "Chapter 12. Inference": books/large-language-models/13-chapter-12-inference.md
-    - "Chapter 13. Evaluation": books/large-language-models/14-chapter-13-evaluation.md
-    - "Chapter 14. Interpretability basics": books/large-language-models/15-chapter-14-interpretability-basics.md
-    - "Chapter 15. Known limitations and failure modes": books/large-language-models/16-chapter-15-known-limitations-and-failure-modes.md
-    - "Chapter 16. The frontier as of late 2026": books/large-language-models/17-chapter-16-the-frontier-as-of-late-2026.md
-    - "Appendix A. Key equations": books/large-language-models/18-appendix-a-key-equations.md
-    - "Appendix B. Glossary": books/large-language-models/19-appendix-b-glossary.md
-    - "Appendix C. Core reading list": books/large-language-models/20-appendix-c-core-reading-list.md
-    - "About the sources": books/large-language-models/21-about-the-sources.md
-  - "Computer Vision and Multimodal AI":
-    - "Overview": books/computer-vision-multimodal/index.md
-    - "Preface": books/computer-vision-multimodal/01-preface.md
-    - "Chapter 1. Image formation and classical vision foundations": books/computer-vision-multimodal/02-chapter-1-image-formation-and-classical-vision-foundations.md
-    - "Chapter 2. Convolutional neural networks and key architectures": books/computer-vision-multimodal/03-chapter-2-convolutional-neural-networks-and-key-architecture.md
-    - "Chapter 3. Vision transformers": books/computer-vision-multimodal/04-chapter-3-vision-transformers.md
-    - "Chapter 4. Self-supervised visual representation learning": books/computer-vision-multimodal/05-chapter-4-self-supervised-visual-representation-learning.md
-    - "Chapter 5. Object detection": books/computer-vision-multimodal/06-chapter-5-object-detection.md
-    - "Chapter 6. Segmentation, including promptable segmentation": books/computer-vision-multimodal/07-chapter-6-segmentation-including-promptable-segmentation.md
-    - "Chapter 7. Video understanding": books/computer-vision-multimodal/08-chapter-7-video-understanding.md
-    - "Chapter 8. 3D vision: geometry, depth, NeRF and Gaussian splatting": books/computer-vision-multimodal/09-chapter-8-3d-vision-geometry-depth-nerf-and-gaussian-splatti.md
-    - "Chapter 9. Image and video generation in brief": books/computer-vision-multimodal/10-chapter-9-image-and-video-generation-in-brief.md
-    - "Chapter 10. Contrastive vision-language pretraining": books/computer-vision-multimodal/11-chapter-10-contrastive-vision-language-pretraining.md
-    - "Chapter 11. Vision-language model architectures, grounding, OCR and documents": books/computer-vision-multimodal/12-chapter-11-vision-language-model-architectures-grounding-ocr.md
-    - "Chapter 12. Evaluating vision and multimodal models": books/computer-vision-multimodal/13-chapter-12-evaluating-vision-and-multimodal-models.md
-    - "Chapter 13. Deploying vision on edge devices": books/computer-vision-multimodal/14-chapter-13-deploying-vision-on-edge-devices.md
-    - "Chapter 14. Applications: medical imaging, autonomous driving and augmented reality": books/computer-vision-multimodal/15-chapter-14-applications-medical-imaging-autonomous-driving-a.md
-    - "Chapter 15. The late-2026 frontier": books/computer-vision-multimodal/16-chapter-15-the-late-2026-frontier.md
-    - "Appendices": books/computer-vision-multimodal/17-appendices.md
-  - "Reinforcement Learning":
-    - "Overview": books/reinforcement-learning/index.md
-    - "Preface": books/reinforcement-learning/01-preface.md
-    - "Chapter 1. Multi-armed bandits and exploration": books/reinforcement-learning/02-chapter-1-multi-armed-bandits-and-exploration.md
-    - "Chapter 2. Markov decision processes and the Bellman equations": books/reinforcement-learning/03-chapter-2-markov-decision-processes-and-the-bellman-equation.md
-    - "Chapter 3. Dynamic programming": books/reinforcement-learning/04-chapter-3-dynamic-programming.md
-    - "Chapter 4. Monte Carlo and temporal-difference learning": books/reinforcement-learning/05-chapter-4-monte-carlo-and-temporal-difference-learning.md
-    - "Chapter 5. Q-learning with function approximation and deep Q-networks": books/reinforcement-learning/06-chapter-5-q-learning-with-function-approximation-and-deep-q.md
-    - "Chapter 6. Policy gradients, actor-critic, PPO and SAC": books/reinforcement-learning/07-chapter-6-policy-gradients-actor-critic-ppo-and-sac.md
-    - "Chapter 7. Model-based RL and world models": books/reinforcement-learning/08-chapter-7-model-based-rl-and-world-models.md
-    - "Chapter 8. Offline reinforcement learning": books/reinforcement-learning/09-chapter-8-offline-reinforcement-learning.md
-    - "Chapter 9. Multi-agent reinforcement learning": books/reinforcement-learning/10-chapter-9-multi-agent-reinforcement-learning.md
-    - "Chapter 10. RL in robotics and sim-to-real transfer": books/reinforcement-learning/11-chapter-10-rl-in-robotics-and-sim-to-real-transfer.md
-    - "Chapter 11. RL for language models": books/reinforcement-learning/12-chapter-11-rl-for-language-models.md
-    - "Chapter 12. Reward design and reward hacking": books/reinforcement-learning/13-chapter-12-reward-design-and-reward-hacking.md
-    - "Chapter 13. Practical RL: debugging, evaluation, environments and tooling": books/reinforcement-learning/14-chapter-13-practical-rl-debugging-evaluation-environments-an.md
-    - "Chapter 14. The frontier in late 2026 and open problems": books/reinforcement-learning/15-chapter-14-the-frontier-in-late-2026-and-open-problems.md
-    - "Appendices": books/reinforcement-learning/16-appendices.md
-  - "AI Agents and Autonomous Systems":
-    - "Overview": books/ai-agents/index.md
-    - "Preface": books/ai-agents/01-preface.md
-    - "Part I: Foundations": books/ai-agents/02-part-i-foundations.md
-    - "Chapter 1: What an agent is": books/ai-agents/03-chapter-1-what-an-agent-is.md
-    - "Chapter 2: The agent loop and reasoning patterns": books/ai-agents/04-chapter-2-the-agent-loop-and-reasoning-patterns.md
-    - "Part II: Capabilities": books/ai-agents/05-part-ii-capabilities.md
-    - "Chapter 3: Tool use and protocols": books/ai-agents/06-chapter-3-tool-use-and-protocols.md
-    - "Chapter 4: Memory and context management": books/ai-agents/07-chapter-4-memory-and-context-management.md
-    - "Chapter 5: Retrieval for agents": books/ai-agents/08-chapter-5-retrieval-for-agents.md
-    - "Chapter 6: Computer and browser use": books/ai-agents/09-chapter-6-computer-and-browser-use.md
-    - "Chapter 7: Coding agents": books/ai-agents/10-chapter-7-coding-agents.md
-    - "Part III: Systems": books/ai-agents/11-part-iii-systems.md
-    - "Chapter 8: Multi-agent systems and orchestration": books/ai-agents/12-chapter-8-multi-agent-systems-and-orchestration.md
-    - "Chapter 9: Long-horizon tasks and reliability": books/ai-agents/13-chapter-9-long-horizon-tasks-and-reliability.md
-    - "Chapter 10: Evaluating agents": books/ai-agents/14-chapter-10-evaluating-agents.md
-    - "Part IV: Responsibility, deployment and the frontier": books/ai-agents/15-part-iv-responsibility-deployment-and-the-frontier.md
-    - "Chapter 11: Security and human oversight": books/ai-agents/16-chapter-11-security-and-human-oversight.md
-    - "Chapter 12: Economics and deployment": books/ai-agents/17-chapter-12-economics-and-deployment.md
-    - "Chapter 13: Embodied agents and robotics": books/ai-agents/18-chapter-13-embodied-agents-and-robotics.md
-    - "Chapter 14: The late-2026 frontier and open problems": books/ai-agents/19-chapter-14-the-late-2026-frontier-and-open-problems.md
-    - "Appendix A: Design pattern catalogue": books/ai-agents/20-appendix-a-design-pattern-catalogue.md
-    - "Appendix B: Glossary": books/ai-agents/21-appendix-b-glossary.md
-    - "Appendix C: Core reading list": books/ai-agents/22-appendix-c-core-reading-list.md
-  - "Building AI Systems":
-    - "Overview": books/building-ai-systems/index.md
-    - "Preface": books/building-ai-systems/01-preface.md
-    - "Chapter 1: Choosing models": books/building-ai-systems/02-chapter-1-choosing-models.md
-    - "Chapter 2: Prompting and structured output": books/building-ai-systems/03-chapter-2-prompting-and-structured-output.md
-    - "Chapter 3: Retrieval-augmented generation and vector search": books/building-ai-systems/04-chapter-3-retrieval-augmented-generation-and-vector-search.md
-    - "Chapter 4: Tool use and agents": books/building-ai-systems/05-chapter-4-tool-use-and-agents.md
-    - "Chapter 5: Fine-tuning": books/building-ai-systems/06-chapter-5-fine-tuning.md
-    - "Chapter 6: Evaluating and testing AI applications": books/building-ai-systems/07-chapter-6-evaluating-and-testing-ai-applications.md
-    - "Chapter 7: Data pipelines for AI systems": books/building-ai-systems/08-chapter-7-data-pipelines-for-ai-systems.md
-    - "Chapter 8: Serving and inference optimization": books/building-ai-systems/09-chapter-8-serving-and-inference-optimization.md
-    - "Chapter 9: MLOps, observability and monitoring": books/building-ai-systems/10-chapter-9-mlops-observability-and-monitoring.md
-    - "Chapter 10: Cost and latency engineering": books/building-ai-systems/11-chapter-10-cost-and-latency-engineering.md
-    - "Chapter 11: Security": books/building-ai-systems/12-chapter-11-security.md
-    - "Chapter 12: On-device and edge AI": books/building-ai-systems/13-chapter-12-on-device-and-edge-ai.md
-    - "Chapter 13: End-to-end case studies": books/building-ai-systems/14-chapter-13-end-to-end-case-studies.md
-    - "Appendix A: Production readiness checklist": books/building-ai-systems/15-appendix-a-production-readiness-checklist.md
-    - "Appendix B: About the code": books/building-ai-systems/16-appendix-b-about-the-code.md
-    - "Appendix C: Where to go next in this series": books/building-ai-systems/17-appendix-c-where-to-go-next-in-this-series.md
-    - "References": books/building-ai-systems/18-references.md
-  - "Data for AI":
-    - "Overview": books/data-for-ai/index.md
-    - "Preface": books/data-for-ai/01-preface.md
-    - "Chapter 1. Why Data Matters": books/data-for-ai/02-chapter-1-why-data-matters.md
-    - "Chapter 2. Sourcing and Collection": books/data-for-ai/03-chapter-2-sourcing-and-collection.md
-    - "Chapter 3. Cleaning, Deduplication and Filtering at Scale": books/data-for-ai/04-chapter-3-cleaning-deduplication-and-filtering-at-scale.md
-    - "Chapter 4. Labeling and Annotation": books/data-for-ai/05-chapter-4-labeling-and-annotation.md
-    - "Chapter 5. Pretraining Data Curation for Large Models": books/data-for-ai/06-chapter-5-pretraining-data-curation-for-large-models.md
-    - "Chapter 6. Synthetic Data and Its Risks": books/data-for-ai/07-chapter-6-synthetic-data-and-its-risks.md
-    - "Chapter 7. Data for Fine-Tuning and Preference Learning": books/data-for-ai/08-chapter-7-data-for-fine-tuning-and-preference-learning.md
-    - "Chapter 8. Data Quality, Bias and Coverage Audits": books/data-for-ai/09-chapter-8-data-quality-bias-and-coverage-audits.md
-    - "Chapter 9. Contamination and Leakage": books/data-for-ai/10-chapter-9-contamination-and-leakage.md
-    - "Chapter 10. Data Versioning, Pipelines and Documentation": books/data-for-ai/11-chapter-10-data-versioning-pipelines-and-documentation.md
-    - "Chapter 11. Privacy": books/data-for-ai/12-chapter-11-privacy.md
-    - "Chapter 12. Licensing, Copyright and Consent (as of December 2026)": books/data-for-ai/13-chapter-12-licensing-copyright-and-consent-as-of-december-20.md
-    - "Chapter 13. Data for Specific Modalities": books/data-for-ai/14-chapter-13-data-for-specific-modalities.md
-    - "Appendix A. Checklists": books/data-for-ai/15-appendix-a-checklists.md
-    - "Appendix B. Glossary": books/data-for-ai/16-appendix-b-glossary.md
-    - "Appendix C. References": books/data-for-ai/17-appendix-c-references.md
-  - "AI Hardware and Efficient On-Device AI":
-    - "Overview": books/ai-hardware-on-device/index.md
-    - "Preface": books/ai-hardware-on-device/01-preface.md
-    - "Chapter 1. Why compute matters": books/ai-hardware-on-device/02-chapter-1-why-compute-matters.md
-    - "Chapter 2. CPUs and GPUs": books/ai-hardware-on-device/03-chapter-2-cpus-and-gpus.md
-    - "Chapter 3. Tensor cores and numeric formats": books/ai-hardware-on-device/04-chapter-3-tensor-cores-and-numeric-formats.md
-    - "Chapter 4. TPUs and other accelerators": books/ai-hardware-on-device/05-chapter-4-tpus-and-other-accelerators.md
-    - "Chapter 5. NPUs in phones and laptops": books/ai-hardware-on-device/06-chapter-5-npus-in-phones-and-laptops.md
-    - "Chapter 6. Interconnects and data-center scale": books/ai-hardware-on-device/07-chapter-6-interconnects-and-data-center-scale.md
-    - "Chapter 7. Kernels and compilers": books/ai-hardware-on-device/08-chapter-7-kernels-and-compilers.md
-    - "Chapter 8. Efficient inference": books/ai-hardware-on-device/09-chapter-8-efficient-inference.md
-    - "Chapter 9. Small models": books/ai-hardware-on-device/10-chapter-9-small-models.md
-    - "Chapter 10. On-device and edge AI frameworks": books/ai-hardware-on-device/11-chapter-10-on-device-and-edge-ai-frameworks.md
-    - "Chapter 11. Wearables and AR glasses": books/ai-hardware-on-device/12-chapter-11-wearables-and-ar-glasses.md
-    - "Chapter 12. Energy and environmental cost": books/ai-hardware-on-device/13-chapter-12-energy-and-environmental-cost.md
-    - "Chapter 13. The chip industry and supply chain as of late 2026": books/ai-hardware-on-device/14-chapter-13-the-chip-industry-and-supply-chain-as-of-late-202.md
-    - "Chapter 14. Future directions": books/ai-hardware-on-device/15-chapter-14-future-directions.md
-    - "Appendix A. Formula sheet": books/ai-hardware-on-device/16-appendix-a-formula-sheet.md
-    - "Appendix B. Answers to exercises": books/ai-hardware-on-device/17-appendix-b-answers-to-exercises.md
-    - "Appendix C. Glossary": books/ai-hardware-on-device/18-appendix-c-glossary.md
-    - "Appendix D. Verification notes": books/ai-hardware-on-device/19-appendix-d-verification-notes.md
-    - "Appendix E. Core references": books/ai-hardware-on-device/20-appendix-e-core-references.md
-  - "AI Safety and Governance":
-    - "Overview": books/ai-safety-governance/index.md
-    - "Preface": books/ai-safety-governance/01-preface.md
-    - "Chapter 1. Why AI safety matters": books/ai-safety-governance/02-chapter-1-why-ai-safety-matters.md
-    - "Chapter 2. Alignment foundations": books/ai-safety-governance/03-chapter-2-alignment-foundations.md
-    - "Chapter 3. Learning from human feedback": books/ai-safety-governance/04-chapter-3-learning-from-human-feedback.md
-    - "Chapter 4. Scalable oversight and AI control": books/ai-safety-governance/05-chapter-4-scalable-oversight-and-ai-control.md
-    - "Chapter 5. Interpretability": books/ai-safety-governance/06-chapter-5-interpretability.md
-    - "Chapter 6. Robustness and security": books/ai-safety-governance/07-chapter-6-robustness-and-security.md
-    - "Chapter 7. Evaluations, red-teaming and dangerous-capability testing": books/ai-safety-governance/08-chapter-7-evaluations-red-teaming-and-dangerous-capability-t.md
-    - "Chapter 8. Fairness, bias and privacy": books/ai-safety-governance/09-chapter-8-fairness-bias-and-privacy.md
-    - "Chapter 9. Governance inside organizations": books/ai-safety-governance/10-chapter-9-governance-inside-organizations.md
-    - "Chapter 10. Law and policy: the EU AI Act": books/ai-safety-governance/11-chapter-10-law-and-policy-the-eu-ai-act.md
-    - "Chapter 11. Law and policy: the United States": books/ai-safety-governance/12-chapter-11-law-and-policy-the-united-states.md
-    - "Chapter 12. The United Kingdom, China and international efforts": books/ai-safety-governance/13-chapter-12-the-united-kingdom-china-and-international-effort.md
-    - "Chapter 13. Standards": books/ai-safety-governance/14-chapter-13-standards.md
-    - "Chapter 14. Contested questions": books/ai-safety-governance/15-chapter-14-contested-questions.md
-    - "Chapter 15. Careers in AI safety and policy": books/ai-safety-governance/16-chapter-15-careers-in-ai-safety-and-policy.md
-    - "Appendix A. Glossary": books/ai-safety-governance/17-appendix-a-glossary.md
-    - "Appendix B. References": books/ai-safety-governance/18-appendix-b-references.md
+  - "AI books":
+    - ai/index.md
+    - Library guide: guide.md
+    - "The AI Specialist's Handbook":
+      - "Overview": books/ai-specialists-handbook/index.md
+      - "Preface: how to use this book": books/ai-specialists-handbook/01-preface-how-to-use-this-book.md
+      - "Part I: Mathematical foundations": books/ai-specialists-handbook/02-part-i-mathematical-foundations.md
+      - "Part II: Programming and tooling": books/ai-specialists-handbook/03-part-ii-programming-and-tooling.md
+      - "Part III: Classical machine learning": books/ai-specialists-handbook/04-part-iii-classical-machine-learning.md
+      - "Part IV: Deep learning fundamentals": books/ai-specialists-handbook/05-part-iv-deep-learning-fundamentals.md
+      - "Part V: Transformers and large language models": books/ai-specialists-handbook/06-part-v-transformers-and-large-language-models.md
+      - "Part VI: Computer vision, speech and multimodal models": books/ai-specialists-handbook/07-part-vi-computer-vision-speech-and-multimodal-models.md
+      - "Part VII: Reinforcement learning": books/ai-specialists-handbook/08-part-vii-reinforcement-learning.md
+      - "Part VIII: Generative models": books/ai-specialists-handbook/09-part-viii-generative-models.md
+      - "Part IX: Evaluation and benchmarks": books/ai-specialists-handbook/10-part-ix-evaluation-and-benchmarks.md
+      - "Part X: ML engineering and MLOps": books/ai-specialists-handbook/11-part-x-ml-engineering-and-mlops.md
+      - "Part XI: AI safety, alignment and interpretability": books/ai-specialists-handbook/12-part-xi-ai-safety-alignment-and-interpretability.md
+      - "Part XII: Ethics, law and policy": books/ai-specialists-handbook/13-part-xii-ethics-law-and-policy.md
+      - "Part XIII: Research skills": books/ai-specialists-handbook/14-part-xiii-research-skills.md
+      - "Part XIV: Careers and specialization paths": books/ai-specialists-handbook/15-part-xiv-careers-and-specialization-paths.md
+      - "Appendix A: Foundational papers, textbooks and courses": books/ai-specialists-handbook/16-appendix-a-foundational-papers-textbooks-and-courses.md
+      - "Appendix B: Glossary": books/ai-specialists-handbook/17-appendix-b-glossary.md
+      - "Sources and verification": books/ai-specialists-handbook/18-sources-and-verification.md
+    - "Mathematics for AI: A Workbook":
+      - "Overview": books/mathematics-for-ai/index.md
+      - "How to use this workbook": books/mathematics-for-ai/01-how-to-use-this-workbook.md
+      - "Prerequisites": books/mathematics-for-ai/02-prerequisites.md
+      - "Notation": books/mathematics-for-ai/03-notation.md
+      - "Chapter 1: Linear algebra": books/mathematics-for-ai/04-chapter-1-linear-algebra.md
+      - "Chapter 2: Calculus and matrix calculus": books/mathematics-for-ai/05-chapter-2-calculus-and-matrix-calculus.md
+      - "Chapter 3: Probability and statistics": books/mathematics-for-ai/06-chapter-3-probability-and-statistics.md
+      - "Chapter 4: Optimization": books/mathematics-for-ai/07-chapter-4-optimization.md
+      - "Chapter 5: Information theory": books/mathematics-for-ai/08-chapter-5-information-theory.md
+      - "Chapter 6: The mathematics behind key models": books/mathematics-for-ai/09-chapter-6-the-mathematics-behind-key-models.md
+      - "Appendix: Formula sheet and core library": books/mathematics-for-ai/10-appendix-formula-sheet-and-core-library.md
+    - "AI Research Methods":
+      - "Overview": books/ai-research-methods/index.md
+      - "Preface": books/ai-research-methods/01-preface.md
+      - "Chapter 1. How AI Research Works": books/ai-research-methods/02-chapter-1-how-ai-research-works.md
+      - "Chapter 2. Reading Papers and Reviewing the Literature": books/ai-research-methods/03-chapter-2-reading-papers-and-reviewing-the-literature.md
+      - "Chapter 3. Finding and Choosing Research Problems": books/ai-research-methods/04-chapter-3-finding-and-choosing-research-problems.md
+      - "Chapter 4. Research Questions and Hypotheses": books/ai-research-methods/05-chapter-4-research-questions-and-hypotheses.md
+      - "Chapter 5. Experiment Design": books/ai-research-methods/06-chapter-5-experiment-design.md
+      - "Chapter 6. Datasets and Benchmarks": books/ai-research-methods/07-chapter-6-datasets-and-benchmarks.md
+      - "Chapter 7. Reproducibility": books/ai-research-methods/08-chapter-7-reproducibility.md
+      - "Chapter 8. Writing a Strong Paper": books/ai-research-methods/09-chapter-8-writing-a-strong-paper.md
+      - "Chapter 9. Submitting, Rebuttals and Reviewing": books/ai-research-methods/10-chapter-9-submitting-rebuttals-and-reviewing.md
+      - "Chapter 10. Research Ethics and Responsible Disclosure": books/ai-research-methods/11-chapter-10-research-ethics-and-responsible-disclosure.md
+      - "Chapter 11. Presenting and Communicating Results": books/ai-research-methods/12-chapter-11-presenting-and-communicating-results.md
+      - "Chapter 12. Independent Research Without Big Compute": books/ai-research-methods/13-chapter-12-independent-research-without-big-compute.md
+      - "Chapter 13. Templates and Checklists": books/ai-research-methods/14-chapter-13-templates-and-checklists.md
+      - "References and Further Reading": books/ai-research-methods/15-references-and-further-reading.md
+    - "Large Language Models in Depth":
+      - "Overview": books/large-language-models/index.md
+      - "Preface": books/large-language-models/01-preface.md
+      - "Chapter 1. From n-grams to transformers": books/large-language-models/02-chapter-1-from-n-grams-to-transformers.md
+      - "Chapter 2. Tokenization": books/large-language-models/03-chapter-2-tokenization.md
+      - "Chapter 3. Embeddings and positional information": books/large-language-models/04-chapter-3-embeddings-and-positional-information.md
+      - "Chapter 4. Attention and the transformer block": books/large-language-models/05-chapter-4-attention-and-the-transformer-block.md
+      - "Chapter 5. Architecture variants": books/large-language-models/06-chapter-5-architecture-variants.md
+      - "Chapter 6. Pretraining data and curation": books/large-language-models/07-chapter-6-pretraining-data-and-curation.md
+      - "Chapter 7. Training at scale": books/large-language-models/08-chapter-7-training-at-scale.md
+      - "Chapter 8. Scaling laws": books/large-language-models/09-chapter-8-scaling-laws.md
+      - "Chapter 9. Post-training": books/large-language-models/10-chapter-9-post-training.md
+      - "Chapter 10. Reasoning and test-time compute": books/large-language-models/11-chapter-10-reasoning-and-test-time-compute.md
+      - "Chapter 11. Multimodality": books/large-language-models/12-chapter-11-multimodality.md
+      - "Chapter 12. Inference": books/large-language-models/13-chapter-12-inference.md
+      - "Chapter 13. Evaluation": books/large-language-models/14-chapter-13-evaluation.md
+      - "Chapter 14. Interpretability basics": books/large-language-models/15-chapter-14-interpretability-basics.md
+      - "Chapter 15. Known limitations and failure modes": books/large-language-models/16-chapter-15-known-limitations-and-failure-modes.md
+      - "Chapter 16. The frontier as of late 2026": books/large-language-models/17-chapter-16-the-frontier-as-of-late-2026.md
+      - "Appendix A. Key equations": books/large-language-models/18-appendix-a-key-equations.md
+      - "Appendix B. Glossary": books/large-language-models/19-appendix-b-glossary.md
+      - "Appendix C. Core reading list": books/large-language-models/20-appendix-c-core-reading-list.md
+      - "About the sources": books/large-language-models/21-about-the-sources.md
+    - "Computer Vision and Multimodal AI":
+      - "Overview": books/computer-vision-multimodal/index.md
+      - "Preface": books/computer-vision-multimodal/01-preface.md
+      - "Chapter 1. Image formation and classical vision foundations": books/computer-vision-multimodal/02-chapter-1-image-formation-and-classical-vision-foundations.md
+      - "Chapter 2. Convolutional neural networks and key architectures": books/computer-vision-multimodal/03-chapter-2-convolutional-neural-networks-and-key-architecture.md
+      - "Chapter 3. Vision transformers": books/computer-vision-multimodal/04-chapter-3-vision-transformers.md
+      - "Chapter 4. Self-supervised visual representation learning": books/computer-vision-multimodal/05-chapter-4-self-supervised-visual-representation-learning.md
+      - "Chapter 5. Object detection": books/computer-vision-multimodal/06-chapter-5-object-detection.md
+      - "Chapter 6. Segmentation, including promptable segmentation": books/computer-vision-multimodal/07-chapter-6-segmentation-including-promptable-segmentation.md
+      - "Chapter 7. Video understanding": books/computer-vision-multimodal/08-chapter-7-video-understanding.md
+      - "Chapter 8. 3D vision: geometry, depth, NeRF and Gaussian splatting": books/computer-vision-multimodal/09-chapter-8-3d-vision-geometry-depth-nerf-and-gaussian-splatti.md
+      - "Chapter 9. Image and video generation in brief": books/computer-vision-multimodal/10-chapter-9-image-and-video-generation-in-brief.md
+      - "Chapter 10. Contrastive vision-language pretraining": books/computer-vision-multimodal/11-chapter-10-contrastive-vision-language-pretraining.md
+      - "Chapter 11. Vision-language model architectures, grounding, OCR and documents": books/computer-vision-multimodal/12-chapter-11-vision-language-model-architectures-grounding-ocr.md
+      - "Chapter 12. Evaluating vision and multimodal models": books/computer-vision-multimodal/13-chapter-12-evaluating-vision-and-multimodal-models.md
+      - "Chapter 13. Deploying vision on edge devices": books/computer-vision-multimodal/14-chapter-13-deploying-vision-on-edge-devices.md
+      - "Chapter 14. Applications: medical imaging, autonomous driving and augmented reality": books/computer-vision-multimodal/15-chapter-14-applications-medical-imaging-autonomous-driving-a.md
+      - "Chapter 15. The late-2026 frontier": books/computer-vision-multimodal/16-chapter-15-the-late-2026-frontier.md
+      - "Appendices": books/computer-vision-multimodal/17-appendices.md
+    - "Reinforcement Learning":
+      - "Overview": books/reinforcement-learning/index.md
+      - "Preface": books/reinforcement-learning/01-preface.md
+      - "Chapter 1. Multi-armed bandits and exploration": books/reinforcement-learning/02-chapter-1-multi-armed-bandits-and-exploration.md
+      - "Chapter 2. Markov decision processes and the Bellman equations": books/reinforcement-learning/03-chapter-2-markov-decision-processes-and-the-bellman-equation.md
+      - "Chapter 3. Dynamic programming": books/reinforcement-learning/04-chapter-3-dynamic-programming.md
+      - "Chapter 4. Monte Carlo and temporal-difference learning": books/reinforcement-learning/05-chapter-4-monte-carlo-and-temporal-difference-learning.md
+      - "Chapter 5. Q-learning with function approximation and deep Q-networks": books/reinforcement-learning/06-chapter-5-q-learning-with-function-approximation-and-deep-q.md
+      - "Chapter 6. Policy gradients, actor-critic, PPO and SAC": books/reinforcement-learning/07-chapter-6-policy-gradients-actor-critic-ppo-and-sac.md
+      - "Chapter 7. Model-based RL and world models": books/reinforcement-learning/08-chapter-7-model-based-rl-and-world-models.md
+      - "Chapter 8. Offline reinforcement learning": books/reinforcement-learning/09-chapter-8-offline-reinforcement-learning.md
+      - "Chapter 9. Multi-agent reinforcement learning": books/reinforcement-learning/10-chapter-9-multi-agent-reinforcement-learning.md
+      - "Chapter 10. RL in robotics and sim-to-real transfer": books/reinforcement-learning/11-chapter-10-rl-in-robotics-and-sim-to-real-transfer.md
+      - "Chapter 11. RL for language models": books/reinforcement-learning/12-chapter-11-rl-for-language-models.md
+      - "Chapter 12. Reward design and reward hacking": books/reinforcement-learning/13-chapter-12-reward-design-and-reward-hacking.md
+      - "Chapter 13. Practical RL: debugging, evaluation, environments and tooling": books/reinforcement-learning/14-chapter-13-practical-rl-debugging-evaluation-environments-an.md
+      - "Chapter 14. The frontier in late 2026 and open problems": books/reinforcement-learning/15-chapter-14-the-frontier-in-late-2026-and-open-problems.md
+      - "Appendices": books/reinforcement-learning/16-appendices.md
+    - "AI Agents and Autonomous Systems":
+      - "Overview": books/ai-agents/index.md
+      - "Preface": books/ai-agents/01-preface.md
+      - "Part I: Foundations": books/ai-agents/02-part-i-foundations.md
+      - "Chapter 1: What an agent is": books/ai-agents/03-chapter-1-what-an-agent-is.md
+      - "Chapter 2: The agent loop and reasoning patterns": books/ai-agents/04-chapter-2-the-agent-loop-and-reasoning-patterns.md
+      - "Part II: Capabilities": books/ai-agents/05-part-ii-capabilities.md
+      - "Chapter 3: Tool use and protocols": books/ai-agents/06-chapter-3-tool-use-and-protocols.md
+      - "Chapter 4: Memory and context management": books/ai-agents/07-chapter-4-memory-and-context-management.md
+      - "Chapter 5: Retrieval for agents": books/ai-agents/08-chapter-5-retrieval-for-agents.md
+      - "Chapter 6: Computer and browser use": books/ai-agents/09-chapter-6-computer-and-browser-use.md
+      - "Chapter 7: Coding agents": books/ai-agents/10-chapter-7-coding-agents.md
+      - "Part III: Systems": books/ai-agents/11-part-iii-systems.md
+      - "Chapter 8: Multi-agent systems and orchestration": books/ai-agents/12-chapter-8-multi-agent-systems-and-orchestration.md
+      - "Chapter 9: Long-horizon tasks and reliability": books/ai-agents/13-chapter-9-long-horizon-tasks-and-reliability.md
+      - "Chapter 10: Evaluating agents": books/ai-agents/14-chapter-10-evaluating-agents.md
+      - "Part IV: Responsibility, deployment and the frontier": books/ai-agents/15-part-iv-responsibility-deployment-and-the-frontier.md
+      - "Chapter 11: Security and human oversight": books/ai-agents/16-chapter-11-security-and-human-oversight.md
+      - "Chapter 12: Economics and deployment": books/ai-agents/17-chapter-12-economics-and-deployment.md
+      - "Chapter 13: Embodied agents and robotics": books/ai-agents/18-chapter-13-embodied-agents-and-robotics.md
+      - "Chapter 14: The late-2026 frontier and open problems": books/ai-agents/19-chapter-14-the-late-2026-frontier-and-open-problems.md
+      - "Appendix A: Design pattern catalogue": books/ai-agents/20-appendix-a-design-pattern-catalogue.md
+      - "Appendix B: Glossary": books/ai-agents/21-appendix-b-glossary.md
+      - "Appendix C: Core reading list": books/ai-agents/22-appendix-c-core-reading-list.md
+    - "Building AI Systems":
+      - "Overview": books/building-ai-systems/index.md
+      - "Preface": books/building-ai-systems/01-preface.md
+      - "Chapter 1: Choosing models": books/building-ai-systems/02-chapter-1-choosing-models.md
+      - "Chapter 2: Prompting and structured output": books/building-ai-systems/03-chapter-2-prompting-and-structured-output.md
+      - "Chapter 3: Retrieval-augmented generation and vector search": books/building-ai-systems/04-chapter-3-retrieval-augmented-generation-and-vector-search.md
+      - "Chapter 4: Tool use and agents": books/building-ai-systems/05-chapter-4-tool-use-and-agents.md
+      - "Chapter 5: Fine-tuning": books/building-ai-systems/06-chapter-5-fine-tuning.md
+      - "Chapter 6: Evaluating and testing AI applications": books/building-ai-systems/07-chapter-6-evaluating-and-testing-ai-applications.md
+      - "Chapter 7: Data pipelines for AI systems": books/building-ai-systems/08-chapter-7-data-pipelines-for-ai-systems.md
+      - "Chapter 8: Serving and inference optimization": books/building-ai-systems/09-chapter-8-serving-and-inference-optimization.md
+      - "Chapter 9: MLOps, observability and monitoring": books/building-ai-systems/10-chapter-9-mlops-observability-and-monitoring.md
+      - "Chapter 10: Cost and latency engineering": books/building-ai-systems/11-chapter-10-cost-and-latency-engineering.md
+      - "Chapter 11: Security": books/building-ai-systems/12-chapter-11-security.md
+      - "Chapter 12: On-device and edge AI": books/building-ai-systems/13-chapter-12-on-device-and-edge-ai.md
+      - "Chapter 13: End-to-end case studies": books/building-ai-systems/14-chapter-13-end-to-end-case-studies.md
+      - "Appendix A: Production readiness checklist": books/building-ai-systems/15-appendix-a-production-readiness-checklist.md
+      - "Appendix B: About the code": books/building-ai-systems/16-appendix-b-about-the-code.md
+      - "Appendix C: Where to go next in this series": books/building-ai-systems/17-appendix-c-where-to-go-next-in-this-series.md
+      - "References": books/building-ai-systems/18-references.md
+    - "Data for AI":
+      - "Overview": books/data-for-ai/index.md
+      - "Preface": books/data-for-ai/01-preface.md
+      - "Chapter 1. Why Data Matters": books/data-for-ai/02-chapter-1-why-data-matters.md
+      - "Chapter 2. Sourcing and Collection": books/data-for-ai/03-chapter-2-sourcing-and-collection.md
+      - "Chapter 3. Cleaning, Deduplication and Filtering at Scale": books/data-for-ai/04-chapter-3-cleaning-deduplication-and-filtering-at-scale.md
+      - "Chapter 4. Labeling and Annotation": books/data-for-ai/05-chapter-4-labeling-and-annotation.md
+      - "Chapter 5. Pretraining Data Curation for Large Models": books/data-for-ai/06-chapter-5-pretraining-data-curation-for-large-models.md
+      - "Chapter 6. Synthetic Data and Its Risks": books/data-for-ai/07-chapter-6-synthetic-data-and-its-risks.md
+      - "Chapter 7. Data for Fine-Tuning and Preference Learning": books/data-for-ai/08-chapter-7-data-for-fine-tuning-and-preference-learning.md
+      - "Chapter 8. Data Quality, Bias and Coverage Audits": books/data-for-ai/09-chapter-8-data-quality-bias-and-coverage-audits.md
+      - "Chapter 9. Contamination and Leakage": books/data-for-ai/10-chapter-9-contamination-and-leakage.md
+      - "Chapter 10. Data Versioning, Pipelines and Documentation": books/data-for-ai/11-chapter-10-data-versioning-pipelines-and-documentation.md
+      - "Chapter 11. Privacy": books/data-for-ai/12-chapter-11-privacy.md
+      - "Chapter 12. Licensing, Copyright and Consent (as of December 2026)": books/data-for-ai/13-chapter-12-licensing-copyright-and-consent-as-of-december-20.md
+      - "Chapter 13. Data for Specific Modalities": books/data-for-ai/14-chapter-13-data-for-specific-modalities.md
+      - "Appendix A. Checklists": books/data-for-ai/15-appendix-a-checklists.md
+      - "Appendix B. Glossary": books/data-for-ai/16-appendix-b-glossary.md
+      - "Appendix C. References": books/data-for-ai/17-appendix-c-references.md
+    - "AI Hardware and Efficient On-Device AI":
+      - "Overview": books/ai-hardware-on-device/index.md
+      - "Preface": books/ai-hardware-on-device/01-preface.md
+      - "Chapter 1. Why compute matters": books/ai-hardware-on-device/02-chapter-1-why-compute-matters.md
+      - "Chapter 2. CPUs and GPUs": books/ai-hardware-on-device/03-chapter-2-cpus-and-gpus.md
+      - "Chapter 3. Tensor cores and numeric formats": books/ai-hardware-on-device/04-chapter-3-tensor-cores-and-numeric-formats.md
+      - "Chapter 4. TPUs and other accelerators": books/ai-hardware-on-device/05-chapter-4-tpus-and-other-accelerators.md
+      - "Chapter 5. NPUs in phones and laptops": books/ai-hardware-on-device/06-chapter-5-npus-in-phones-and-laptops.md
+      - "Chapter 6. Interconnects and data-center scale": books/ai-hardware-on-device/07-chapter-6-interconnects-and-data-center-scale.md
+      - "Chapter 7. Kernels and compilers": books/ai-hardware-on-device/08-chapter-7-kernels-and-compilers.md
+      - "Chapter 8. Efficient inference": books/ai-hardware-on-device/09-chapter-8-efficient-inference.md
+      - "Chapter 9. Small models": books/ai-hardware-on-device/10-chapter-9-small-models.md
+      - "Chapter 10. On-device and edge AI frameworks": books/ai-hardware-on-device/11-chapter-10-on-device-and-edge-ai-frameworks.md
+      - "Chapter 11. Wearables and AR glasses": books/ai-hardware-on-device/12-chapter-11-wearables-and-ar-glasses.md
+      - "Chapter 12. Energy and environmental cost": books/ai-hardware-on-device/13-chapter-12-energy-and-environmental-cost.md
+      - "Chapter 13. The chip industry and supply chain as of late 2026": books/ai-hardware-on-device/14-chapter-13-the-chip-industry-and-supply-chain-as-of-late-202.md
+      - "Chapter 14. Future directions": books/ai-hardware-on-device/15-chapter-14-future-directions.md
+      - "Appendix A. Formula sheet": books/ai-hardware-on-device/16-appendix-a-formula-sheet.md
+      - "Appendix B. Answers to exercises": books/ai-hardware-on-device/17-appendix-b-answers-to-exercises.md
+      - "Appendix C. Glossary": books/ai-hardware-on-device/18-appendix-c-glossary.md
+      - "Appendix D. Verification notes": books/ai-hardware-on-device/19-appendix-d-verification-notes.md
+      - "Appendix E. Core references": books/ai-hardware-on-device/20-appendix-e-core-references.md
+    - "AI Safety and Governance":
+      - "Overview": books/ai-safety-governance/index.md
+      - "Preface": books/ai-safety-governance/01-preface.md
+      - "Chapter 1. Why AI safety matters": books/ai-safety-governance/02-chapter-1-why-ai-safety-matters.md
+      - "Chapter 2. Alignment foundations": books/ai-safety-governance/03-chapter-2-alignment-foundations.md
+      - "Chapter 3. Learning from human feedback": books/ai-safety-governance/04-chapter-3-learning-from-human-feedback.md
+      - "Chapter 4. Scalable oversight and AI control": books/ai-safety-governance/05-chapter-4-scalable-oversight-and-ai-control.md
+      - "Chapter 5. Interpretability": books/ai-safety-governance/06-chapter-5-interpretability.md
+      - "Chapter 6. Robustness and security": books/ai-safety-governance/07-chapter-6-robustness-and-security.md
+      - "Chapter 7. Evaluations, red-teaming and dangerous-capability testing": books/ai-safety-governance/08-chapter-7-evaluations-red-teaming-and-dangerous-capability-t.md
+      - "Chapter 8. Fairness, bias and privacy": books/ai-safety-governance/09-chapter-8-fairness-bias-and-privacy.md
+      - "Chapter 9. Governance inside organizations": books/ai-safety-governance/10-chapter-9-governance-inside-organizations.md
+      - "Chapter 10. Law and policy: the EU AI Act": books/ai-safety-governance/11-chapter-10-law-and-policy-the-eu-ai-act.md
+      - "Chapter 11. Law and policy: the United States": books/ai-safety-governance/12-chapter-11-law-and-policy-the-united-states.md
+      - "Chapter 12. The United Kingdom, China and international efforts": books/ai-safety-governance/13-chapter-12-the-united-kingdom-china-and-international-effort.md
+      - "Chapter 13. Standards": books/ai-safety-governance/14-chapter-13-standards.md
+      - "Chapter 14. Contested questions": books/ai-safety-governance/15-chapter-14-contested-questions.md
+      - "Chapter 15. Careers in AI safety and policy": books/ai-safety-governance/16-chapter-15-careers-in-ai-safety-and-policy.md
+      - "Appendix A. Glossary": books/ai-safety-governance/17-appendix-a-glossary.md
+      - "Appendix B. References": books/ai-safety-governance/18-appendix-b-references.md
+  - "Coding books":
+    - coding/index.md
+    - "General programming":
+      - "Programming Fundamentals with Python":
+        - "Overview": coding/programming-fundamentals-python/index.md
+        - "Preface": coding/programming-fundamentals-python/01-preface.md
+        - "Chapter 1: Thinking like a programmer": coding/programming-fundamentals-python/02-chapter-1-thinking-like-a-programmer.md
+        - "Chapter 2: Setting up and your first programs": coding/programming-fundamentals-python/03-chapter-2-setting-up-and-your-first-programs.md
+        - "Chapter 3: Values, types and variables": coding/programming-fundamentals-python/04-chapter-3-values-types-and-variables.md
+        - "Chapter 4: Decisions and boolean logic": coding/programming-fundamentals-python/05-chapter-4-decisions-and-boolean-logic.md
+        - "Chapter 5: Loops and repetition": coding/programming-fundamentals-python/06-chapter-5-loops-and-repetition.md
+        - "Chapter 6: Functions": coding/programming-fundamentals-python/07-chapter-6-functions.md
+        - "Chapter 7: Collections": coding/programming-fundamentals-python/08-chapter-7-collections.md
+        - "Chapter 8: Working with text": coding/programming-fundamentals-python/09-chapter-8-working-with-text.md
+        - "Chapter 9: Files and data formats": coding/programming-fundamentals-python/10-chapter-9-files-and-data-formats.md
+        - "Chapter 10: Errors and exceptions": coding/programming-fundamentals-python/11-chapter-10-errors-and-exceptions.md
+        - "Chapter 11: Classes and objects": coding/programming-fundamentals-python/12-chapter-11-classes-and-objects.md
+        - "Chapter 12: Modules, packages and the standard library": coding/programming-fundamentals-python/13-chapter-12-modules-packages-and-the-standard-library.md
+        - "Chapter 13: Testing": coding/programming-fundamentals-python/14-chapter-13-testing.md
+        - "Chapter 14: Debugging": coding/programming-fundamentals-python/15-chapter-14-debugging.md
+        - "Chapter 15: Three small projects": coding/programming-fundamentals-python/16-chapter-15-three-small-projects.md
+        - "Appendix A: Solutions to the exercises": coding/programming-fundamentals-python/17-appendix-a-solutions-to-the-exercises.md
+        - "Appendix B: Glossary": coding/programming-fundamentals-python/18-appendix-b-glossary.md
+        - "Appendix C: References": coding/programming-fundamentals-python/19-appendix-c-references.md
+        - "Appendix D: How the code was checked": coding/programming-fundamentals-python/20-appendix-d-how-the-code-was-checked.md
+      - "Data Structures and Algorithms":
+        - "Overview": coding/data-structures-and-algorithms/index.md
+        - "Preface": coding/data-structures-and-algorithms/01-preface.md
+        - "Chapter 1: Thinking about algorithms, complexity and Big-O": coding/data-structures-and-algorithms/02-chapter-1-thinking-about-algorithms-complexity-and-big-o.md
+        - "Chapter 2: Arrays, dynamic arrays and strings": coding/data-structures-and-algorithms/03-chapter-2-arrays-dynamic-arrays-and-strings.md
+        - "Chapter 3: Linked lists": coding/data-structures-and-algorithms/04-chapter-3-linked-lists.md
+        - "Chapter 4: Stacks and queues": coding/data-structures-and-algorithms/05-chapter-4-stacks-and-queues.md
+        - "Chapter 5: Hash tables": coding/data-structures-and-algorithms/06-chapter-5-hash-tables.md
+        - "Chapter 6: Recursion": coding/data-structures-and-algorithms/07-chapter-6-recursion.md
+        - "Chapter 7: Trees and binary search trees": coding/data-structures-and-algorithms/08-chapter-7-trees-and-binary-search-trees.md
+        - "Chapter 8: Heaps, priority queues, tries and balanced trees": coding/data-structures-and-algorithms/09-chapter-8-heaps-priority-queues-tries-and-balanced-trees.md
+        - "Chapter 9: Sorting and searching": coding/data-structures-and-algorithms/10-chapter-9-sorting-and-searching.md
+        - "Chapter 10: Divide and conquer": coding/data-structures-and-algorithms/11-chapter-10-divide-and-conquer.md
+        - "Chapter 11: Graphs: representation and traversal": coding/data-structures-and-algorithms/12-chapter-11-graphs-representation-and-traversal.md
+        - "Chapter 12: Graph algorithms: shortest paths, spanning trees and union-find": coding/data-structures-and-algorithms/13-chapter-12-graph-algorithms-shortest-paths-spanning-trees-an.md
+        - "Chapter 13: Greedy algorithms": coding/data-structures-and-algorithms/14-chapter-13-greedy-algorithms.md
+        - "Chapter 14: Dynamic programming": coding/data-structures-and-algorithms/15-chapter-14-dynamic-programming.md
+        - "Chapter 15: Problem solving and interview technique": coding/data-structures-and-algorithms/16-chapter-15-problem-solving-and-interview-technique.md
+        - "Appendix A: Solutions to exercises": coding/data-structures-and-algorithms/17-appendix-a-solutions-to-exercises.md
+        - "Appendix B: Complexity cheat sheet": coding/data-structures-and-algorithms/18-appendix-b-complexity-cheat-sheet.md
+        - "Appendix C: Glossary": coding/data-structures-and-algorithms/19-appendix-c-glossary.md
+        - "Appendix D: References and further reading": coding/data-structures-and-algorithms/20-appendix-d-references-and-further-reading.md
+        - "Appendix E: How the code was tested": coding/data-structures-and-algorithms/21-appendix-e-how-the-code-was-tested.md
+      - "Clean Code and Software Design":
+        - "Overview": coding/clean-code-and-software-design/index.md
+        - "Preface": coding/clean-code-and-software-design/01-preface.md
+        - "Chapter 1: What good code is": coding/clean-code-and-software-design/02-chapter-1-what-good-code-is.md
+        - "Chapter 2: Naming and readable code": coding/clean-code-and-software-design/03-chapter-2-naming-and-readable-code.md
+        - "Chapter 3: Functions": coding/clean-code-and-software-design/04-chapter-3-functions.md
+        - "Chapter 4: Modules, classes, cohesion and coupling": coding/clean-code-and-software-design/05-chapter-4-modules-classes-cohesion-and-coupling.md
+        - "Chapter 5: Error handling": coding/clean-code-and-software-design/06-chapter-5-error-handling.md
+        - "Chapter 6: Unit testing": coding/clean-code-and-software-design/07-chapter-6-unit-testing.md
+        - "Chapter 7: Integration tests, test doubles and TDD": coding/clean-code-and-software-design/08-chapter-7-integration-tests-test-doubles-and-tdd.md
+        - "Chapter 8: Refactoring": coding/clean-code-and-software-design/09-chapter-8-refactoring.md
+        - "Chapter 9: Design principles: SOLID and beyond": coding/clean-code-and-software-design/10-chapter-9-design-principles-solid-and-beyond.md
+        - "Chapter 10: Design patterns in Python": coding/clean-code-and-software-design/11-chapter-10-design-patterns-in-python.md
+        - "Chapter 11: Architecture: layers, ports and adapters, services, events": coding/clean-code-and-software-design/12-chapter-11-architecture-layers-ports-and-adapters-services-e.md
+        - "Chapter 12: Designing APIs": coding/clean-code-and-software-design/13-chapter-12-designing-apis.md
+        - "Chapter 13: Code review": coding/clean-code-and-software-design/14-chapter-13-code-review.md
+        - "Chapter 14: Documentation": coding/clean-code-and-software-design/15-chapter-14-documentation.md
+        - "Chapter 15: Working in large and legacy codebases": coding/clean-code-and-software-design/16-chapter-15-working-in-large-and-legacy-codebases.md
+        - "Appendix A: Checklists": coding/clean-code-and-software-design/17-appendix-a-checklists.md
+        - "Appendix B: Answers to selected exercises": coding/clean-code-and-software-design/18-appendix-b-answers-to-selected-exercises.md
+        - "Appendix C: Glossary": coding/clean-code-and-software-design/19-appendix-c-glossary.md
+        - "Appendix D: References": coding/clean-code-and-software-design/20-appendix-d-references.md
+        - "Appendix E: How the code was checked": coding/clean-code-and-software-design/21-appendix-e-how-the-code-was-checked.md
+      - "The Developer's Toolkit":
+        - "Overview": coding/developers-toolkit/index.md
+        - "Preface": coding/developers-toolkit/01-preface.md
+        - "Chapter 1: The terminal and the shell": coding/developers-toolkit/02-chapter-1-the-terminal-and-the-shell.md
+        - "Chapter 2: Files, paths and permissions": coding/developers-toolkit/03-chapter-2-files-paths-and-permissions.md
+        - "Chapter 3: Processes, pipes and text tools": coding/developers-toolkit/04-chapter-3-processes-pipes-and-text-tools.md
+        - "Chapter 4: Shell scripting": coding/developers-toolkit/05-chapter-4-shell-scripting.md
+        - "Chapter 5: Git fundamentals": coding/developers-toolkit/06-chapter-5-git-fundamentals.md
+        - "Chapter 6: Branching and merging": coding/developers-toolkit/07-chapter-6-branching-and-merging.md
+        - "Chapter 7: Rewriting history and fixing mistakes": coding/developers-toolkit/08-chapter-7-rewriting-history-and-fixing-mistakes.md
+        - "Chapter 8: Collaborating on GitHub": coding/developers-toolkit/09-chapter-8-collaborating-on-github.md
+        - "Chapter 9: Editors and IDEs": coding/developers-toolkit/10-chapter-9-editors-and-ides.md
+        - "Chapter 10: Debuggers and profilers": coding/developers-toolkit/11-chapter-10-debuggers-and-profilers.md
+        - "Chapter 11: Package managers and virtual environments": coding/developers-toolkit/12-chapter-11-package-managers-and-virtual-environments.md
+        - "Chapter 12: Build tools": coding/developers-toolkit/13-chapter-12-build-tools.md
+        - "Chapter 13: Containers": coding/developers-toolkit/14-chapter-13-containers.md
+        - "Chapter 14: Continuous integration, GitHub Actions and Pages": coding/developers-toolkit/15-chapter-14-continuous-integration-github-actions-and-pages.md
+        - "Chapter 15: Capstone, a project from zero": coding/developers-toolkit/16-chapter-15-capstone-a-project-from-zero.md
+        - "Appendix A: Cheat sheets": coding/developers-toolkit/17-appendix-a-cheat-sheets.md
+        - "Appendix B: Glossary": coding/developers-toolkit/18-appendix-b-glossary.md
+        - "Appendix C: Hints for selected exercises": coding/developers-toolkit/19-appendix-c-hints-for-selected-exercises.md
+        - "Appendix D: References": coding/developers-toolkit/20-appendix-d-references.md
+        - "Appendix E: How the examples were tested": coding/developers-toolkit/21-appendix-e-how-the-examples-were-tested.md
+      - "How Computers Work: A Practical Guide Through C":
+        - "Overview": coding/how-computers-work-c/index.md
+        - "Preface": coding/how-computers-work-c/01-preface.md
+        - "Chapter 1. Bits, Bytes and Numbers": coding/how-computers-work-c/02-chapter-1-bits-bytes-and-numbers.md
+        - "Chapter 2. A First Tour of C": coding/how-computers-work-c/03-chapter-2-a-first-tour-of-c.md
+        - "Chapter 3. Arrays, Strings and Structs": coding/how-computers-work-c/04-chapter-3-arrays-strings-and-structs.md
+        - "Chapter 4. Pointers": coding/how-computers-work-c/05-chapter-4-pointers.md
+        - "Chapter 5. Memory: Stack, Heap and Process Layout": coding/how-computers-work-c/06-chapter-5-memory-stack-heap-and-process-layout.md
+        - "Chapter 6. Memory Bugs, Undefined Behaviour and the Tools that Catch Them": coding/how-computers-work-c/07-chapter-6-memory-bugs-undefined-behaviour-and-the-tools-that.md
+        - "Chapter 7. How a CPU Runs Code": coding/how-computers-work-c/08-chapter-7-how-a-cpu-runs-code.md
+        - "Chapter 8. The Memory Hierarchy and Caches": coding/how-computers-work-c/09-chapter-8-the-memory-hierarchy-and-caches.md
+        - "Chapter 9. From Source Code to Running Program": coding/how-computers-work-c/10-chapter-9-from-source-code-to-running-program.md
+        - "Chapter 10. Operating Systems: Processes, Virtual Memory and System Calls": coding/how-computers-work-c/11-chapter-10-operating-systems-processes-virtual-memory-and-sy.md
+        - "Chapter 11. Files and I/O": coding/how-computers-work-c/12-chapter-11-files-and-i-o.md
+        - "Chapter 12. Threads and Concurrency": coding/how-computers-work-c/13-chapter-12-threads-and-concurrency.md
+        - "Chapter 13. Networking and Sockets": coding/how-computers-work-c/14-chapter-13-networking-and-sockets.md
+        - "Chapter 14. Performance: Measuring and Optimizing": coding/how-computers-work-c/15-chapter-14-performance-measuring-and-optimizing.md
+        - "Appendices": coding/how-computers-work-c/16-appendices.md

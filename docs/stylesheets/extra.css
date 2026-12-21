@@ -63,3 +63,17 @@
   max-width: 40rem;
   font-style: italic;
 }
+
+/* Home page shelf cards: book lists sit tight under each group label. */
+.md-typeset .grid.cards.shelves > ul > li p {
+  margin: 0.4em 0;
+}
+
+.md-typeset .grid.cards.shelves > ul > li ul {
+  margin-top: 0.2em;
+  margin-bottom: 0.6em;
+}
+
+.md-typeset .grid.cards.shelves > ul > li ul li {
+  margin-bottom: 0.1em;
+}

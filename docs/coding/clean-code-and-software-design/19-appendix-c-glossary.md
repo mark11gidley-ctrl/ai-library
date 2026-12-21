@@ -1,0 +1,47 @@
+# Appendix C: Glossary
+
+
+- **Adapter:** code that translates one interface into another, often wrapping a third-party library behind your own port (Chapters 10 and 11).
+- **ADR (architecture decision record):** a short document recording one architectural decision with its context and consequences (Chapters 11 and 14).
+- **Arrange, act, assert:** a layout for tests: set up, perform one action, check the result (Chapter 6).
+- **Branch by abstraction:** replacing a component gradually by putting an interface in front of it and swapping implementations behind it (Chapter 15).
+- **Characterisation test:** a test that records what existing code does today, so accidental changes show up (Chapters 8 and 15).
+- **Code smell:** a surface sign that often points to a deeper design problem (Chapter 8).
+- **Cohesion:** how closely the parts of a module belong together (Chapter 4).
+- **Command-query separation:** a function should either change state or return information, not both (Chapter 3).
+- **Composition root:** the one place, near the program's entry point, where concrete objects are created and wired together (Chapter 9).
+- **Contract test:** a test suite run against every implementation of an interface to prove they behave alike (Chapter 7).
+- **Coupling:** how much one module depends on the internals of another (Chapter 4).
+- **Cyclomatic complexity:** a count of independent paths through a function (Chapter 1).
+- **Deep module:** a module whose simple interface hides substantial functionality (Chapter 4).
+- **Dependency injection:** passing a component's collaborators in, rather than having it create or look them up (Chapter 9).
+- **Dependency inversion:** high-level policy and low-level details both depend on abstractions owned by the policy (Chapter 9).
+- **DRY:** every piece of knowledge has one authoritative representation (Chapter 9).
+- **EAFP:** “easier to ask forgiveness than permission”; try an operation and handle the exception (Chapter 5).
+- **Eventual consistency:** different parts of a system agree only after a delay (Chapter 11).
+- **Fake:** a working but simplified implementation used in tests, such as an in-memory repository (Chapter 7).
+- **Flaky test:** a test that passes or fails without any code change (Chapter 6).
+- **Functional core, imperative shell:** pure decision logic surrounded by a thin layer that does input and output (Chapter 3).
+- **Golden master:** saved outputs of existing code used to detect changes during refactoring (Chapter 15).
+- **Hexagonal architecture (ports and adapters):** an application core that depends only on its own ports, with technology-specific adapters outside (Chapter 11).
+- **Hotspot:** code that is both complex and frequently changed (Chapter 15).
+- **Hyrum's law:** with enough users, every observable behaviour of a system is depended on by someone (Chapter 12).
+- **Idempotent:** an operation that has the same effect whether performed once or several times (Chapters 5 and 12).
+- **Information hiding:** designing modules around decisions likely to change, hidden from other modules (Chapter 4).
+- **Invariant:** a condition an object guarantees is always true (Chapter 4).
+- **Law of Demeter:** a method should talk only to its immediate collaborators (Chapter 4).
+- **Liskov substitution principle:** code written for a base type must work unchanged with any subtype (Chapter 9).
+- **Mock:** a test double that verifies how it was called (Chapter 7).
+- **Modular monolith:** a single deployable application divided into modules with enforced boundaries (Chapter 11).
+- **Parallel run:** running old and new implementations side by side and comparing results before switching (Chapter 15).
+- **Port:** an interface owned by the application core that adapters implement (Chapter 11).
+- **Property-based test:** a test that checks a rule over many generated inputs (Chapter 6).
+- **Pure function:** a function whose result depends only on its inputs and which has no side effects (Chapter 3).
+- **Refactoring:** changing code's structure without changing its observable behaviour (Chapter 8).
+- **Semantic Versioning:** MAJOR.MINOR.PATCH version numbers that signal breaking changes, additions and fixes (Chapter 12).
+- **Strangler fig:** replacing a system gradually by routing features one at a time to a new implementation (Chapter 15).
+- **Stub:** a test double that returns canned answers (Chapter 7).
+- **Technical debt:** the future cost of code that reflects a past, partial understanding (Chapter 1).
+- **Test double:** any object that stands in for a real collaborator in a test (Chapter 7).
+- **Transactional outbox:** writing events to a database table in the same transaction as the change, then relaying them (Chapter 11).
+- **YAGNI:** “you aren't gonna need it”; do not build for needs that have not arrived (Chapter 9).
