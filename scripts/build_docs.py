@@ -91,6 +91,30 @@ CODING_BOOKS = [
      "How Computers Work: A Practical Guide Through C",
      "Bits, memory, pointers, the CPU, caches, compiling and linking, the operating system, "
      "threads and networking, explored hands-on in C.", "General programming"),
+    ("06-game-programming-fundamentals.md", "game-programming-fundamentals",
+     "Game Programming Fundamentals",
+     "How games work under any engine: the game loop, timesteps, vectors and transforms, input, "
+     "entities, collisions, physics, cameras, rendering, audio and finishing a game.",
+     "Game development"),
+    ("07-browser-3d-games-threejs.md", "browser-3d-games-threejs",
+     "3D Browser Games with three.js",
+     "Build 3D games that run in the browser: scenes, PBR materials, glTF models, input, "
+     "Rapier physics, effects, performance and publishing, with a complete arena game.",
+     "Game development"),
+    ("08-unity-and-csharp.md", "unity-and-csharp",
+     "Unity and C# for Game Development",
+     "C# for games and the Unity editor: GameObjects, the MonoBehaviour lifecycle, prefabs, "
+     "input, physics, UI, ScriptableObjects, saving, profiling and shipping a small game.",
+     "Game development"),
+    ("09-godot-and-gdscript.md", "godot-and-gdscript",
+     "Godot 4 and GDScript",
+     "Nodes, scenes, signals and typed GDScript, then a complete 2D platformer and a small "
+     "3D game, with physics, UI, shaders, performance and exporting.", "Game development"),
+    ("10-game-ai.md", "game-ai",
+     "Game AI",
+     "Steering, A* and navigation meshes, state machines, behavior trees, utility AI, planning, "
+     "perception, crowds, procedural generation and machine learning in games.",
+     "Game development"),
 ]
 CODING_GROUPS = ["General programming", "Game development"]
 
@@ -114,9 +138,11 @@ SHELVES = [
         "title": "Coding books",
         "lead": "Practitioner books on programming, from writing your first programs to "
                 "designing clean software, working with developer tools and understanding "
-                "the machine underneath.",
+                "the machine underneath, then building games in Python, the browser, Unity "
+                "and Godot.",
         "card": "Programming from first principles: Python, algorithms, software design, "
-                "developer tools and how computers work.",
+                "developer tools and how computers work, plus game development from the "
+                "game loop to game AI.",
         "guide": False,
     },
 ]

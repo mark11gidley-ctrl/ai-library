@@ -5,9 +5,9 @@ hide:
 
 # Coding books
 
-<p class="lead">Practitioner books on programming, from writing your first programs to designing clean software, working with developer tools and understanding the machine underneath.</p>
+<p class="lead">Practitioner books on programming, from writing your first programs to designing clean software, working with developer tools and understanding the machine underneath, then building games in Python, the browser, Unity and Godot.</p>
 
-<div class="stats"><span><b>5</b> books</span><span><b>99</b> chapters and appendices</span><span>Edition of <b>December 2026</b></span></div>
+<div class="stats"><span><b>10</b> books</span><span><b>200</b> chapters and appendices</span><span>Edition of <b>December 2026</b></span></div>
 
 ## General programming
 
@@ -52,5 +52,51 @@ hide:
     Bits, memory, pointers, the CPU, caches, compiling and linking, the operating system, threads and networking, explored hands-on in C.
 
     <small>16 chapters and appendices</small>
+
+</div>
+
+## Game development
+
+<div class="grid cards" markdown>
+
+-   **[Game Programming Fundamentals](../coding/game-programming-fundamentals/index.md)**
+
+    ---
+
+    How games work under any engine: the game loop, timesteps, vectors and transforms, input, entities, collisions, physics, cameras, rendering, audio and finishing a game.
+
+    <small>20 chapters and appendices</small>
+
+-   **[Building 3D Browser Games with three.js](../coding/browser-3d-games-threejs/index.md)**
+
+    ---
+
+    Build 3D games that run in the browser: scenes, PBR materials, glTF models, input, Rapier physics, effects, performance and publishing, with a complete arena game.
+
+    <small>20 chapters and appendices</small>
+
+-   **[Unity and C# for Game Development](../coding/unity-and-csharp/index.md)**
+
+    ---
+
+    C# for games and the Unity editor: GameObjects, the MonoBehaviour lifecycle, prefabs, input, physics, UI, ScriptableObjects, saving, profiling and shipping a small game.
+
+    <small>20 chapters and appendices</small>
+
+-   **[Godot 4 and GDScript: Building 2D and 3D Games](../coding/godot-and-gdscript/index.md)**
+
+    ---
+
+    Nodes, scenes, signals and typed GDScript, then a complete 2D platformer and a small 3D game, with physics, UI, shaders, performance and exporting.
+
+    <small>21 chapters and appendices</small>
+
+-   **[Game AI: A Practical Guide to Intelligent Characters and Worlds](../coding/game-ai/index.md)**
+
+    ---
+
+    Steering, A* and navigation meshes, state machines, behavior trees, utility AI, planning, perception, crowds, procedural generation and machine learning in games.
+
+    <small>20 chapters and appendices</small>
 
 </div>

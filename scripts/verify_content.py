@@ -28,7 +28,8 @@ def words(text):
     # highlighter into an escape and a word, so drop the escape on both sides.
     text = text.replace("\\\\", " ")
     text = re.sub(r"\\u[0-9A-Fa-f]{4}|\\[A-Za-z]", " ", text)
-    return re.findall(r"[A-Za-z0-9]+", text.lower())
+    # Numbers and letters count separately: a highlighter splits CSS "24px" into "24" and "px".
+    return re.findall(r"[a-z]+|[0-9]+", text.lower())
 
 
 def norm_line(line):

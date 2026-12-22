@@ -419,3 +419,115 @@ nav:
         - "Chapter 13. Networking and Sockets": coding/how-computers-work-c/14-chapter-13-networking-and-sockets.md
         - "Chapter 14. Performance: Measuring and Optimizing": coding/how-computers-work-c/15-chapter-14-performance-measuring-and-optimizing.md
         - "Appendices": coding/how-computers-work-c/16-appendices.md
+    - "Game development":
+      - "Game Programming Fundamentals":
+        - "Overview": coding/game-programming-fundamentals/index.md
+        - "Preface": coding/game-programming-fundamentals/01-preface.md
+        - "Chapter 1: Games as programs: the game loop": coding/game-programming-fundamentals/02-chapter-1-games-as-programs-the-game-loop.md
+        - "Chapter 2: Time: frame rate and timesteps": coding/game-programming-fundamentals/03-chapter-2-time-frame-rate-and-timesteps.md
+        - "Chapter 3: Vectors for games": coding/game-programming-fundamentals/04-chapter-3-vectors-for-games.md
+        - "Chapter 4: Matrices, rotations, transforms and coordinate spaces": coding/game-programming-fundamentals/05-chapter-4-matrices-rotations-transforms-and-coordinate-space.md
+        - "Chapter 5: Input": coding/game-programming-fundamentals/06-chapter-5-input.md
+        - "Chapter 6: Entities, components and ECS": coding/game-programming-fundamentals/07-chapter-6-entities-components-and-ecs.md
+        - "Chapter 7: State machines and game flow": coding/game-programming-fundamentals/08-chapter-7-state-machines-and-game-flow.md
+        - "Chapter 8: Collision detection in 2D and 3D": coding/game-programming-fundamentals/09-chapter-8-collision-detection-in-2d-and-3d.md
+        - "Chapter 9: Collision response and basic physics": coding/game-programming-fundamentals/10-chapter-9-collision-response-and-basic-physics.md
+        - "Chapter 10: Cameras": coding/game-programming-fundamentals/11-chapter-10-cameras.md
+        - "Chapter 11: Rendering basics": coding/game-programming-fundamentals/12-chapter-11-rendering-basics.md
+        - "Chapter 12: Audio": coding/game-programming-fundamentals/13-chapter-12-audio.md
+        - "Chapter 13: Assets, data and saving": coding/game-programming-fundamentals/14-chapter-13-assets-data-and-saving.md
+        - "Chapter 14: Performance and profiling": coding/game-programming-fundamentals/15-chapter-14-performance-and-profiling.md
+        - "Chapter 15: Structuring and finishing a small game": coding/game-programming-fundamentals/16-chapter-15-structuring-and-finishing-a-small-game.md
+        - "Appendix A: Solutions to the exercises": coding/game-programming-fundamentals/17-appendix-a-solutions-to-the-exercises.md
+        - "Appendix B: Glossary": coding/game-programming-fundamentals/18-appendix-b-glossary.md
+        - "Appendix C: References": coding/game-programming-fundamentals/19-appendix-c-references.md
+        - "Appendix D: How the code was checked": coding/game-programming-fundamentals/20-appendix-d-how-the-code-was-checked.md
+      - "3D Browser Games with three.js":
+        - "Overview": coding/browser-3d-games-threejs/index.md
+        - "Preface": coding/browser-3d-games-threejs/01-preface.md
+        - "Chapter 1: Setting up a modern project": coding/browser-3d-games-threejs/02-chapter-1-setting-up-a-modern-project.md
+        - "Chapter 2: Scenes, cameras and the renderer": coding/browser-3d-games-threejs/03-chapter-2-scenes-cameras-and-the-renderer.md
+        - "Chapter 3: Geometry and meshes": coding/browser-3d-games-threejs/04-chapter-3-geometry-and-meshes.md
+        - "Chapter 4: Materials, PBR and lighting": coding/browser-3d-games-threejs/05-chapter-4-materials-pbr-and-lighting.md
+        - "Chapter 5: Textures, environment maps and shadows": coding/browser-3d-games-threejs/06-chapter-5-textures-environment-maps-and-shadows.md
+        - "Chapter 6: Loading models with glTF": coding/browser-3d-games-threejs/07-chapter-6-loading-models-with-gltf.md
+        - "Chapter 7: The game loop and animation": coding/browser-3d-games-threejs/08-chapter-7-the-game-loop-and-animation.md
+        - "Chapter 8: Input and controls": coding/browser-3d-games-threejs/09-chapter-8-input-and-controls.md
+        - "Chapter 9: Physics with Rapier": coding/browser-3d-games-threejs/10-chapter-9-physics-with-rapier.md
+        - "Chapter 10: Post-processing and effects": coding/browser-3d-games-threejs/11-chapter-10-post-processing-and-effects.md
+        - "Chapter 11: Audio and user interface": coding/browser-3d-games-threejs/12-chapter-11-audio-and-user-interface.md
+        - "Chapter 12: Structuring a multi-file game": coding/browser-3d-games-threejs/13-chapter-12-structuring-a-multi-file-game.md
+        - "Chapter 13: Performance on the web": coding/browser-3d-games-threejs/14-chapter-13-performance-on-the-web.md
+        - "Chapter 14: Worked project: Scrap Arena": coding/browser-3d-games-threejs/15-chapter-14-worked-project-scrap-arena.md
+        - "Chapter 15: Building and publishing": coding/browser-3d-games-threejs/16-chapter-15-building-and-publishing.md
+        - "Appendix A: Solutions to exercises": coding/browser-3d-games-threejs/17-appendix-a-solutions-to-exercises.md
+        - "Appendix B: Glossary": coding/browser-3d-games-threejs/18-appendix-b-glossary.md
+        - "Appendix C: References": coding/browser-3d-games-threejs/19-appendix-c-references.md
+        - "Appendix D: How the code was tested": coding/browser-3d-games-threejs/20-appendix-d-how-the-code-was-tested.md
+      - "Unity and C# for Game Development":
+        - "Overview": coding/unity-and-csharp/index.md
+        - "Preface": coding/unity-and-csharp/01-preface.md
+        - "Chapter 1: Unity in late 2026": coding/unity-and-csharp/02-chapter-1-unity-in-late-2026.md
+        - "Chapter 2: C# essentials for games": coding/unity-and-csharp/03-chapter-2-c-essentials-for-games.md
+        - "Chapter 3: C# patterns for game code": coding/unity-and-csharp/04-chapter-3-c-patterns-for-game-code.md
+        - "Chapter 4: The editor, GameObjects and components": coding/unity-and-csharp/05-chapter-4-the-editor-gameobjects-and-components.md
+        - "Chapter 5: The MonoBehaviour lifecycle": coding/unity-and-csharp/06-chapter-5-the-monobehaviour-lifecycle.md
+        - "Chapter 6: Prefabs and scenes": coding/unity-and-csharp/07-chapter-6-prefabs-and-scenes.md
+        - "Chapter 7: The Input System": coding/unity-and-csharp/08-chapter-7-the-input-system.md
+        - "Chapter 8: Physics and collisions": coding/unity-and-csharp/09-chapter-8-physics-and-collisions.md
+        - "Chapter 9: User interface": coding/unity-and-csharp/10-chapter-9-user-interface.md
+        - "Chapter 10: Animation and audio": coding/unity-and-csharp/11-chapter-10-animation-and-audio.md
+        - "Chapter 11: ScriptableObjects and data-driven design": coding/unity-and-csharp/12-chapter-11-scriptableobjects-and-data-driven-design.md
+        - "Chapter 12: Saving and loading": coding/unity-and-csharp/13-chapter-12-saving-and-loading.md
+        - "Chapter 13: 2D and 3D workflows": coding/unity-and-csharp/14-chapter-13-2d-and-3d-workflows.md
+        - "Chapter 14: Performance and profiling": coding/unity-and-csharp/15-chapter-14-performance-and-profiling.md
+        - "Chapter 15: Building and publishing a complete small game": coding/unity-and-csharp/16-chapter-15-building-and-publishing-a-complete-small-game.md
+        - "Appendix A: Solutions to the exercises": coding/unity-and-csharp/17-appendix-a-solutions-to-the-exercises.md
+        - "Appendix B: Glossary": coding/unity-and-csharp/18-appendix-b-glossary.md
+        - "Appendix C: References": coding/unity-and-csharp/19-appendix-c-references.md
+        - "Appendix D: How the code was checked": coding/unity-and-csharp/20-appendix-d-how-the-code-was-checked.md
+      - "Godot 4 and GDScript":
+        - "Overview": coding/godot-and-gdscript/index.md
+        - "Preface": coding/godot-and-gdscript/01-preface.md
+        - "Chapter 1: Getting started with Godot": coding/godot-and-gdscript/02-chapter-1-getting-started-with-godot.md
+        - "Chapter 2: Nodes, scenes and the scene tree": coding/godot-and-gdscript/03-chapter-2-nodes-scenes-and-the-scene-tree.md
+        - "Chapter 3: GDScript basics": coding/godot-and-gdscript/04-chapter-3-gdscript-basics.md
+        - "Chapter 4: Typed and structured GDScript": coding/godot-and-gdscript/05-chapter-4-typed-and-structured-gdscript.md
+        - "Chapter 5: Signals, groups and autoloads": coding/godot-and-gdscript/06-chapter-5-signals-groups-and-autoloads.md
+        - "Chapter 6: Input and the game loop": coding/godot-and-gdscript/07-chapter-6-input-and-the-game-loop.md
+        - "Chapter 7: 2D graphics: sprites, cameras and tile maps": coding/godot-and-gdscript/08-chapter-7-2d-graphics-sprites-cameras-and-tile-maps.md
+        - "Chapter 8: 2D physics, collisions and animation": coding/godot-and-gdscript/09-chapter-8-2d-physics-collisions-and-animation.md
+        - "Chapter 9: User interface and audio": coding/godot-and-gdscript/10-chapter-9-user-interface-and-audio.md
+        - "Chapter 10: Resources, data and saving": coding/godot-and-gdscript/11-chapter-10-resources-data-and-saving.md
+        - "Chapter 11: Project: a complete 2D platformer": coding/godot-and-gdscript/12-chapter-11-project-a-complete-2d-platformer.md
+        - "Chapter 12: 3D fundamentals: meshes, materials, light and cameras": coding/godot-and-gdscript/13-chapter-12-3d-fundamentals-meshes-materials-light-and-camera.md
+        - "Chapter 13: 3D physics and character control": coding/godot-and-gdscript/14-chapter-13-3d-physics-and-character-control.md
+        - "Chapter 14: Shaders, performance and debugging": coding/godot-and-gdscript/15-chapter-14-shaders-performance-and-debugging.md
+        - "Chapter 15: Project: a small complete 3D game": coding/godot-and-gdscript/16-chapter-15-project-a-small-complete-3d-game.md
+        - "Chapter 16: Exporting and publishing": coding/godot-and-gdscript/17-chapter-16-exporting-and-publishing.md
+        - "Appendix A: GDScript and Godot quick reference": coding/godot-and-gdscript/18-appendix-a-gdscript-and-godot-quick-reference.md
+        - "Appendix B: Answers to the exercises": coding/godot-and-gdscript/19-appendix-b-answers-to-the-exercises.md
+        - "Appendix C: Glossary": coding/godot-and-gdscript/20-appendix-c-glossary.md
+        - "Appendix D: References and further reading": coding/godot-and-gdscript/21-appendix-d-references-and-further-reading.md
+      - "Game AI":
+        - "Overview": coding/game-ai/index.md
+        - "Preface": coding/game-ai/01-preface.md
+        - "Chapter 1: What game AI is, and what it is not": coding/game-ai/02-chapter-1-what-game-ai-is-and-what-it-is-not.md
+        - "Chapter 2: Steering and movement": coding/game-ai/03-chapter-2-steering-and-movement.md
+        - "Chapter 3: Graphs, grids and A* pathfinding": coding/game-ai/04-chapter-3-graphs-grids-and-a-pathfinding.md
+        - "Chapter 4: Navigation meshes, flow fields and hierarchical pathfinding": coding/game-ai/05-chapter-4-navigation-meshes-flow-fields-and-hierarchical-pat.md
+        - "Chapter 5: Finite state machines": coding/game-ai/06-chapter-5-finite-state-machines.md
+        - "Chapter 6: Behavior trees": coding/game-ai/07-chapter-6-behavior-trees.md
+        - "Chapter 7: Utility AI": coding/game-ai/08-chapter-7-utility-ai.md
+        - "Chapter 8: Goal-oriented action planning and HTN planners": coding/game-ai/09-chapter-8-goal-oriented-action-planning-and-htn-planners.md
+        - "Chapter 9: Perception, sensing and memory": coding/game-ai/10-chapter-9-perception-sensing-and-memory.md
+        - "Chapter 10: Squads, formations and crowds": coding/game-ai/11-chapter-10-squads-formations-and-crowds.md
+        - "Chapter 11: Decision-making for strategy games": coding/game-ai/12-chapter-11-decision-making-for-strategy-games.md
+        - "Chapter 12: Procedural content generation": coding/game-ai/13-chapter-12-procedural-content-generation.md
+        - "Chapter 13: Difficulty, adaptation and player modeling": coding/game-ai/14-chapter-13-difficulty-adaptation-and-player-modeling.md
+        - "Chapter 14: Machine learning in games": coding/game-ai/15-chapter-14-machine-learning-in-games.md
+        - "Chapter 15: Testing and debugging game AI": coding/game-ai/16-chapter-15-testing-and-debugging-game-ai.md
+        - "Appendix A: Solutions to exercises": coding/game-ai/17-appendix-a-solutions-to-exercises.md
+        - "Appendix B: Glossary": coding/game-ai/18-appendix-b-glossary.md
+        - "Appendix C: References and further reading": coding/game-ai/19-appendix-c-references-and-further-reading.md
+        - "Appendix D: How the code was tested": coding/game-ai/20-appendix-d-how-the-code-was-tested.md

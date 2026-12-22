@@ -8,7 +8,7 @@ hide:
 
 <p class="lead">Practitioner books on artificial intelligence and programming, from the mathematics underneath every model and the code underneath every program to building, evaluating and governing real systems. Free to read, searchable, and written for students, engineers and researchers.</p>
 
-<div class="stats"><span><b>16</b> books</span><span><b>2</b> shelves</span><span><b>291</b> chapters and appendices</span><span>Edition of <b>December 2026</b></span></div>
+<div class="stats"><span><b>21</b> books</span><span><b>2</b> shelves</span><span><b>392</b> chapters and appendices</span><span>Edition of <b>December 2026</b></span></div>
 
 ## Shelves
 
@@ -51,9 +51,9 @@ hide:
 
     ---
 
-    Programming from first principles: Python, algorithms, software design, developer tools and how computers work.
+    Programming from first principles: Python, algorithms, software design, developer tools and how computers work, plus game development from the game loop to game AI.
 
-    <small>5 books · 99 chapters and appendices</small>
+    <small>10 books · 200 chapters and appendices</small>
 
     **General programming**
 
@@ -62,6 +62,14 @@ hide:
     - [Clean Code and Software Design](coding/clean-code-and-software-design/index.md)
     - [The Developer's Toolkit](coding/developers-toolkit/index.md)
     - [How Computers Work: A Practical Guide Through C](coding/how-computers-work-c/index.md)
+
+    **Game development**
+
+    - [Game Programming Fundamentals](coding/game-programming-fundamentals/index.md)
+    - [3D Browser Games with three.js](coding/browser-3d-games-threejs/index.md)
+    - [Unity and C# for Game Development](coding/unity-and-csharp/index.md)
+    - [Godot 4 and GDScript](coding/godot-and-gdscript/index.md)
+    - [Game AI](coding/game-ai/index.md)
 
     [Browse the Coding books :material-arrow-right:](coding/index.md)
 
