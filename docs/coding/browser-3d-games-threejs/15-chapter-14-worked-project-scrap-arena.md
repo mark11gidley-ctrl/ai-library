@@ -889,7 +889,7 @@ $ npm run build    # type-check, then bundle into dist/
 $ npm run preview  # play the production build locally
 ```
 
-The complete project, including tests and chapter snippets, is in the library’s shared folder as `code/threejs-browser-games`.
+The game’s code is printed across this book, built up chapter by chapter and brought together here. Section 12.2 shows where each file goes, so you can rebuild the project by copying the listings into a new folder.
 
 Scrap Arena is deliberately small. Natural next steps, each building on a chapter of this book:
 

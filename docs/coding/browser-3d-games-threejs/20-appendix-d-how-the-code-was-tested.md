@@ -72,4 +72,4 @@ These listings type-checked and are part of the successful build, but render, pl
 
 ## D.6 Getting the code
 
-The complete project, including every test and chapter snippet, is in this library’s shared project folder under `code/threejs-browser-games`. Run `npm install`, then `npm test` to repeat these results and `npm run dev` to play.
+The book has no separate download. The game’s code is printed across the chapters: Chapter 1 has the setup files, Section 12.2 shows where each source file goes, and Chapter 14 brings the game together. Copy the listings into a new folder, run `npm install`, then `npm run dev` to play. The test files are not printed, but the table in Section D.3 lists what each one checks, and Chapter 12 shows how to write tests like them with Vitest.
