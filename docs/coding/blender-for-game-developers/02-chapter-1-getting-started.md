@@ -120,8 +120,70 @@ Data-blocks loaded: 0 objects, 0 meshes, 1 scene
 
 `bpy.app` describes the running Blender. `bpy.context` describes what you are working on right now. `bpy.data` holds every data-block in the file. The next chapter explains what those are, because they are the key to both the interface and the API.
 
+## 1.8 The Properties editor, tab by tab
+
+The Properties editor's vertical tabs change with the active object. Knowing which tab holds what saves a lot of hunting:
+
+| Tab | Holds | You will use it for |
+| --- | --- | --- |
+| Tool | Settings of the active tool | Brush size in sculpting, snapping options of a tool |
+| Render | Engine, samples, colour management, bake panel (Cycles) | Chapters 8 and 11 |
+| Output | Resolution, frame range, file format | Renders and sprite sheets |
+| View Layer | Passes and which collections render | Render passes for compositing |
+| Scene | Units, active camera, gravity | Setting metres before modeling |
+| World | Background colour or HDRI | Lighting in chapter 11 |
+| Collection | Settings of the active collection | Exporters that work per collection |
+| Object | Transform, relations, visibility, custom properties | Gameplay data for glTF extras |
+| Modifiers | The modifier stack | Chapter 4 |
+| Particles, Physics | Simulations | Rarely for game assets |
+| Object Constraints | Track To, Copy Rotation, Child Of | Cameras, rigs |
+| Object Data | Mesh, armature or camera data: vertex groups, UV maps, shape keys, color attributes | Chapters 5, 6, 9, 10 |
+| Bone, Bone Constraints | The active bone (armatures only) | Chapter 9 |
+| Material | Material slots and the active material's settings | Chapter 7 |
+| Texture | Legacy textures used by modifiers and brushes | Displace modifier, brush textures |
+
+## 1.9 Pie menus, Quick Favorites and the context menu
+
+Some keys open **pie menus**: a ring of options around the mouse. Move toward an option and release, or click it. The useful ones:
+
+| Key | Pie |
+| --- | --- |
+| Z | Shading: wireframe, solid, material preview, rendered |
+| ~ (the key left of 1) | View: front, back, top, camera and the rest |
+| . (period, main keyboard) | Pivot point |
+| Shift+S | Snap |
+| Tab with Ctrl | Mode switching for the active object |
+
+**Right-click** in the viewport opens a context menu for the current mode: in Object Mode it holds Shade Smooth, Set Origin, Apply and Convert; in Edit Mode, the vertex, edge or face tools. **Q** opens **Quick Favorites**, a menu you fill yourself: right-click any menu item or button and choose **Add to Quick Favorites**. Put the five commands you use most there.
+
+## 1.10 Viewport shading and overlays
+
+The four shading modes in the header (or the Z pie) answer different questions:
+
+1. **Wireframe**: see topology through the model.
+2. **Solid**: fast, with options for random colours per object, which helps you see separate parts, and a **Cavity** option that shows edges.
+3. **Material Preview**: EEVEE with a studio HDRI, for judging materials.
+4. **Rendered**: the scene's own engine and lights.
+
+The **Overlays** popover (two overlapping circles) toggles grid, statistics, face orientation, wireframe-on-shaded and, in Edit Mode, edge lengths and face areas, which are handy for checking sizes. Turn on **Statistics** now; you will want triangle counts on screen for the rest of the book.
+
+## 1.11 Common beginner problems
+
+| Problem | Cause | Fix |
+| --- | --- | --- |
+| Keys do nothing | The mouse is over a different editor; shortcuts go to the editor under the cursor | Move the mouse over the viewport |
+| Cannot select anything | Selection disabled in the Outliner filter, or the object is in an excluded collection | Outliner filter popover: enable the selectable toggle |
+| The view orbits around empty space | Orbit centre is not the object | Numpad . to frame the selection, or turn on Auto Depth |
+| Objects disappear when zooming in | Clip Start is too large | Sidebar (N) > View > Clip Start: 0.01 m |
+| Everything moves together | Several objects selected, or parented | Check the Outliner hierarchy and selection |
+| A number field will not accept a value | It is driven or keyed (purple or yellow) | Remove the driver or keyframe from its right-click menu |
+
+**Pro tip:** **Ctrl+Space** to maximise and **Shift+Space** for the tool menu keep a laptop screen usable, and **Home** in any editor frames its contents, not just in the viewport.
+
 ## Exercises
 
 1. **Custom workspace.** Make a workspace for modeling game assets: a large 3D Viewport, an Outliner, a Properties editor and a second, small 3D Viewport locked to the camera view. Save it into your startup file with **File > Defaults > Save Startup File**. Explain what else that command saves.
 2. **Find it with F3.** Without using any menu, use F3 to find the commands that (a) shade the selected object smooth, (b) apply its scale and (c) toggle wireframe in the viewport. Write down the shortcut F3 shows for each.
 3. **Read the Info log.** In the Layout workspace add a UV sphere, scale it to 2 on Z, and give it a red material. Copy the lines the Info editor logged, paste them into the Text Editor, delete the sphere and run them. Which steps reproduce exactly, and which do not, and why?
+4. **Statistics and overlays.** Turn on Statistics and Face Orientation. Add a monkey (Shift+A > Mesh > Monkey), note its triangle count, then add a Subdivision Surface modifier at level 2 and note the count again. How many times larger is it, and why is it not exactly four?
+5. **Quick Favorites.** Add Shade Smooth, Apply > All Transforms, Set Origin > Origin to Geometry and Join to Quick Favorites. Use only Q for those commands while you do the Walker setup in chapter 2.

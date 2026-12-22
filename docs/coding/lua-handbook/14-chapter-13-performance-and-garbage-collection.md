@@ -290,7 +290,115 @@ LuaJIT is a separate, very fast implementation of Lua 5.1 with a tracing just-in
 
 Write portable Lua where you can, and check which dialect your engine uses before using features from this book's later versions.
 
-## 13.10 Summary
+## 13.10 The garbage collector in a game loop
+
+A game has a frame budget: at 60 frames per second each frame has about 16.7 milliseconds. A collector that does a lot of work in one frame causes a visible stutter. Three techniques keep collection smooth.
+
+**Measure allocation per frame.** The amount of memory allocated each frame is the best single predictor of collector work. Measure it by stopping the collector briefly and comparing `collectgarbage("count")` before and after one frame's work:
+
+```lua
+local function allocated_kb(f)
+  collectgarbage("collect")
+  collectgarbage("stop")
+  local before = collectgarbage("count")
+  f()
+  local used = collectgarbage("count") - before
+  collectgarbage("restart")
+  return used
+end
+
+local entities = {}
+for i = 1, 1000 do entities[i] = { x = i, y = 0, vx = 1, vy = 2 } end
+
+local function update_allocating()          -- builds a new position table per entity
+  for _, e in ipairs(entities) do e.pos = { x = e.x + e.vx, y = e.y + e.vy } end
+end
+local function update_in_place()            -- reuses the entity's own fields
+  for _, e in ipairs(entities) do e.x, e.y = e.x + e.vx, e.y + e.vy end
+end
+
+local a, b = allocated_kb(update_allocating), allocated_kb(update_in_place)
+print(("allocating version: more than 10 KB per frame: %s"):format(tostring(a > 10)))
+print(("in-place version: under 1 KB per frame: %s"):format(tostring(b < 1)))
+```
+
+Output:
+
+```text
+allocating version: more than 10 KB per frame: true
+in-place version: under 1 KB per frame: true
+```
+
+On the interpreters used for this book, the allocating version used about 195 KB on the first frame for 1,000 entities (that frame also grows every entity table to hold the new `pos` field) and about 95 KB on each later frame, which at 60 frames per second is more than 5 MB of garbage every second. The in-place version used none.
+
+**Step the collector in spare time.** If a frame finishes early, give the spare time to the collector with `collectgarbage("step", n)`, which does a step of roughly `n` kilobytes' worth of work and returns `true` when a cycle has just finished. Some engines keep the collector stopped during gameplay and step it explicitly each frame, so that collection happens only where they choose:
+
+```lua
+local frame_garbage = {}
+collectgarbage("collect")
+local base = collectgarbage("count")
+collectgarbage("stop")
+for frame = 1, 120 do
+  for i = 1, 200 do frame_garbage[i] = { frame, i } end   -- simulate per-frame garbage
+  collectgarbage("step", 64)                              -- budgeted collection work
+end
+collectgarbage("restart")
+print("memory stayed bounded:", collectgarbage("count") - base < 2048)
+```
+
+Output:
+
+```text
+memory stayed bounded:	true
+```
+
+**Choose the mode deliberately.** Generational mode (`collectgarbage("generational")`) usually suits games, because most per-frame objects die young. Incremental mode (`collectgarbage("incremental")`) can be better when the program keeps large, long-lived structures that change slowly. Both calls return the previous mode, so you can switch and switch back. Measure frame times in both modes on your target hardware before deciding; the defaults differ between Lua versions and builds.
+
+## 13.11 Optimisation cookbook
+
+Once a profiler has shown where the time goes, these are the changes that most often help, roughly in order of how much they matter in game code:
+
+| Technique | Why it helps | Typical place |
+| --- | --- | --- |
+| Avoid creating tables, closures and strings in hot loops | less allocation means less collection | update loops, collision checks |
+| Cache globals and library functions in locals (`local floor = math.floor`) | a local is a register; a global is a table lookup | top of a module used in hot code |
+| Hoist invariant work out of loops | do once what does not change per iteration | lengths, lookups, constants |
+| Use arrays instead of dictionaries for dense data | array access is cheaper than hashing | grids, particles |
+| Use numeric `for` over `ipairs` in the hottest loops | avoids a function call per element on the reference interpreter | inner loops over arrays |
+| Use spatial structures instead of all-pairs checks | turns O(n²) into roughly O(n) | collision, nearest-enemy queries (Chapter 17) |
+| Build strings with `table.concat` | linear rather than quadratic | logs, text output |
+| Move truly hot code to C or LuaJIT FFI | native code is faster still | physics, pathfinding on huge maps |
+
+A typical before and after, hoisting a global function and a length out of a loop, looks like this. Both versions compute the same result; the second does less work per iteration:
+
+```lua
+local data = {}
+for i = 1, 1000 do data[i] = i * 0.5 end
+
+local function slow_sum()
+  local s = 0
+  for i = 1, #data do s = s + math.floor(data[i]) end    -- global lookup of math every time
+  return s
+end
+
+local floor = math.floor
+local function fast_sum()
+  local s, n = 0, #data
+  for i = 1, n do s = s + floor(data[i]) end
+  return s
+end
+print(slow_sum() == fast_sum(), fast_sum())
+```
+
+Output:
+
+```text
+true	250000
+```
+
+Do not apply every rule everywhere. Most code is not hot, and readable code is easier to make fast later than fast code is to make readable.
+
+## 13.12 Summary
 
 - Measure with `os.clock` and a profiler before changing anything.
 - Cache globals and fields in locals in hot loops; avoid closures and table creation there.
@@ -305,3 +413,5 @@ Write portable Lua where you can, and check which dialect your engine uses befor
 3. Extend the sampling profiler to report the top five lines with their percentage of samples.
 4. Use a weak-valued cache to memoise an expensive function, and show with `collectgarbage("count")` that the cache does not grow without limit.
 5. Measure the memory used by one million `{x, y}` tables versus two arrays of one million numbers each.
+6. Write `frame_meter()` that returns an object with `begin()` and `finish()` methods. `finish` returns the kilobytes allocated since `begin`, and the object keeps the largest value seen. Use it to compare two versions of an update function over ten frames.
+7. Rewrite `function neighbours(x, y) return { {x+1,y}, {x-1,y}, {x,y+1}, {x,y-1} } end` so that it fills a table passed in by the caller instead of allocating, and show with `frame_meter` that calling it 1,000 times now allocates almost nothing.

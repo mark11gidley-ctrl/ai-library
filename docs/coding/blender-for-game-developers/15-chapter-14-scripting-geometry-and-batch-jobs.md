@@ -141,8 +141,114 @@ for ob in dst.objects:
 | Linking thousands of single-user meshes | Sharing one mesh between objects, or Geometry Nodes instances |
 | Updating the view layer after every change | One `view_layer.update()` at the end |
 
+## 14.6 Fast meshes with foreach_set
+
+`from_pydata` is convenient, but for large generated meshes you can allocate the arrays and fill them directly with NumPy. This builds a 129 × 129 terrain from a height function both ways:
+
+```python
+# file: heightmap_terrain.py
+"""Chapter 14: build a 129 x 129 terrain from a height function, two ways."""
+import time
+import numpy as np
+import bpy
+
+N, SIZE = 129, 40.0                                   # vertices per side, metres
+xs = np.linspace(-SIZE / 2, SIZE / 2, N, dtype=np.float32)
+X, Y = np.meshgrid(xs, xs)
+Z = (2.0 * np.sin(X / 6) * np.cos(Y / 7) + 0.6 * np.sin(X / 1.7 + Y / 2.3)).astype(np.float32)
+# Quads: each cell (i, j) uses four neighbouring vertex indices.
+idx = np.arange(N * N).reshape(N, N)
+quads = np.stack([idx[:-1, :-1], idx[:-1, 1:], idx[1:, 1:], idx[1:, :-1]], axis=-1).reshape(-1, 4)
+
+# Way 1: Python lists and from_pydata.
+t = time.perf_counter()
+verts = list(zip(X.ravel().tolist(), Y.ravel().tolist(), Z.ravel().tolist()))
+me1 = bpy.data.meshes.new("Terrain_pydata")
+me1.from_pydata(verts, [], quads.tolist())
+t1 = time.perf_counter() - t
+
+# Way 2: allocate, then fill every array with foreach_set.
+t = time.perf_counter()
+me2 = bpy.data.meshes.new("Terrain_foreach")
+me2.vertices.add(N * N)
+me2.loops.add(quads.size)
+me2.polygons.add(len(quads))
+me2.vertices.foreach_set("co", np.stack([X, Y, Z], axis=-1).ravel())
+me2.loops.foreach_set("vertex_index", quads.ravel().astype(np.int32))
+me2.polygons.foreach_set("loop_start", np.arange(0, quads.size, 4, dtype=np.int32))
+me2.update(calc_edges=True)
+me2.validate()
+t2 = time.perf_counter() - t
+
+for me, secs in ((me1, t1), (me2, t2)):
+    ob = bpy.data.objects.new(me.name, me)
+    bpy.context.scene.collection.objects.link(ob)
+    print(f"{me.name:16s} {len(me.vertices)} verts, {len(me.polygons)} faces in {secs * 1000:6.1f} ms")
+z = np.empty(N * N * 3, dtype=np.float32)
+me2.vertices.foreach_get("co", z)
+print("height range:", round(float(z[2::3].min()), 2), "to", round(float(z[2::3].max()), 2), "m")
+```
+
+Output:
+
+```text
+Terrain_pydata   16641 verts, 16384 faces in   39.7 ms
+Terrain_foreach  16641 verts, 16384 faces in   16.2 ms
+height range: -2.39 to 2.39 m
+```
+
+The `foreach_set` version is faster even at this size and the gap grows with the mesh, because it never builds Python tuples for each vertex. It needs care: you allocate vertices, loops and polygons, set each polygon's `loop_start` (its first corner), then call `update(calc_edges=True)` to build the edges and `validate()` to catch mistakes. In Blender 4.x and 5.x, polygon sizes are derived from the `loop_start` offsets, so you no longer set `loop_total`.
+
+## 14.7 Building scenes from asset files
+
+Section 14.4 showed `bpy.data.libraries.load` in brief. This script appends the Walker and its actions from `walker_anim.blend` into an empty scene without opening that file, then makes a squad of four that all share one mesh and one armature:
+
+```python
+# file: append_assets.py
+"""Chapter 14: build a scene from another file's assets without opening it."""
+import bpy
+
+for ob in list(bpy.data.objects):
+    bpy.data.objects.remove(ob)
+
+# Peek at what the library file holds, then append the rig and mesh.
+with bpy.data.libraries.load("walker_anim.blend", link=False) as (src, dst):
+    print("library objects:", sorted(src.objects))
+    print("library actions:", sorted(src.actions))
+    dst.objects = ["WalkerRig", "Walker"]
+    dst.actions = list(src.actions)                     # bring the clips along
+
+squad = bpy.data.collections.new("Squad")
+bpy.context.scene.collection.children.link(squad)
+for ob in dst.objects:
+    squad.objects.link(ob)
+# Three more Walkers that share the first one's mesh and armature data.
+rig, body = bpy.data.objects["WalkerRig"], bpy.data.objects["Walker"]
+for i in range(1, 4):
+    r2 = rig.copy(); b2 = body.copy()                  # copies share data by default
+    r2.location.x = i * 1.5
+    b2.parent = r2
+    b2.modifiers["Armature"].object = r2
+    squad.objects.link(r2); squad.objects.link(b2)
+print("objects:", len(bpy.data.objects), "| meshes:", len(bpy.data.meshes),
+      "| armatures:", len(bpy.data.armatures), "| actions:", sorted(a.name for a in bpy.data.actions))
+bpy.ops.wm.save_as_mainfile(filepath="walker_squad.blend")
+```
+
+Output:
+
+```text
+library objects: ['Walker', 'WalkerRig']
+library actions: ['Idle', 'Walk']
+objects: 8 | meshes: 1 | armatures: 1 | actions: ['Idle', 'Walk']
+```
+
+Eight objects, one mesh, one armature: the copies share data, so the squad costs almost nothing extra in the file or in memory. The same pattern builds levels from a library of props, and with `link=True` instead of appending, edits to the library file flow into every level that uses it.
+
 ## Exercises
 
 1. **More variety.** Add an optional `damage` parameter from 0 to 1 to `make_plate` that randomly removes some bolts and pushes some top vertices down by up to 1 cm. Keep it deterministic.
 2. **A wall of plates.** Write a script that places 30 plates from seeds 1 to 30 on a 6 by 5 grid, each a linked duplicate where seeds repeat, and reports how many unique meshes the scene holds.
 3. **A kit manifest.** Generate eight plates with seeds 100 to 107 and write `kit_manifest.json` listing each plate's name, seed, triangle count and width and height in metres. Load `make_plate` from `scrap_kit.py` with `runpy` instead of copying it.
+4. **Terrain normals.** After building the terrain with `foreach_set`, shade it smooth and compute the steepest slope in degrees from the face normals with `foreach_get("normal", ...)`. Colour faces steeper than 30 degrees with a second material.
+5. **Linked library.** Change the append script to link instead of append (`link=True`) and save the squad file. Then change the Walker's colour in the library file and reopen the squad file. What updated, and what can you no longer edit in the squad file?

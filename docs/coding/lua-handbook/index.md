@@ -23,9 +23,12 @@ Dec 22, 2026 · Mark Gidley
 - [Chapter 14: The C API: Embedding and Extending](15-chapter-14-the-c-api-embedding-and-extending.md)
 - [Chapter 15: Lua in Games: LÖVE, Defold and Roblox](16-chapter-15-lua-in-games-l-ve-defold-and-roblox.md)
 - [Chapter 16: Lua in Tools: Neovim, Configuration and Modding](17-chapter-16-lua-in-tools-neovim-configuration-and-modding.md)
-- [Appendix A: Exercise Solutions](18-appendix-a-exercise-solutions.md)
-- [Appendix B: Glossary](19-appendix-b-glossary.md)
-- [Appendix C: References](20-appendix-c-references.md)
+- [Chapter 17: Data Structures and Algorithms for Games](18-chapter-17-data-structures-and-algorithms-for-games.md)
+- [Chapter 18: Data-Driven Design, State Machines and Little Languages](19-chapter-18-data-driven-design-state-machines-and-little-lang.md)
+- [Afterword](20-afterword.md)
+- [Appendix A: Exercise Solutions](21-appendix-a-exercise-solutions.md)
+- [Appendix B: Glossary](22-appendix-b-glossary.md)
+- [Appendix C: References](23-appendix-c-references.md)
 
 [Start reading :material-arrow-right:](01-preface.md){ .md-button .md-button--primary }
 

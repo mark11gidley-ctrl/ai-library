@@ -29,13 +29,13 @@ Where a listing shows output, that output is what the interpreter printed. Examp
 
 ### How to read it
 
-Chapters 1 to 6 are the language core. Read them in order if Lua is new to you. Chapters 7 to 11 cover the features that give Lua its power: metatables, objects, modules, error handling and coroutines. Chapters 12 and 13 cover the standard library and performance. Chapters 14 to 16 take Lua into the world: the C API, game engines, and tools and mods.
+Chapters 1 to 6 are the language core. Read them in order if Lua is new to you. Chapters 7 to 11 cover the features that give Lua its power: metatables, objects, modules, error handling and coroutines. Chapters 12 and 13 cover the standard library and performance. Chapters 14 to 16 take Lua into the world: the C API, game engines, and tools and mods. Chapters 17 and 18 are about building games: the data structures and algorithms games rely on (queues, heaps, A* pathfinding, spatial hashing, entity-component systems), then data-driven design with state machines, behaviour trees, tweens and small scripting languages.
 
 Each chapter ends with exercises. Full solutions are in Appendix A. Try each exercise before you look; the struggle is where the learning happens.
 
 ### The running project: Skirmish
 
-Through the book you build **Skirmish**, a small turn-based arena game. It starts as a few tables in Chapter 5 and grows a vector type, entity classes, modules, tests, coroutine-driven enemy scripts, save files, a C host, a LÖVE front end and finally a sandboxed mod loader. Each chapter adds one piece, using that chapter's ideas, so by the end you have built the skeleton of a real moddable game.
+Through the book you build **Skirmish**, a small turn-based arena game. It starts as a few tables in Chapter 5 and grows a vector type, entity classes, modules, tests, coroutine-driven enemy scripts, save files, a C host, a LÖVE front end, a sandboxed mod loader, pathfinding around walls and finally data-driven units with behaviour-tree AI. Each chapter adds one piece, using that chapter's ideas, so by the end you have built the skeleton of a real moddable game.
 
 ### Conventions
 
@@ -179,7 +179,106 @@ When you run a script, Lua does two things. First it *compiles* the source into 
 
 Because the compiler runs first, a syntax error anywhere in a file stops the whole file before any of it runs. A runtime error, such as calling a `nil` value, stops at the line where it happens.
 
-### 1.8 Summary
+### 1.8 Lua for programmers coming from other languages
+
+If you already know another language, most of Lua will feel familiar. The table below maps the things that differ, so you can spot them before they surprise you.
+
+| Concept | Python / JavaScript | Lua |
+| --- | --- | --- |
+| Not equal | `!=` | `~=` |
+| Logical operators | `and`/`&&`, `or`/`\|\|`, `not`/`!` | `and`, `or`, `not` |
+| String concatenation | `+` | `..` |
+| Comments | `#`, `//` | `--`, and `--[[ ... ]]` for blocks |
+| Blocks | indentation, `{ }` | `then ... end`, `do ... end`, `function ... end` |
+| Null | `None`, `null`/`undefined` | `nil` (only one) |
+| False values | many (`0`, `""`, empty list) | only `false` and `nil` |
+| Arrays | 0-based lists | tables, 1-based by convention |
+| Dictionaries, objects | `dict`, objects | the same tables |
+| Variable scope | function or block | global unless declared `local` |
+| Integer division | `//`, `Math.floor(a/b)` | `//` |
+| Exponent | `**` | `^` (always a float) |
+| String length | `len(s)`, `s.length` | `#s` (bytes) |
+| Method call | `obj.f(x)` | `obj:f(x)` passes `obj` as `self` |
+| Exceptions | `try`/`except`, `try`/`catch` | `pcall(f)` and `error(v)` |
+| Generators, async | `yield`, `async`/`await` | coroutines |
+| Regular expressions | `re`, `RegExp` | Lua patterns (simpler, with `%` escapes) |
+
+Here is one short program that touches most of those differences at once, so you can see them in context:
+
+```lua
+local scores = { ada = 92, bo = 78, cy = 85 }    -- a table used as a dictionary
+local names = {}                                  -- a table used as an array
+for name in pairs(scores) do names[#names + 1] = name end
+table.sort(names)
+
+for i, name in ipairs(names) do                   -- arrays start at 1
+  local grade = scores[name] >= 90 and "A" or "B"
+  if name ~= "bo" then
+    print(i .. ". " .. name .. " " .. grade)       -- .. joins strings
+  end
+end
+print(#names, 2 ^ 3, 7 // 2, 0 and "0 is true")
+```
+
+Output:
+
+```text
+1. ada A
+3. cy B
+3	8.0	3	0 is true
+```
+
+### 1.9 First-day mistakes and how to read the error
+
+Most problems on your first day fall into a handful of patterns. Learning to read Lua's error messages quickly is the single biggest time saver.
+
+| Mistake | What you see | Fix |
+| --- | --- | --- |
+| Using `!=` | `unexpected symbol near '!'` | Write `~=`. |
+| Forgetting `then` or `do` | `'then' expected near ...` | Every `if` needs `then`, every loop body `do`. |
+| Forgetting `end` | `'end' expected (to close 'function' at line N)` | The message names the line that opened the block. |
+| Writing `else if` | an extra `end` is needed, or `'end' expected` | Use `elseif`, one word. |
+| Concatenating `nil` | `attempt to concatenate a nil value (local 'name')` | The named variable is `nil`; check where it was set. |
+| Calling a missing function | `attempt to call a nil value (global 'pritn')` | A typo, or a function defined after it is called. |
+| Indexing `nil` | `attempt to index a nil value (field 'pos')` | A table field you expected does not exist. |
+| Arithmetic on a string that is not a number | `attempt to perform arithmetic on a string value` | Convert with `tonumber` and check the result. |
+
+Every runtime message has the same shape: `file:line: description (kind 'name')`. The file and line tell you where; the part in parentheses tells you which variable held the bad value, and whether it was a local, a global, a field, an upvalue or a method. The following program provokes three of these errors and shows the messages. `pcall`, explained fully in Chapter 10, catches each error so the program can carry on, and `gsub` removes the `file:line:` prefix so the output does not depend on the file name.
+
+```lua
+local function try(code)
+  local f = assert(load(code))
+  local ok, err = pcall(f)
+  print((err:gsub("^.-:%d+: ", "")))
+end
+try("local name; return 'hi ' .. name")
+try("return pritn('x')")
+try("local player = {}; return player.pos.x")
+```
+
+Output:
+
+```text
+attempt to concatenate a nil value (local 'name')
+attempt to call a nil value (global 'pritn')
+attempt to index a nil value (field 'pos')
+```
+
+Syntax errors are reported before anything runs, and they point at the place where the parser gave up. That is sometimes later than the real mistake: a missing `end` is usually reported at the end of the file, and the message tells you which line opened the block that was never closed.
+
+```lua
+print(select(2, load("if x > 1 print(x) end")))
+print(select(2, load("function f()\n  return 1\n")))
+```
+
+Output:
+
+```text
+[string "if x > 1 print(x) end"]:1: 'then' expected near 'print'
+[string "function f()..."]:3: 'end' expected (to close 'function' at line 1) near <eof>
+```
+
+### 1.10 Summary
 
 - Lua is a small, portable, fast extension language built around a few general mechanisms.
 - Install it from a package manager, build it from source, or use the copy inside your engine.
@@ -192,6 +291,8 @@ Because the compiler runs first, a syntax error anywhere in a file stops the who
 2. Write a script that prints the numbers 1 to 5, each on its own line, using a `for` loop.
 3. Write a script `greet.lua` that greets the name given as its first argument, or "stranger" if none is given. (Hint: `arg[1] or "stranger"`.)
 4. Find out what happens when you run a file that has a syntax error on its last line but a `print` on its first. Explain the result using Section 1.7.
+5. Print a multiplication table for 1 to 5 as a neat grid, using `string.format("%4d", n)` for each cell.
+6. Write `check_syntax(src)` that returns `true` if a string of Lua code compiles, or `false` and the error message if it does not, without running the code. (Hint: `load` compiles but does not run.)
 
 
 ## Chapter 2: Values, Types and Variables
@@ -426,7 +527,96 @@ hi from a custom environment
 true
 ```
 
-### 2.10 Summary
+### 2.10 Under the hood: values and references
+
+Inside the interpreter every Lua value is a small fixed-size record holding a type tag and either the value itself or a pointer to it. This one fact explains a lot of Lua's behaviour:
+
+| Kind | Stored as | Assignment and argument passing | Equality `==` |
+| --- | --- | --- | --- |
+| `nil`, booleans, numbers | the value itself | copies the value | compares values |
+| strings | a pointer to an immutable, usually interned string | copies the pointer, but strings never change, so it behaves like a copy | compares contents (short strings by pointer) |
+| tables, functions, userdata, threads | a pointer to a heap object | copies the pointer: both names see the same object | compares identity |
+
+So a function can change a table you pass it, but it cannot change your number or string:
+
+```lua
+local function bump(n, t, s)
+  n = n + 1             -- changes only the parameter
+  t.count = t.count + 1 -- changes the shared table
+  s = s .. "!"          -- builds a new string; the caller's is untouched
+end
+local n, t, s = 1, { count = 1 }, "hi"
+bump(n, t, s)
+print(n, t.count, s)
+```
+
+Output:
+
+```text
+1	2	hi
+```
+
+Short strings (up to 40 bytes in the reference implementation) are *interned*: Lua keeps one copy of each distinct short string, so comparing two of them or using one as a table key is as cheap as comparing pointers. Longer strings are hashed and compared by content only when needed. This is why using strings as identifiers, for example `entity.state == "attacking"`, is fast in Lua, where in some languages it would be slow.
+
+### 2.11 Number pitfalls
+
+Numbers cause more subtle bugs than any other type, because integers and floats look alike but behave differently at the edges.
+
+```lua
+print(math.floor(3.7), math.type(math.floor(3.7)))   -- floor returns an integer if it can
+print(0.1 + 0.2 == 0.3, math.abs((0.1 + 0.2) - 0.3) < 1e-9)
+print(1 // 0.0, -1 // 0.0, 0/0 ~= 0/0)                 -- float division by zero
+print((pcall(function() return 1 // 0 end)))           -- integer division by zero is an error
+print(math.maxinteger + 1.0 == math.maxinteger + 1.0)  -- float arithmetic does not wrap
+print(tonumber("ff", 16), tonumber("777", 8), tonumber("z", 36))
+print(tonumber("  42  "), tonumber("4 2"), tonumber("0x1p-2"))
+print(string.format("%.0f", 2.5), string.format("%.0f", 3.5))   -- banker's rounding in C
+```
+
+Output:
+
+```text
+3	integer
+false	true
+inf	-inf	true
+false
+true
+255	511	35
+42	nil	0.25
+2	4
+```
+
+Rules to take away:
+
+- **Never compare floats for exact equality** after arithmetic. Compare with a tolerance, or keep values as integers (for example, store money in cents and game positions in whole tiles or fixed-point units).
+- **Integer division and modulo by zero raise errors; float division gives `inf` or `nan`.** If a divisor can be zero, check it first. The error text differs between versions: Lua 5.4 says "attempt to perform 'n//0'" and Lua 5.5 says "attempt to divide by zero", which is why the listing prints only `false`.
+- **NaN is the only value not equal to itself.** `x ~= x` is the standard test for NaN.
+- **`string.format("%.0f")` uses the C library's rounding,** which rounds halves to even. For "round half up", use `math.floor(x + 0.5)`.
+- **`tonumber` accepts a base from 2 to 36,** which makes parsing hex colours and binary flags easy, and returns `nil` for anything malformed rather than raising an error.
+
+A common game example is turning a hex colour such as `"#ff8800"` into normalised components:
+
+```lua
+local function hex_colour(s)
+  local r, g, b = s:match("^#(%x%x)(%x%x)(%x%x)$")
+  if not r then return nil, "bad colour: " .. s end
+  return tonumber(r, 16) / 255, tonumber(g, 16) / 255, tonumber(b, 16) / 255
+end
+local r, g, b = hex_colour("#ff8800")
+print(("%.3f %.3f %.3f"):format(r, g, b))
+print(hex_colour("orange"))
+```
+
+Output:
+
+```text
+1.000 0.533 0.000
+nil	bad colour: orange
+```
+
+The listing formats the components with `%.3f` because Lua 5.4 and 5.5 print some floats with different numbers of digits (Section 12.3).
+
+### 2.12 Summary
 
 - Lua has eight types. Values carry types; variables do not.
 - Only `false` and `nil` are false in conditions.
@@ -442,6 +632,8 @@ true
 3. Explain why `if 0 then print("yes") end` prints `yes`, and rewrite it to test for zero.
 4. Write a 5.5 chunk that declares only the globals it needs, and show that a misspelt `prnit` is rejected at compile time.
 5. Use `load` with a custom environment to run the code `x = 1` and show that it does not create a global `x` in `_G`.
+6. Write `safe_idiv(a, b)` that returns `a // b`, or `nil` and an error message when `b` is zero, for both integer and float arguments.
+7. Write `is_nan(x)` and `is_integer_valued(x)`, which is true for `3` and `3.0` but false for `3.5`, `"3"` and NaN.
 
 
 ## Chapter 3: Expressions and Control Flow
@@ -666,7 +858,107 @@ until rolls == 10
 print(("%d hits out of %d rolls"):format(hits, rolls))
 ```
 
-### 3.10 Summary
+### 3.10 Nil-safe access and guard chains
+
+Game data is full of optional fields: an entity may or may not have a target, a target may or may not have a position. Because `and` returns its first false operand, a chain of `and` stops at the first missing link instead of raising an error:
+
+```lua
+local unit = { target = { name = "Grub" } }
+local x = unit.target and unit.target.pos and unit.target.pos.x
+print(x)                                  -- nil, no error
+
+local function get(t, ...)                -- walk a path of keys safely
+  for i = 1, select("#", ...) do
+    if type(t) ~= "table" then return nil end
+    t = t[select(i, ...)]
+  end
+  return t
+end
+local config = { video = { resolution = { w = 1280, h = 720 } } }
+print(get(config, "video", "resolution", "w"), get(config, "audio", "volume"))
+```
+
+Output:
+
+```text
+nil
+1280	nil
+```
+
+The guard pattern `if not x then return end` at the top of a function, sometimes called an *early return*, keeps the main logic unindented and is the idiomatic way to handle missing data in Lua.
+
+### 3.11 Loops in depth
+
+**The bounds of a numeric `for` are evaluated once.** Changing the variable that held the limit has no effect on a loop already running:
+
+```lua
+local n = 3
+for i = 1, n do
+  n = 10                       -- too late: the limit was already read
+  io.write(i, " ")
+end
+print("| n is now", n)
+```
+
+Output:
+
+```text
+1 2 3 | n is now	10
+```
+
+**Float steps drift.** Decimal fractions such as `0.1` have no exact binary representation, so a float loop can run one time fewer than you expect. Here the loop from 0 to 0.3 in steps of 0.1 should run four times, but the third step lands just above 0.3. Loop over integers and compute the float instead:
+
+```lua
+local count = 0
+for x = 0, 0.3, 0.1 do count = count + 1 end
+print("float loop ran", count, "times")
+
+local ok = 0
+for i = 0, 3 do local x = i / 10; ok = ok + 1 end
+print("integer loop ran", ok, "times")
+
+local sum = 0
+for _ = 1, 10 do sum = sum + 0.1 end
+print(sum == 1.0, ("%.17g"):format(sum))
+```
+
+Output:
+
+```text
+float loop ran	3	times
+integer loop ran	4	times
+false	0.99999999999999989
+```
+
+**Removing elements while iterating forwards skips items.** Iterate backwards when you remove from an array in a loop:
+
+```lua
+local enemies = { "a", "dead", "dead", "b" }
+for i = #enemies, 1, -1 do
+  if enemies[i] == "dead" then table.remove(enemies, i) end
+end
+print(table.concat(enemies, ","))
+```
+
+Output:
+
+```text
+a,b
+```
+
+Which loop to use:
+
+| Situation | Loop |
+| --- | --- |
+| Count a known number of times | numeric `for` with integer bounds |
+| Walk an array in order | `for i, v in ipairs(t)` (or numeric `for` with `#t` when you need the index arithmetic) |
+| Walk every key of a table | `for k, v in pairs(t)` |
+| Repeat until a condition, test first | `while` |
+| Repeat at least once, test after | `repeat ... until` |
+| Walk a custom sequence | generic `for` with an iterator (Chapter 4) or a coroutine (Chapter 11) |
+| Remove items from an array while walking it | numeric `for` from `#t` down to 1 |
+
+### 3.12 Summary
 
 - `~=` is "not equal". Comparisons never convert between strings and numbers.
 - `and`/`or` return operands: `x or default` and `c and a or b` are standard idioms.
@@ -680,6 +972,8 @@ print(("%d hits out of %d rolls"):format(hits, rolls))
 3. Show with a short program why `c and false or "fallback"` misbehaves, and fix it with `if`.
 4. Use bit flags to store four abilities (fly, swim, climb, burrow) for a creature, then print which abilities it has.
 5. Write a nested loop that finds the first pair (a, b) with 1 ≤ a < b ≤ 20 and a² + b² = 15², and leaves both loops with `goto`.
+6. Write `collatz_steps(n)` that counts how many steps the rule "halve if even, otherwise triple and add one" takes to reach 1, and find which starting number below 30 takes the most steps.
+7. Use the sieve of Eratosthenes to print all primes below 50.
 
 
 ## Chapter 4: Functions and Closures
@@ -956,7 +1250,137 @@ Output:
 
 Without the cache this would take longer than the age of the universe; with it, 80 calls.
 
-### 4.9 Summary
+### 4.9 How closures really work
+
+When Lua compiles a function that uses a local of an enclosing function, it records that variable as an *upvalue*. At run time each upvalue starts *open*: it points straight at the variable's slot on the stack of the enclosing function. When that function returns, Lua *closes* the upvalue by copying the value into the upvalue itself. Every closure that captured the same variable shares the same upvalue object, open or closed. That is why two functions created together can communicate through a shared local:
+
+```lua
+local function make_account()
+  local balance = 0                     -- one variable, captured by two closures
+  local function deposit(n) balance = balance + n end
+  local function get() return balance end
+  return deposit, get
+end
+
+local deposit, get = make_account()
+deposit(50); deposit(25)
+print(get())                            -- both closures see the same balance
+
+local d2, g2 = make_account()           -- a second call creates a second variable
+d2(1)
+print(get(), g2())
+```
+
+Output:
+
+```text
+75
+75	1
+```
+
+Three consequences are worth remembering:
+
+- **Capture is by reference to the variable, not a copy of its value.** A closure sees later changes to the variable, and changes it makes are seen by everyone who shares it.
+- **Each execution of a `local` declaration creates a new variable.** That is why closures created in different calls, or in different iterations of a loop, are independent.
+- **Upvalues keep their values alive.** A closure stored somewhere long-lived (an event handler, a cache) keeps every table it captured from being garbage collected. If a game leaks memory, a forgotten callback holding a large table is a prime suspect.
+
+You can inspect upvalues with the debug library, which is useful when debugging callbacks:
+
+```lua
+local count = 0
+local function inc() count = count + 1 end
+print(debug.getupvalue(inc, 1))          -- name and current value of upvalue 1
+inc(); inc()
+print(debug.getupvalue(inc, 1))
+```
+
+Output:
+
+```text
+count	0
+count	2
+```
+
+### 4.10 Function patterns for games
+
+**Partial application** fixes some arguments in advance and returns a function waiting for the rest. It is handy for callbacks that need extra context:
+
+```lua
+local function bind(f, ...)
+  local fixed = table.pack(...)
+  return function(...)
+    local args = { table.unpack(fixed, 1, fixed.n) }
+    local more = table.pack(...)
+    for i = 1, more.n do args[fixed.n + i] = more[i] end
+    return f(table.unpack(args, 1, fixed.n + more.n))
+  end
+end
+
+local function deal_damage(source, amount, target)
+  return ("%s deals %d to %s"):format(source, amount, target)
+end
+local fireball = bind(deal_damage, "Fireball", 12)
+print(fireball("Grub"), fireball("Snag"))
+```
+
+Output:
+
+```text
+Fireball deals 12 to Grub	Fireball deals 12 to Snag
+```
+
+**Named arguments** use a single table parameter, which documents the call and makes optional settings easy. Validate the table at the top of the function:
+
+```lua
+local function spawn(opts)
+  assert(type(opts.name) == "string", "spawn: name is required")
+  local hp = opts.hp or 10
+  local team = opts.team or "neutral"
+  return ("%s (%s, %d hp)"):format(opts.name, team, hp)
+end
+print(spawn{ name = "Grub", team = "goblin" })
+print(spawn{ name = "Crate", hp = 1 })
+local ok, err = pcall(spawn, { hp = 5 })
+print(ok, (err:gsub("^.-:%d+: ", "")))
+```
+
+Output:
+
+```text
+Grub (goblin, 10 hp)
+Crate (neutral, 1 hp)
+false	spawn: name is required
+```
+
+**Forwarding varargs** must preserve `nil` arguments. `...` passed straight on does this, and so does `table.pack` with `table.unpack(t, 1, t.n)`. `{...}` with `table.unpack(t)` does not, because the length operator stops at the first hole:
+
+```lua
+local function count(...) return select("#", ...) end
+local function wrong(...) local t = { ... }; return count(table.unpack(t)) end
+local function right(...) local t = table.pack(...); return count(table.unpack(t, 1, t.n)) end
+print(count(1, nil, 3, nil), right(1, nil, 3, nil), wrong(1, nil, 3, nil) == 4)
+```
+
+Output:
+
+```text
+4	4	false
+```
+
+`wrong` loses arguments, and how many it loses is not even defined: on the interpreters used for this book it reported 3 on Lua 5.4 and 1 on Lua 5.5 for the same call, because `#` may return any border of a table with holes.
+
+### 4.11 Common mistakes with functions
+
+| Mistake | Symptom | Fix |
+| --- | --- | --- |
+| `local f = function() ... f() ... end` | `attempt to call a nil value (global 'f')` inside recursion | `local function f() ... end` |
+| Calling a function before the line that defines it | `attempt to call a nil value` | Define first, or forward-declare `local f` and assign later. |
+| Expecting all results from a call in the middle of a list | values silently missing | Put the call last, or capture results in locals first. |
+| `return (f())` when you wanted all results | only one value returned | Remove the parentheses. |
+| Creating closures in a hot loop | garbage collection pauses | Create the function once outside the loop. |
+| Long-lived callbacks capturing big tables | memory that never frees | Unregister callbacks; capture only what you need. |
+
+### 4.12 Summary
 
 - Functions are values. Missing arguments are `nil`; extra ones are dropped.
 - Only a call in the last position of a list keeps all its results.
@@ -971,6 +1395,8 @@ Without the cache this would take longer than the age of the universe; with it, 
 3. Write an iterator `chars(s)` that yields each character of a string with its position.
 4. Write `once(f)`, which returns a function that calls `f` the first time and returns the same result on every later call without calling `f` again.
 5. Explain why `local f = function(n) return n == 0 and 1 or n * f(n-1) end` fails, and fix it two ways.
+6. Write `partial(f, a)` that fixes just the first argument, and use it to make `double = partial(mul, 2)`. Then explain why the general `bind` in Section 4.10 needs `table.pack` rather than `{...}`.
+7. Write `cooldown(f, ticks)`, which returns a function that calls `f` at most once every `ticks` calls, returning `nil` when `f` is still cooling down. Test it with a fireball that has a three-turn cooldown.
 
 
 ## Chapter 5: Tables, the One Data Structure
@@ -1289,7 +1715,107 @@ Snag hits Pip for 3 (3 left)
 
 It works, but every fighter is a loose bag of fields and the logic lives in free functions. Chapters 7 and 8 turn these records into proper objects.
 
-### 5.10 Summary
+### 5.10 Table performance and memory
+
+A table has two parts: an *array part* for the keys 1 to n, stored as a plain vector, and a *hash part* for everything else. Knowing which part a key lands in explains most table performance advice.
+
+| Operation | Typical cost | Notes |
+| --- | --- | --- |
+| `t[i]` for `i` in the array part | very cheap | a bounds check and an index |
+| `t.name`, `t[k]` in the hash part | cheap | one hash and a probe; short strings are pre-hashed |
+| `t[#t + 1] = v` | cheap on average | the array part doubles when full, so growth is amortised |
+| `table.insert(t, 1, v)`, `table.remove(t, 1)` | proportional to `#t` | every element moves; use a queue (Section 5.7) instead |
+| `#t` | logarithmic in the worst case | a binary search for a border |
+| `pairs` over a table | proportional to the table's size, including empty slots | |
+
+**Avoid holes in arrays.** Setting `t[i] = nil` in the middle of a sequence makes `#t` unreliable, and `ipairs` stops at the first `nil`. Remove with `table.remove`, or use a separate `n` field and a sentinel such as `false`.
+
+**Reuse tables in hot code.** Creating a table costs an allocation now and garbage collection work later. In a game loop that runs sixty times a second, building a fresh `{x = ..., y = ...}` for every bullet every frame adds up. Keep a pool, or update fields in place:
+
+```lua
+local pool = {}
+local function acquire() return table.remove(pool) or {} end
+local function release(t)
+  for k in pairs(t) do t[k] = nil end    -- clear every field before reuse
+  pool[#pool + 1] = t
+end
+
+local b = acquire(); b.x, b.y = 10, 20
+release(b)
+local c = acquire()
+print(c == b, next(c))                   -- the same table, now empty
+```
+
+Output:
+
+```text
+true	nil
+```
+
+**Move blocks with `table.move`.** It copies a range of elements in one call, which is clearer and faster than a loop, and it handles overlapping ranges correctly:
+
+```lua
+local a = { 1, 2, 3, 4, 5 }
+table.move(a, 2, 5, 1)                  -- shift elements 2..5 down to 1..4
+a[5] = nil
+print(table.concat(a, " "))
+local b = table.move({ 7, 8 }, 1, 2, 3, { 1, 2 })   -- append into another table
+print(table.concat(b, " "))
+```
+
+Output:
+
+```text
+2 3 4 5
+1 2 7 8
+```
+
+**Preallocate when you know the size.** Lua 5.5 adds `table.create(narray, nhash)`, which reserves space up front so that a table filled in a loop never has to grow. It is only an optimisation: the table behaves exactly like one built with `{}`.
+
+```lua
+-- 5.5 only
+local grid = table.create(100)
+for i = 1, 100 do grid[i] = 0 end
+print(#grid)
+```
+
+Output:
+
+```text
+100
+```
+
+On Lua 5.4 a constructor with placeholders, such as `{0, 0, 0, 0}`, gives a similar effect for small fixed sizes.
+
+### 5.11 Common table mistakes
+
+| Mistake | What goes wrong | Fix |
+| --- | --- | --- |
+| `local b = a` to copy | both names share one table | write a copy function (Section 5.5) |
+| `t[1.0]` and `t[1]` thought different | floats with integer values are normalised, so they are the same key | none needed, but `t["1"]` *is* different |
+| Using `#t` on a dictionary | always 0 or meaningless | count with `pairs` |
+| Modifying a table's keys during `pairs` | undefined order or an error | assigning `nil` to existing fields is allowed; adding new keys is not |
+| Expecting `pairs` order | order changes between runs and versions | sort the keys first |
+| Using `nil` as a value | the key disappears | store `false` or a sentinel table |
+| `table.insert(t, pos, v)` with `pos > #t + 1` | an error, "position out of bounds" | append with `t[#t + 1] = v` |
+
+The last row is easy to check:
+
+```lua
+local t = { 1, 2 }
+local ok, err = pcall(table.insert, t, 5, "x")
+print(ok, err:match("%(.-%)$"))
+```
+
+Output:
+
+```text
+false	(position out of bounds)
+```
+
+The listing prints only the part in parentheses because the function name in the message differs: Lua 5.4 says `'insert'` and Lua 5.5 says `'table.insert'`.
+
+### 5.12 Summary
 
 - A table maps any non-nil key to a value. `t.k` is sugar for `t["k"]`.
 - Arrays start at 1. `#` is reliable only for sequences without holes.
@@ -1304,6 +1830,8 @@ It works, but every fighter is a loose bag of fields and the logic lives in free
 3. Write `keys_sorted(t)` that returns the keys of a dictionary as a sorted array, and use it to print a price list in alphabetical order.
 4. Write a `Set` with functions `union(a, b)`, `intersection(a, b)` and `tolist(s)`.
 5. Extend the Skirmish loop so it stops as soon as one team has no living fighters, and prints the winning team.
+6. Write `deep_copy(t)` that copies nested tables, copies a table that appears twice only once, and copes with a table that contains itself.
+7. Write `group_by(list, keyfn)` that returns a table mapping each key to an array of the items that produced it, keeping the original order, and use it to group Skirmish fighters by team.
 
 
 ## Chapter 6: Strings and Patterns
@@ -1574,7 +2102,90 @@ error: could not parse: cast fire!
 
 The `nil, message` return is the Lua convention for errors that callers are expected to handle. Chapter 10 compares it with raising errors.
 
-### 6.10 Summary
+### 6.10 Pattern cookbook for game data
+
+Lua patterns are smaller than regular expressions, but a handful of idioms cover nearly everything a game needs to parse. Each line of this table is a pattern you can copy:
+
+| Task | Pattern or call | Notes |
+| --- | --- | --- |
+| Trim spaces | `s:match("^%s*(.-)%s*$")` | `.-` is the shortest match, so trailing spaces go to `%s*` |
+| Split on a separator | `s:gmatch("([^,]+)")` | skips empty fields; see the `split` below to keep them |
+| Two numbers such as `"12,-4"` | `s:match("^(%-?%d+),(%-?%d+)$")` | `%-` escapes the minus sign |
+| Key and value such as `"hp = 30"` | `s:match("^(%w+)%s*=%s*(.-)%s*$")` | |
+| Whole word only | `s:find("%f[%w]cat%f[%W]")` | `%f` is the *frontier* pattern: a boundary between classes |
+| Balanced brackets | `s:match("%b()")` | `%bxy` matches from `x` to its matching `y` |
+| Starts with or ends with | `s:sub(1, #p) == p`, `p == "" or s:sub(-#p) == p` | faster and safer than a pattern for fixed text |
+
+A `split` that keeps empty fields is worth having in every project, because CSV-like save data often contains them:
+
+```lua
+local function split(s, sep)
+  local out, start = {}, 1
+  while true do
+    local i, j = s:find(sep, start, true)    -- plain find: sep is not a pattern
+    if not i then out[#out + 1] = s:sub(start); return out end
+    out[#out + 1] = s:sub(start, i - 1)
+    start = j + 1
+  end
+end
+local f = split("Grub,,12,goblin", ",")
+print(#f, f[2] == "", f[3], f[4])
+
+print(("the cat scattered"):find("%f[%w]cat%f[%W]"))   -- not inside "scattered"
+print(("cast(fire(3), 2)"):match("%b()"))
+```
+
+Output:
+
+```text
+4	true	12	goblin
+5	7
+(fire(3), 2)
+```
+
+The fourth argument `true` to `find` turns off pattern matching. Use it whenever the separator is text from outside your program, because a `.` or `%` in it would otherwise be read as a pattern character.
+
+### 6.11 String performance and pitfalls
+
+**Strings are immutable, so `..` in a loop copies.** Building a string of n pieces with `s = s .. piece` copies the growing string every time, which costs time proportional to n squared. Collect the pieces in a table and join them once with `table.concat`, which costs time proportional to the total length:
+
+```lua
+local parts = {}
+for i = 1, 5 do parts[#parts + 1] = ("[%d]"):format(i) end
+print(table.concat(parts, " "))
+```
+
+Output:
+
+```text
+[1] [2] [3] [4] [5]
+```
+
+**Escape text before using it as a pattern.** The magic characters are `^$()%.[]*+-?`. Prefix each with `%`:
+
+```lua
+local function escape_pattern(s) return (s:gsub("[%^%$%(%)%%%.%[%]%*%+%-%?]", "%%%0")) end
+local price = "4.99"
+print(("Code 4x99"):find(price))                  -- wrong: "." matches any character
+print(("Code 4x99"):find(escape_pattern(price)))  -- right: no match
+print(("Price 4.99"):find(escape_pattern(price)))
+```
+
+Output:
+
+```text
+6	9
+nil
+7	10
+```
+
+**Remember that `gsub` returns two values.** `print(s:gsub("a", "b"))` prints the new string and the number of replacements. Wrap the call in parentheses, `(s:gsub(...))`, when you want only the string, for example when passing it on as an argument.
+
+**`#` counts bytes, not characters.** For text that may contain accents or emoji, use `utf8.len` (Section 6.8). For the same reason, `s:sub(1, 10)` can cut a UTF-8 character in half; `utf8.offset` finds safe cut points.
+
+**Prefer `string.format` for numbers in text.** It controls the number of decimals, pads columns, and gives the same output on Lua 5.4 and 5.5, whose default float printing differs.
+
+### 6.12 Summary
 
 - Strings are immutable bytes. Use `s:method()` syntax for the string library.
 - Build large strings with a table and `table.concat`, not repeated `..`.
@@ -1589,6 +2200,8 @@ The `nil, message` return is the Lua convention for errors that callers are expe
 3. Parse `"key1=val1;key2=val2"` into a table with `gmatch`.
 4. Write `wrap(s, width)` that breaks text into lines no longer than `width` characters, breaking only at spaces.
 5. Write `template(s, vars)` that replaces `${name}` in `s` with `vars.name`, leaving unknown names untouched.
+6. Write `starts_with(s, p)` and `ends_with(s, p)` without patterns, and show that `ends_with("file.lua", "")` is true.
+7. Parse a small INI-style settings text with `[section]` headers and `key = value` lines into nested tables, ignoring blank lines and lines starting with `;`.
 
 
 ## Chapter 7: Metatables and Metamethods
@@ -1830,7 +2443,143 @@ Pip moves to (4,3), range 1
 
 The method syntax `pip:dist(grub)` is explained fully in the next chapter. For now, read `a:f(b)` as `a.f(a, b)`, and notice that `pip` finds `dist` through `__index`.
 
-### 7.9 Summary
+### 7.9 Metamethod reference
+
+Every metamethod is an ordinary field of the metatable whose name starts with two underscores. Lua looks for it only when the normal operation fails or is not defined for the operand types.
+
+| Field | Triggered by | Notes |
+| --- | --- | --- |
+| `__index` | reading an absent key | a table (looked up next) or a function `(t, k)` |
+| `__newindex` | assigning to an absent key | a table (assignment goes there) or a function `(t, k, v)` |
+| `__call` | `t(...)` | receives the table first, then the arguments |
+| `__tostring` | `tostring(t)`, `print(t)` | must return a string |
+| `__name` | error messages and `tostring` | a string naming the type |
+| `__len` | `#t` | |
+| `__eq` | `==`, `~=` | only called when both operands are tables or both userdata, and not raw-equal |
+| `__lt`, `__le` | `<`, `>`, `<=`, `>=` | `a > b` is evaluated as `b < a` |
+| `__add`, `__sub`, `__mul`, `__div`, `__mod`, `__pow`, `__unm`, `__idiv` | arithmetic | Lua tries the left operand first, then the right |
+| `__band`, `__bor`, `__bxor`, `__shl`, `__shr`, `__bnot` | bitwise operators | |
+| `__concat` | `..` | called when either operand is not a string or number |
+| `__close` | a `<close>` variable going out of scope | receives the value and the error, if any |
+| `__gc` | garbage collection of the table | must be in the metatable when `setmetatable` is called |
+| `__mode` | weak references | `"k"`, `"v"` or `"kv"` |
+| `__metatable` | `getmetatable`, `setmetatable` | protects the metatable from being read or replaced |
+| `__pairs` | `pairs(t)` | returns an iterator triple |
+
+The `raw` functions bypass metamethods, which is essential inside a metamethod that must touch the real table without calling itself again: `rawget(t, k)`, `rawset(t, k, v)`, `rawequal(a, b)` and `rawlen(t)`.
+
+### 7.10 Proxies: read-only tables and change tracking
+
+A *proxy* is an empty table whose metatable forwards every access to a hidden real table. Because the proxy itself stays empty, `__index` and `__newindex` fire on every read and write, which lets you validate, log or forbid them. A read-only view of game constants is the classic use:
+
+```lua
+local function readonly(t, name)
+  return setmetatable({}, {
+    __index = t,
+    __newindex = function(_, k)
+      error(("attempt to change read-only field '%s' of %s"):format(tostring(k), name), 2)
+    end,
+    __len = function() return #t end,
+    __pairs = function() return next, t, nil end,
+    __metatable = false,                  -- getmetatable returns false; setmetatable fails
+  })
+end
+
+local RULES = readonly({ max_hp = 30, crit = 2, teams = 2 }, "RULES")
+print(RULES.max_hp, rawget(RULES, "max_hp"))
+local ok, err = pcall(function() RULES.max_hp = 999 end)
+print(ok, (err:gsub("^.-:%d+: ", "")))
+print(getmetatable(RULES), (pcall(setmetatable, RULES, {})))
+local n = 0
+for k, v in pairs(RULES) do n = n + 1 end
+print("fields:", n)
+```
+
+Output:
+
+```text
+30	nil
+false	attempt to change read-only field 'max_hp' of RULES
+false	false
+fields:	3
+```
+
+Two limits are worth knowing. The protection is shallow: a nested table reached through the proxy can still be changed unless it is wrapped too. And `rawset` on the proxy still works, so a read-only proxy guards against mistakes, not against deliberate tampering. For untrusted code, use a sandbox (Chapter 16).
+
+### 7.11 Weak tables and memoisation
+
+Normally a table keeps its keys and values alive. A metatable with `__mode = "k"` makes the keys *weak*: if nothing else refers to a key object, the garbage collector may remove the entry. `"v"` makes the values weak. Weak tables let you attach data to objects you do not own, or cache results, without causing memory leaks:
+
+```lua
+local cache = setmetatable({}, { __mode = "k" })   -- entity -> computed data
+local function bounding_box(entity)
+  local box = cache[entity]
+  if not box then
+    box = { entity.x - 1, entity.y - 1, entity.x + 1, entity.y + 1 }
+    cache[entity] = box
+  end
+  return box
+end
+
+local e = { x = 5, y = 5 }
+print(table.concat(bounding_box(e), " "), bounding_box(e) == bounding_box(e))
+local count = 0
+for _ in pairs(cache) do count = count + 1 end
+print("before:", count)
+e = nil                                   -- drop the only strong reference
+collectgarbage(); collectgarbage()
+count = 0
+for _ in pairs(cache) do count = count + 1 end
+print("after:", count)
+```
+
+Output:
+
+```text
+4 4 6 6	true
+before:	1
+after:	0
+```
+
+Weak tables only drop *collectable* values: tables, functions, threads and full userdata. Strings and numbers are values, not objects, so a cache keyed by strings never shrinks on its own; give it a size limit instead.
+
+### 7.12 Debugging metatables
+
+When metatable code misbehaves, the cause is usually one of a few things:
+
+| Symptom | Likely cause |
+| --- | --- |
+| `stack overflow` inside `__index` or `__newindex` | the metamethod reads or writes the same table normally; use `rawget` and `rawset` |
+| `__newindex` never fires | the key already exists in the table; `__newindex` only sees absent keys |
+| `__eq` never called | one operand is not a table, or both are the same table |
+| `__gc` never runs | the field was added after `setmetatable`; set it first |
+| `__lt` works but `<=` fails on 5.4 | Lua 5.4 no longer derives `__le` from `__lt`; define both |
+| methods missing on an object | `__index` points at the wrong table, or the metatable was replaced |
+
+A quick way to see what a value really holds is to print its raw contents and its metatable side by side:
+
+```lua
+local function inspect(v)
+  local mt = getmetatable(v)
+  local keys = {}
+  for k in next, v do keys[#keys + 1] = tostring(k) end  -- next ignores __pairs
+  table.sort(keys)
+  print("raw keys: " .. table.concat(keys, ","), "metatable: " .. (mt and "yes" or "no"))
+end
+local Base = { greet = function() return "hi" end }
+local obj = setmetatable({ name = "Ada" }, { __index = Base })
+inspect(obj)
+print(obj.greet(), rawget(obj, "greet"))
+```
+
+Output:
+
+```text
+raw keys: name	metatable: yes
+hi	nil
+```
+
+### 7.13 Summary
 
 - A metatable holds metamethods that define how a value behaves under operators and access.
 - Arithmetic, comparison, `__tostring`, `__len` and `__call` make tables behave like built-in values.
@@ -1845,6 +2594,8 @@ The method syntax `pip:dist(grub)` is explained fully in the next chapter. For n
 3. Write `tracked(t)` that returns a proxy which prints every read and write of `t`.
 4. Write a `Fraction` type with `__add`, `__mul`, `__eq`, `__lt` and `__tostring`, always kept in lowest terms.
 5. Write a `<close>`-based helper `with_indent()` that increases a global indentation level for the rest of the block and restores it afterwards, even on error.
+6. Make `readonly` deep: wrap nested tables in read-only proxies when they are read, and cache the wrappers in a weak table so each nested table gets one proxy.
+7. Write `memoize(f)` for a one-argument function, using a table with weak values so results can be collected, and count how many times `f` really runs.
 
 
 ## Chapter 8: Object-Oriented Programming
@@ -2187,7 +2938,98 @@ Pip[0/20]
 
 The goblins' bonus against a wounded target decided the fight. Behaviour now lives with the data it belongs to, and adding a new kind of fighter means writing one subclass.
 
-### 8.8 Summary
+### 8.8 Choosing an object model
+
+Lua gives you several ways to build objects, and real projects mix them. The right choice depends on how many objects you make, whether you need inheritance, and how much you care about privacy.
+
+| Model | How it works | Strengths | Costs | Use for |
+| --- | --- | --- | --- | --- |
+| Plain tables and functions | data tables passed to free functions | simplest, fastest, easy to save and load | no dispatch; behaviour is separate from data | game data, save files, entity-component systems |
+| Metatable classes (Sections 8.2 to 8.4) | methods in a shared table reached through `__index` | one copy of each method, cheap objects, inheritance | fields are public; `self` must be passed with `:` | most game objects |
+| Closure objects (Section 8.5) | methods are closures over private locals | true privacy, no `self` | every object carries its own copies of every method | a few long-lived objects, such as services |
+| Mixins and composition (Section 8.6) | copy or attach behaviour tables | avoids deep hierarchies | name clashes must be managed | cross-cutting features: events, serialisation |
+
+A rule of thumb from game code: if you will create thousands of something per second, such as bullets or particles, use plain tables or metatable classes and reuse them. If there is one of something, such as the audio manager, a closure object's privacy costs nothing.
+
+### 8.9 Properties: computed and validated fields
+
+Because `__index` and `__newindex` can be functions, a class can make a field run code when it is read or written, which other languages call a *property*. The trick is to keep the real values somewhere the metamethods do not intercept, such as a private table:
+
+```lua
+local Unit = {}
+local getters, setters = {}, {}
+
+function getters.alive(self) return self._data.hp > 0 end
+function setters.hp(self, v) self._data.hp = math.max(0, math.min(v, self._data.max_hp)) end
+
+Unit.__index = function(self, k)
+  local g = getters[k]
+  if g then return g(self) end
+  local v = rawget(self, "_data")[k]
+  if v ~= nil then return v end
+  return Unit[k]                             -- fall back to methods
+end
+Unit.__newindex = function(self, k, v)
+  local s = setters[k]
+  if s then s(self, v) else self._data[k] = v end
+end
+
+function Unit.new(name, max_hp)
+  return setmetatable({ _data = { name = name, hp = max_hp, max_hp = max_hp } }, Unit)
+end
+function Unit:hurt(n) self.hp = self.hp - n end
+
+local u = Unit.new("Grub", 10)
+u:hurt(4); print(u.hp, u.alive)
+u.hp = 50; print(u.hp)                      -- clamped to max_hp
+u:hurt(99); print(u.hp, u.alive)
+```
+
+Output:
+
+```text
+6	true
+10
+0	false
+```
+
+Properties are convenient, but each access now runs a function, which is noticeably slower than a plain field. Use them for values that are read occasionally, such as UI state, and keep hot fields such as positions as plain fields.
+
+### 8.10 Common mistakes with objects
+
+| Mistake | What you see | Fix |
+| --- | --- | --- |
+| Calling a method with `.` instead of `:` | `attempt to index a nil value (local 'self')` or a wrong argument | use `obj:method()`, or pass the object explicitly |
+| Defining a method with `.` but calling with `:` | every argument shifted by one | define with `function C:method()` |
+| Default table in the class shared by all objects | changing one object's list changes them all | create tables in `init`, not in the class |
+| Adding a metamethod to a parent after making a subclass | the subclass does not see it | the helper copies metamethods when the class is made; define them first |
+| Forgetting to call the parent `init` | missing fields in subclass objects | call `Parent.init(self, ...)` at the top of the child `init` |
+| Deep inheritance chains | slow lookups and fragile code | prefer composition beyond two or three levels |
+
+The first and third mistakes are the most common, so here is what each looks like:
+
+```lua
+local Counter = { items = {} }               -- shared by every object: a bug
+Counter.__index = Counter
+function Counter.new() return setmetatable({ n = 0 }, Counter) end
+function Counter:add(x) self.n = self.n + 1; self.items[#self.items + 1] = x end
+
+local a, b = Counter.new(), Counter.new()
+a:add("sword")
+print(a.n, b.n, #b.items)                    -- b sees a's item through the shared table
+
+local ok, err = pcall(Counter.add)           -- called with "." and no object
+print(ok, (err:gsub("^.-:%d+: ", "")))
+```
+
+Output:
+
+```text
+1	0	1
+false	attempt to index a nil value (local 'self')
+```
+
+### 8.11 Summary
 
 - `obj:m(x)` passes `obj` as `self`; `function T:m(x)` receives it.
 - A class is a table of methods that is also its instances' metatable, with `__index` pointing at itself.
@@ -2202,6 +3044,8 @@ The goblins' bonus against a wounded target decided the fight. Behaviour now liv
 3. Extend the `class` helper so `class.new` raises a clear error if a required field listed in `c.required` is missing after `init`.
 4. Rewrite `Account` as a closure-based object and compare its memory use with the metatable version using `collectgarbage("count")` for 10,000 instances.
 5. Implement an `Observable` mixin with `on(event, fn)` and `emit(event, ...)`, and include it in `Fighter` so the arena can listen for deaths.
+6. Write `is_a(obj, cls)` that works for objects made with plain metatables, not just the `class` helper, by following the chain of `__index` tables from the object's metatable.
+7. Fix the shared-table bug in `Counter` from Section 8.10 and add a `__tostring` that prints the count and the items.
 
 
 ## Chapter 9: Modules, Packages and LuaRocks
@@ -2460,7 +3304,94 @@ hero	3
 
 `init.lua` makes the folder a package, so `require("skirmish")` gives one table with everything, while individual modules can still be required on their own. Wren, an archer with range 3, gets a first shot while Pip closes in.
 
-### 9.8 Summary
+### 9.8 Organising a larger project
+
+Once a game has more than a dozen modules, a consistent layout saves time. The layout below works for LÖVE games, for embedded scripting and for plain command-line tools:
+
+| Path | Contents |
+| --- | --- |
+| `main.lua` | the entry point: sets `package.path`, requires the game, starts it |
+| `game/init.lua` | the package's front door; `require("game")` loads it |
+| `game/world.lua`, `game/ui.lua` | modules, required as `game.world`, `game.ui` |
+| `lib/` | third-party modules you vendor (copy into the project) |
+| `data/` | data files: levels, item tables, dialogue |
+| `spec/` or `tests/` | test files, one per module |
+
+Two rules make the layout work. First, the package path must contain `?/init.lua` so that `require("game")` finds `game/init.lua`; the default path of the reference interpreter already does, but embedded hosts often do not, so set it yourself. Second, modules require each other by their full dotted name, never by a relative path, so they work whatever the current directory is.
+
+```lua
+-- file: game/init.lua
+local game = {}
+game.world = require("game.world")
+function game.start() return "starting " .. game.world.name() end
+return game
+```
+
+```lua
+-- file: game/world.lua
+local world = {}
+function world.name() return "Skirmish Valley" end
+return world
+```
+
+```lua
+package.path = "./?.lua;./?/init.lua;" .. package.path
+local game = require("game")
+print(game.start())
+print(package.loaded["game.world"] == game.world)
+```
+
+Output:
+
+```text
+starting Skirmish Valley
+true
+```
+
+`package.loaded` is the cache behind `require`: each module runs once, and every later `require` of the same name returns the same table. That makes a module a natural home for shared state such as settings, but also means a module that changes its own table at run time changes it for everyone.
+
+### 9.9 Module pitfalls
+
+| Pitfall | Symptom | Fix |
+| --- | --- | --- |
+| Forgetting `local` inside a module | a "private" helper becomes a global and clashes with another module | declare everything `local`; use strict mode (below) to catch slips |
+| Module returns nothing | `require` returns `true`, then `attempt to index a boolean value` | end the file with `return M` |
+| Two names for one file | the file runs twice, as `"util"` and `"lib.util"`, with two separate states | always require a module by one name |
+| Circular `require` | one module receives a partly built table, or `true` | move the shared part into a third module, or require lazily inside a function |
+| Requiring at the top of a hot function | a table lookup in `package.loaded` on every call | require once at the top of the file and keep a local |
+| Changing `package.path` after the first `require` | modules already loaded stay loaded from the old path | set the path first thing in `main.lua` |
+
+**Strict mode** catches accidental globals at run time on Lua 5.4, where 5.5's `global` declarations are not available. It installs a metatable on `_G` that rejects reads and writes of undeclared names:
+
+```lua
+local declared = {}
+local function global(name, value) declared[name] = true; rawset(_G, name, value) end
+setmetatable(_G, {
+  __newindex = function(_, k) error("assignment to undeclared global '" .. k .. "'", 2) end,
+  __index = function(_, k)
+    if not declared[k] then error("read of undeclared global '" .. k .. "'", 2) end
+  end,
+})
+
+global("VERSION", "1.0")
+print(VERSION)
+print((pcall(function() helpr = 1 end)))
+local ok, err = pcall(function() return pirnt end)
+print(ok, (err:gsub("^.-:%d+: ", "")))
+setmetatable(_G, nil)                      -- switch strict mode off again
+```
+
+Output:
+
+```text
+1.0
+false
+false	read of undeclared global 'pirnt'
+```
+
+Strict mode only sees globals when the code runs, so a misspelling in a branch that never executes goes unnoticed. Lua 5.5's `global` declarations (Section 2.8) catch the same mistakes when the file is compiled, which is better; use strict mode when you must support 5.4 or LuaJIT.
+
+### 9.10 Summary
 
 - A module is a file that returns a table; `require` loads it once and caches it in `package.loaded`.
 - `package.path` templates map dotted module names to files; `init.lua` makes a folder a package.
@@ -2475,6 +3406,8 @@ hero	3
 3. Write a hot-reload function that keeps the old module table and copies the new functions into it, and show that an existing reference sees the new code.
 4. Create two modules that require each other, observe the problem, then fix it with a lazy `require` inside a function.
 5. Add a `skirmish/log.lua` module that collects log lines and can print them with round numbers, and use it from `Arena`.
+6. Package the strict-mode code from Section 9.9 as a module `strict` with `strict.on()`, `strict.off()` and `strict.declare(name, value)`, and make `strict.off()` restore any metatable `_G` had before.
+7. Give a module a `VERSION` field such as `"2.1"` and write `require_version(name, major)` that requires the module and raises a clear error if its major version is different.
 
 
 ## Chapter 10: Errors, Debugging and Testing
@@ -2741,7 +3674,127 @@ FAIL deliberately failing test: diagonal distance: expected 2, got 1
 
 The deliberately failing test shows what a failure report looks like: the label, the expected value and the actual value. Delete it, and keep the rest running every time you change Skirmish.
 
-### 10.9 Summary
+### 10.9 Error boundaries in a game loop
+
+In a game, one broken enemy script should not crash the whole game. The usual design is an *error boundary*: each independent piece of work (an entity's update, a mod's callback, a UI widget) runs inside `xpcall`, and a failure is logged with a traceback, then that piece is disabled while the rest carry on.
+
+```lua
+local entities = {
+  { name = "Grub",  update = function(self) self.x = (self.x or 0) + 1 end },
+  { name = "Bugsy", update = function(self) return self.target.x end },   -- target is nil
+  { name = "Snag",  update = function(self) self.x = (self.x or 0) + 2 end },
+}
+
+local function handler(err)
+  local tb = debug.traceback(tostring(err), 2)
+  return { message = tostring(err), lines = select(2, tb:gsub("\n", "\n")) }
+end
+
+for frame = 1, 3 do
+  for _, e in ipairs(entities) do
+    if not e.disabled then
+      local ok, info = xpcall(e.update, handler, e)
+      if not ok then
+        e.disabled = true
+        print(("frame %d: %s disabled: %s"):format(frame, e.name,
+          (info.message:gsub("^.-:%d+: ", ""))), info.lines > 0)
+      end
+    end
+  end
+end
+print(entities[1].x, entities[2].disabled, entities[3].x)
+```
+
+Output:
+
+```text
+frame 1: Bugsy disabled: attempt to index a nil value (field 'target')	true
+3	true	6
+```
+
+Three details matter:
+
+- **Use `xpcall` with a handler, not `pcall`, when you want a traceback.** The handler runs *before* the stack unwinds, so `debug.traceback` can still see where the error happened. After `pcall` returns, that information is gone.
+- **Keep the handler simple and safe.** An error inside the message handler is itself an error; Lua reports it as an error in error handling. Convert the message with `tostring`, because error values need not be strings.
+- **Decide what "disabled" means for your game.** Removing the entity, freezing it, or replacing its script with a safe default are all reasonable. What matters is that the decision is made in one place.
+
+### 10.10 Measuring performance
+
+Guessing where a program is slow is usually wrong. Measure first. `os.clock()` returns processor time in seconds and is good enough for timing a function that runs for at least a few milliseconds:
+
+```lua
+local function time(label, f, n)
+  local start = os.clock()
+  for _ = 1, n do f() end
+  local per_call = (os.clock() - start) / n
+  return label, per_call >= 0
+end
+
+local parts = {}
+for i = 1, 200 do parts[i] = tostring(i) end
+print(time("concat with ..", function()
+  local s = ""
+  for i = 1, #parts do s = s .. parts[i] end
+end, 200))
+print(time("table.concat", function() local s = table.concat(parts) end, 200))
+```
+
+Output:
+
+```text
+concat with ..	true
+table.concat	true
+```
+
+The listing prints only whether the measurement worked, because real timings depend on the machine; when you run it, print `per_call` itself. On the machine used for this book, `table.concat` was several times faster for 200 pieces, and the gap grows with the number of pieces.
+
+For finding *which* function is slow, a sampling hook is the simplest profiler. `debug.sethook` with a count calls your function every n virtual machine instructions; recording the function running at that moment shows where time goes:
+
+```lua
+local samples = {}
+local function sampler()
+  local info = debug.getinfo(2, "Sn")
+  local key = (info.name or "?") .. ":" .. info.linedefined
+  samples[key] = (samples[key] or 0) + 1
+end
+
+local function slow() local s = 0; for i = 1, 200000 do s = s + i % 7 end; return s end
+local function fast() local s = 0; for i = 1, 20000 do s = s + i end; return s end
+
+debug.sethook(sampler, "", 1000)
+slow(); fast()
+debug.sethook()
+
+local slow_n, fast_n = 0, 0
+for k, n in pairs(samples) do
+  if k:match("^slow") then slow_n = slow_n + n elseif k:match("^fast") then fast_n = fast_n + n end
+end
+print("slow sampled more often:", slow_n > fast_n * 3)
+```
+
+Output:
+
+```text
+slow sampled more often:	true
+```
+
+Hooks slow the program down, so turn them off for release builds. LuaJIT ignores count hooks inside compiled code, so profile with its own `-jp` option instead.
+
+### 10.11 Debugging checklist
+
+When something is wrong and the cause is not obvious, work through these in order:
+
+| Step | Question | Tool |
+| --- | --- | --- |
+| 1 | What exactly is the error message, and which line? | read the first line of the traceback |
+| 2 | Which value was `nil` or the wrong type? | the `(local 'x')` or `(field 'y')` part of the message |
+| 3 | Where did that value come from? | `print` or a logger just before the line; `debug.traceback()` |
+| 4 | Can you reproduce it in a small script? | copy the failing function and its inputs into a test |
+| 5 | Is it timing or order related? | log the order of calls; check coroutine status |
+| 6 | Does it happen on another Lua version? | run under 5.4 and 5.5; differences point at `#` on holes or float printing |
+| 7 | Is it fixed, and will it stay fixed? | add a test that failed before the fix |
+
+### 10.12 Summary
 
 - Raise errors with `error` and `assert`; catch them with `pcall` and `xpcall`.
 - Use `nil, message` for expected failures, errors for programming mistakes.
@@ -2756,6 +3809,8 @@ The deliberately failing test shows what a failure report looks like: the label,
 3. Write a `dump(t)` function that prints nested tables with sorted keys and indentation, and handles cycles.
 4. Use `debug.sethook` with a count to abort any function that runs more than one million instructions, and test it on an infinite loop.
 5. Add tests for `Arena:nearest_enemy` and `Arena:winner` to the Skirmish test file.
+6. Write `guard(name, f, max_failures)` that returns a wrapped function which catches errors, logs each with the name, and stops calling `f` after `max_failures` failures, returning `nil` from then on.
+7. Turn the sampling profiler of Section 10.10 into `profile(f)`, which runs `f` and returns a list of function names sorted by sample count.
 
 
 ## Chapter 11: Coroutines
@@ -3060,7 +4115,183 @@ round 6: retreat
 
 Every turn, the arena passes in the fresh state of the fighter and the world, and the script's `yield` receives it. Modders can write new behaviours like this one without touching the arena code, which is exactly how Chapter 16's mod loader will use them.
 
-### 11.8 Summary
+### 11.8 The life of a coroutine
+
+A coroutine is always in one of four states, and `coroutine.status` reports which:
+
+| State | Meaning | How it gets there | What you can do |
+| --- | --- | --- | --- |
+| `suspended` | created but not started, or paused at a `yield` | `coroutine.create`, or the body called `yield` | `resume` it, or `close` it |
+| `running` | it is the coroutine executing now | `resume` was called on it | `yield` from inside it |
+| `normal` | it resumed another coroutine and is waiting for it | its body called `resume` on a different coroutine | nothing until the inner one yields or ends |
+| `dead` | its body returned or raised an error | `return` from the body, an error, or `close` | nothing; `resume` returns `false, "cannot resume dead coroutine"` |
+
+The program below walks one coroutine through every state:
+
+```lua
+local outer
+local inner = coroutine.create(function()
+  print("inner sees outer as", coroutine.status(outer))
+  coroutine.yield()
+end)
+outer = coroutine.create(function()
+  print("outer is", coroutine.status(outer))
+  coroutine.resume(inner)
+  coroutine.yield()
+end)
+
+print(coroutine.status(outer))
+coroutine.resume(outer)
+print(coroutine.status(outer))
+coroutine.resume(outer)
+print(coroutine.status(outer), coroutine.resume(outer))
+print(coroutine.isyieldable(), select(2, coroutine.running()))
+```
+
+Output:
+
+```text
+suspended
+outer is	running
+inner sees outer as	normal
+suspended
+dead	false	cannot resume dead coroutine
+false	true
+```
+
+The last line shows two helpers: `coroutine.isyieldable()` is false in the main program, and `coroutine.running()` returns the running coroutine and `true` when that is the main thread.
+
+**Closing a suspended coroutine.** A game often abandons a script halfway, for example when the enemy running it dies. `coroutine.close` (Lua 5.4 and later) kills a suspended coroutine and runs the `__close` handlers of any to-be-closed variables it holds, so resources are released:
+
+```lua
+local function resource(name)
+  return setmetatable({}, { __close = function() print("released " .. name) end })
+end
+local script = coroutine.create(function()
+  local lock <close> = resource("path lock")
+  coroutine.yield("walking")
+  print("never printed")
+end)
+print(coroutine.resume(script))
+print(coroutine.close(script), coroutine.status(script))
+```
+
+Output:
+
+```text
+true	walking
+released path lock
+true	dead
+```
+
+### 11.9 Passing values in and out
+
+`resume` and `yield` exchange values in both directions, which is what makes coroutines more than generators. The arguments of the first `resume` become the body's parameters; each later `resume`'s arguments become the return values of the `yield` that paused the coroutine; and `yield`'s arguments become `resume`'s extra return values:
+
+| Call | Sends | Receives |
+| --- | --- | --- |
+| first `resume(co, a, b)` | `a, b` as the body's parameters | `true` plus the values of the first `yield` |
+| `yield(x)` inside the body | `x` to the caller of `resume` | the arguments of the next `resume` |
+| later `resume(co, c)` | `c` as the result of the pending `yield` | `true` plus the next yielded values, or the body's return values |
+
+A small "conversation" shows the exchange:
+
+```lua
+local co = coroutine.create(function(name)
+  local reply = coroutine.yield("Hello, " .. name .. ". Trade?")
+  if reply == "yes" then
+    local amount = coroutine.yield("How many potions?")
+    return ("Sold %d potions for %d gold"):format(amount, amount * 5)
+  end
+  return "Maybe next time."
+end)
+print(select(2, coroutine.resume(co, "Ada")))
+print(select(2, coroutine.resume(co, "yes")))
+print(select(2, coroutine.resume(co, 3)))
+```
+
+Output:
+
+```text
+Hello, Ada. Trade?
+How many potions?
+Sold 3 potions for 15 gold
+```
+
+### 11.10 From callbacks to straight-line code
+
+Many engines expose asynchronous operations through callbacks: "load this file, and call me when done", "wait 2 seconds, then call me". Chains of callbacks quickly become hard to read. A coroutine can turn them back into straight-line code: an `await` function starts the operation with a callback that resumes the coroutine, then yields until that happens.
+
+```lua
+-- A fake engine: a timer queue driven by the game loop.
+local timers, now = {}, 0
+local function after(seconds, callback) timers[#timers + 1] = { at = now + seconds, fn = callback } end
+local function advance(dt)
+  now = now + dt
+  for i = #timers, 1, -1 do
+    if timers[i].at <= now then local t = table.remove(timers, i); t.fn() end
+  end
+end
+
+-- The bridge: turn "call me later" into "wait here".
+local function wait(seconds)
+  local co = coroutine.running()
+  after(seconds, function() assert(coroutine.resume(co)) end)
+  coroutine.yield()
+end
+local function run(f) assert(coroutine.resume(coroutine.create(f))) end
+
+run(function()
+  print(("%.1f door creaks"):format(now))
+  wait(1.0)
+  print(("%.1f goblin appears"):format(now))
+  wait(0.5)
+  print(("%.1f goblin attacks"):format(now))
+end)
+for _ = 1, 4 do advance(0.5) end
+```
+
+Output:
+
+```text
+0.0 door creaks
+1.0 goblin appears
+1.5 goblin attacks
+```
+
+The script reads like a story, yet nothing blocks: each `wait` returns control to the game loop, and the timer's callback picks the script up later. The same bridge works for network requests, file loading and animations.
+
+### 11.11 Coroutine pitfalls
+
+| Pitfall | What you see | Fix |
+| --- | --- | --- |
+| Ignoring `resume`'s first result | errors inside the coroutine vanish silently | check `ok`, or wrap with `assert(coroutine.resume(co))` |
+| Yielding from inside a C function's callback, such as a `table.sort` comparator | `attempt to yield across a C-call boundary` | collect data first, sort outside the coroutine |
+| Resuming a coroutine that is already running or normal | `cannot resume non-suspended coroutine` | track which script owns which coroutine |
+| Creating a coroutine per entity per frame | garbage collection pressure | create once and resume each frame |
+| Forgetting that `coroutine.wrap` re-raises errors | an error in the script crashes the caller | use `create` and `resume` when failures must be contained |
+| Holding resources across a `yield` | resources stay locked while the script sleeps | release them before yielding, or use `<close>` and `coroutine.close` |
+
+The C-call boundary is the least obvious, so here it is:
+
+```lua
+local co = coroutine.create(function()
+  local t = { 3, 1, 2 }
+  table.sort(t, function(a, b) coroutine.yield(); return a < b end)
+end)
+local ok, err = coroutine.resume(co)
+print(ok, err)
+```
+
+Output:
+
+```text
+false	attempt to yield across a C-call boundary
+```
+
+Lua 5.4 and 5.5 allow yields from inside metamethods, `pcall` and iterators of the generic `for`, but not from inside functions such as `table.sort`, `string.gsub` with a function replacement, or `load`'s reader, which are implemented in C without support for yielding.
+
+### 11.12 Summary
 
 - `create`, `resume`, `yield` and `status` are the core; `wrap` gives a generator-style function.
 - Values flow both ways: into the coroutine through `resume`, out through `yield`.
@@ -3075,6 +4306,8 @@ Every turn, the arena passes in the fresh state of the fighter and the world, an
 3. Extend the scheduler with `Scheduler.wait_for(predicate)`, which suspends a task until a function returns true.
 4. Write a dialogue script for a shopkeeper as a coroutine that yields lines and receives the player's choice, and drive it with a fixed list of choices.
 5. Write a Skirmish script for an archer that keeps its distance: it retreats when the range is 1, attacks at range 2 or 3, and advances otherwise.
+6. Extend the fake engine of Section 11.10 with a per-frame queue and write `wait_frames(n)`, which resumes the script after `advance` has been called `n` times. Use `wait` and `wait_frames` in one script.
+7. Write `spawn_script(f)` that returns a handle with `step()` and `cancel()`. `cancel` must close the coroutine so that any `<close>` resources it holds are released. Demonstrate it with a script that holds a resource and is cancelled halfway.
 
 
 ## Chapter 12: The Standard Library
@@ -3360,7 +4593,122 @@ nil	[string "savefile"]:1: attempt to index a nil value (global 'os')
 
 Sorting the keys makes saves deterministic, so they diff cleanly in version control. The serializer does not handle cycles or shared references; for those, keep a table of already-written tables and emit references, or switch to a format such as JSON with a library.
 
-### 12.9 Summary
+### 12.9 Math recipes for games
+
+The `math` library is small on purpose. Games need a handful of extra helpers again and again; here they are in one place, each written to behave the same on integers and floats:
+
+```lua
+local M = {}
+function M.clamp(x, lo, hi) return math.max(lo, math.min(hi, x)) end
+function M.lerp(a, b, t) return a + (b - a) * t end
+function M.inverse_lerp(a, b, x) return (x - a) / (b - a) end
+function M.sign(x) return x > 0 and 1 or x < 0 and -1 or 0 end
+function M.round(x) return math.floor(x + 0.5) end
+function M.dist(x1, y1, x2, y2) local dx, dy = x2 - x1, y2 - y1; return math.sqrt(dx * dx + dy * dy) end
+function M.angle(x1, y1, x2, y2) return math.atan(y2 - y1, x2 - x1) end
+function M.approach(x, target, step)          -- move toward target without overshooting
+  if x < target then return math.min(x + step, target) else return math.max(x - step, target) end
+end
+function M.wrap(x, lo, hi) return lo + (x - lo) % (hi - lo) end
+
+print(M.clamp(15, 0, 10), M.lerp(0, 100, 0.25), M.inverse_lerp(0, 200, 50))
+print(M.sign(-3), M.round(2.5), M.round(-2.5), M.dist(0, 0, 3, 4))
+print(("%.4f"):format(M.angle(0, 0, 0, 1)), ("%.4f"):format(math.pi / 2))
+print(M.approach(9, 10, 3), M.approach(5, 0, 2), M.wrap(370, 0, 360), M.wrap(-10, 0, 360))
+```
+
+Output:
+
+```text
+10	25.0	0.25
+-1	3	-2	5.0
+1.5708	1.5708
+10	3	10	350
+```
+
+Notes on the recipes:
+
+- `math.atan(y, x)` with two arguments is the two-argument arctangent that other languages call `atan2`; it gives the correct angle in all four quadrants. Lua 5.3 removed the separate `math.atan2`.
+- `M.round` rounds halves up, toward positive infinity, so `-2.5` becomes `-2`. If you need halves rounded away from zero, use `x >= 0 and math.floor(x + 0.5) or math.ceil(x - 0.5)`.
+- `%` in Lua always takes the sign of the divisor, which is exactly what `wrap` needs: `-10 % 360` is `350`, not `-10` as in C.
+- `math.floor` and `math.ceil` return integers when the result fits, which keeps tile coordinates as integers.
+
+**Random numbers.** `math.random()` gives a float in [0, 1), `math.random(n)` an integer from 1 to n, and `math.random(m, n)` an integer from m to n. Lua 5.4 and later seed the generator randomly at startup; call `math.randomseed(x)` with a fixed number for a repeatable sequence while testing. The exact sequence for a given seed is not promised to be the same across Lua versions or builds, so a game that must replay identically everywhere, such as one with network lockstep or seed-based level generation, should carry its own generator (Exercise 12.3).
+
+```lua
+math.randomseed(1234)
+local a = { math.random(6), math.random(6), math.random(6) }
+math.randomseed(1234)
+local b = { math.random(6), math.random(6), math.random(6) }
+print(table.concat(a, ",") == table.concat(b, ","), math.random(5, 5))
+```
+
+Output:
+
+```text
+true	5
+```
+
+### 12.10 Dates and times
+
+Three functions cover nearly every need:
+
+| Function | Returns | Use for |
+| --- | --- | --- |
+| `os.time()` | seconds since the epoch, an integer | timestamps in save files, simple elapsed times in seconds |
+| `os.time{year=..., month=..., day=..., hour=...}` | the timestamp for that local date and time | computing dates, comparing days |
+| `os.date(fmt, t)` | a formatted string, or a table with `"*t"` | showing dates; `"!"` at the start of `fmt` gives UTC |
+| `os.clock()` | processor time used by the program, in seconds | measuring code, not wall-clock time |
+
+```lua
+local t = os.time{ year = 2026, month = 12, day = 31, hour = 12 }
+local next_day = t + 24 * 60 * 60
+print(os.date("%Y-%m-%d", t), os.date("%Y-%m-%d", next_day))
+local d = os.date("*t", next_day)
+print(d.year, d.month, d.day, d.yday)
+print(os.difftime(next_day, t) == 86400)
+```
+
+Output:
+
+```text
+2026-12-31	2027-01-01
+2027	1	1	1
+true
+```
+
+For a frame timer inside a game, use the engine's clock (for example `love.timer.getTime()`) rather than `os.time`, which only has one-second resolution, or `os.clock`, which measures processor time and stops while the program waits.
+
+### 12.11 Standard library pitfalls
+
+| Pitfall | What goes wrong | Fix |
+| --- | --- | --- |
+| `io.open` without checking the result | `attempt to index a nil value` on the next line | `local f, err = io.open(path)`; handle `nil, err` |
+| Forgetting to close files | data not written, handle leaks | `local f <close> = assert(io.open(path, "w"))` |
+| Text mode on Windows | `\r\n` line endings change binary data | open binary files with `"rb"` and `"wb"` |
+| `os.exit()` inside an embedded host | the whole application quits | embedded code should return or raise an error instead |
+| `os.execute`, `io.popen` in mods | security holes | remove them from any sandbox (Chapter 16) |
+| `tostring` for saving floats | 5.4 writes 14 significant digits and can lose precision | save with `string.format("%.17g", x)`; 5.5's `tostring` already reads back exactly |
+| `table.unpack` on huge arrays | `too many results to unpack` | process in chunks, or loop |
+
+The float row deserves a demonstration, because it silently corrupts saved games on Lua 5.4:
+
+```lua
+local x = 0.1 + 0.2
+print(tonumber(string.format("%.17g", x)) == x)
+print(tonumber(string.format("%.14g", x)) == x)
+```
+
+Output:
+
+```text
+true
+false
+```
+
+`%.14g` is what Lua 5.4's `tostring` uses, so a value written with `tostring` and read back with `tonumber` can come back slightly different. Seventeen significant digits are always enough to round-trip a double.
+
+### 12.12 Summary
 
 - The standard library is small; hosts may remove `io`, `os` and `debug`.
 - `table`, `math`, `io` and `os` cover arrays, numbers, files and time.
@@ -3375,6 +4723,8 @@ Sorting the keys makes saves deterministic, so they diff cleanly in version cont
 3. Implement a small deterministic random number generator (for example xorshift32) in pure Lua and show that it gives the same sequence on 5.4 and 5.5.
 4. Extend the Skirmish serializer to support shared references and cycles.
 5. Write a binary save format for Skirmish fighters with `string.pack`, and compare its size with the text format.
+6. Write `smooth_damp(current, target, speed, dt)` that moves a value toward a target exponentially, using `target + (current - target) * math.exp(-speed * dt)`, and show that two steps of `dt = 0.5` give the same result as one step of `dt = 1.0`.
+7. Write `days_between(y1, m1, d1, y2, m2, d2)` using `os.time` at noon on each day, and use it to count the days from 1 January to 1 March in 2027 and in 2028.
 
 
 ## Chapter 13: Performance and Garbage Collection
@@ -3668,7 +5018,115 @@ LuaJIT is a separate, very fast implementation of Lua 5.1 with a tracing just-in
 
 Write portable Lua where you can, and check which dialect your engine uses before using features from this book's later versions.
 
-### 13.10 Summary
+### 13.10 The garbage collector in a game loop
+
+A game has a frame budget: at 60 frames per second each frame has about 16.7 milliseconds. A collector that does a lot of work in one frame causes a visible stutter. Three techniques keep collection smooth.
+
+**Measure allocation per frame.** The amount of memory allocated each frame is the best single predictor of collector work. Measure it by stopping the collector briefly and comparing `collectgarbage("count")` before and after one frame's work:
+
+```lua
+local function allocated_kb(f)
+  collectgarbage("collect")
+  collectgarbage("stop")
+  local before = collectgarbage("count")
+  f()
+  local used = collectgarbage("count") - before
+  collectgarbage("restart")
+  return used
+end
+
+local entities = {}
+for i = 1, 1000 do entities[i] = { x = i, y = 0, vx = 1, vy = 2 } end
+
+local function update_allocating()          -- builds a new position table per entity
+  for _, e in ipairs(entities) do e.pos = { x = e.x + e.vx, y = e.y + e.vy } end
+end
+local function update_in_place()            -- reuses the entity's own fields
+  for _, e in ipairs(entities) do e.x, e.y = e.x + e.vx, e.y + e.vy end
+end
+
+local a, b = allocated_kb(update_allocating), allocated_kb(update_in_place)
+print(("allocating version: more than 10 KB per frame: %s"):format(tostring(a > 10)))
+print(("in-place version: under 1 KB per frame: %s"):format(tostring(b < 1)))
+```
+
+Output:
+
+```text
+allocating version: more than 10 KB per frame: true
+in-place version: under 1 KB per frame: true
+```
+
+On the interpreters used for this book, the allocating version used about 195 KB on the first frame for 1,000 entities (that frame also grows every entity table to hold the new `pos` field) and about 95 KB on each later frame, which at 60 frames per second is more than 5 MB of garbage every second. The in-place version used none.
+
+**Step the collector in spare time.** If a frame finishes early, give the spare time to the collector with `collectgarbage("step", n)`, which does a step of roughly `n` kilobytes' worth of work and returns `true` when a cycle has just finished. Some engines keep the collector stopped during gameplay and step it explicitly each frame, so that collection happens only where they choose:
+
+```lua
+local frame_garbage = {}
+collectgarbage("collect")
+local base = collectgarbage("count")
+collectgarbage("stop")
+for frame = 1, 120 do
+  for i = 1, 200 do frame_garbage[i] = { frame, i } end   -- simulate per-frame garbage
+  collectgarbage("step", 64)                              -- budgeted collection work
+end
+collectgarbage("restart")
+print("memory stayed bounded:", collectgarbage("count") - base < 2048)
+```
+
+Output:
+
+```text
+memory stayed bounded:	true
+```
+
+**Choose the mode deliberately.** Generational mode (`collectgarbage("generational")`) usually suits games, because most per-frame objects die young. Incremental mode (`collectgarbage("incremental")`) can be better when the program keeps large, long-lived structures that change slowly. Both calls return the previous mode, so you can switch and switch back. Measure frame times in both modes on your target hardware before deciding; the defaults differ between Lua versions and builds.
+
+### 13.11 Optimisation cookbook
+
+Once a profiler has shown where the time goes, these are the changes that most often help, roughly in order of how much they matter in game code:
+
+| Technique | Why it helps | Typical place |
+| --- | --- | --- |
+| Avoid creating tables, closures and strings in hot loops | less allocation means less collection | update loops, collision checks |
+| Cache globals and library functions in locals (`local floor = math.floor`) | a local is a register; a global is a table lookup | top of a module used in hot code |
+| Hoist invariant work out of loops | do once what does not change per iteration | lengths, lookups, constants |
+| Use arrays instead of dictionaries for dense data | array access is cheaper than hashing | grids, particles |
+| Use numeric `for` over `ipairs` in the hottest loops | avoids a function call per element on the reference interpreter | inner loops over arrays |
+| Use spatial structures instead of all-pairs checks | turns O(n²) into roughly O(n) | collision, nearest-enemy queries (Chapter 17) |
+| Build strings with `table.concat` | linear rather than quadratic | logs, text output |
+| Move truly hot code to C or LuaJIT FFI | native code is faster still | physics, pathfinding on huge maps |
+
+A typical before and after, hoisting a global function and a length out of a loop, looks like this. Both versions compute the same result; the second does less work per iteration:
+
+```lua
+local data = {}
+for i = 1, 1000 do data[i] = i * 0.5 end
+
+local function slow_sum()
+  local s = 0
+  for i = 1, #data do s = s + math.floor(data[i]) end    -- global lookup of math every time
+  return s
+end
+
+local floor = math.floor
+local function fast_sum()
+  local s, n = 0, #data
+  for i = 1, n do s = s + floor(data[i]) end
+  return s
+end
+print(slow_sum() == fast_sum(), fast_sum())
+```
+
+Output:
+
+```text
+true	250000
+```
+
+Do not apply every rule everywhere. Most code is not hot, and readable code is easier to make fast later than fast code is to make readable.
+
+### 13.12 Summary
 
 - Measure with `os.clock` and a profiler before changing anything.
 - Cache globals and fields in locals in hot loops; avoid closures and table creation there.
@@ -3683,6 +5141,8 @@ Write portable Lua where you can, and check which dialect your engine uses befor
 3. Extend the sampling profiler to report the top five lines with their percentage of samples.
 4. Use a weak-valued cache to memoise an expensive function, and show with `collectgarbage("count")` that the cache does not grow without limit.
 5. Measure the memory used by one million `{x, y}` tables versus two arrays of one million numbers each.
+6. Write `frame_meter()` that returns an object with `begin()` and `finish()` methods. `finish` returns the kilobytes allocated since `begin`, and the object keeps the largest value seen. Use it to compare two versions of an update function over ten frames.
+7. Rewrite `function neighbours(x, y) return { {x+1,y}, {x-1,y}, {x,y+1}, {x,y-1} } end` so that it fills a table passed in by the caller instead of allocating, and show with `frame_meter` that calling it 1,000 times now allocates almost nothing.
 
 
 ## Chapter 14: The C API: Embedding and Extending
@@ -4018,7 +5478,200 @@ stack size at end: 0
 
 The rogue's double damage against a weakened target came from the Lua rule, not the C code. A designer can change `rules.lua` and rerun the game with no compiler involved. (The core does not yet stop a unit at 0 hp from attacking; that is Exercise 5.)
 
-### 14.9 Summary
+### 14.9 Stack discipline
+
+Almost every C API bug is a stack bug: a value left behind, a value popped twice, or an index that pointed at the wrong slot after a push. The reference manual documents the stack effect of every function in brackets, for example `lua_setfield` is `[-1, +0, e]`: it pops one value, pushes nothing, and may raise an error. Reading those annotations is the quickest way to reason about a binding.
+
+| Function | Stack effect | What it does |
+| --- | --- | --- |
+| `lua_pushinteger`, `lua_pushstring`, `lua_newtable` | `[-0, +1]` | push one value |
+| `lua_getfield(L, i, k)` | `[-0, +1]` | push `t[k]` for the table at index `i` |
+| `lua_setfield(L, i, k)` | `[-1, +0]` | `t[k] = top`, then pop the top |
+| `lua_pop(L, n)` | `[-n, +0]` | discard `n` values |
+| `lua_insert(L, i)` | `[-1, +1]` | move the top value down to index `i` |
+| `lua_settop(L, i)` | `[-?, +?]` | set the stack height; `0` empties it |
+| `lua_call(L, nargs, nres)` | `[-(nargs+1), +nres]` | call the function below the arguments |
+| `luaL_tolstring(L, i, NULL)` | `[-0, +1]` | push a printable string for any value |
+
+Negative indices count from the top (`-1` is the top), positive ones from the bottom. A negative index silently changes meaning after every push, so convert it with `lua_absindex` before pushing more values if you need it later.
+
+A stack-dump helper and a `lua_pcall` with a message handler belong in every binding project. This program shows both:
+
+```c
+#include <stdio.h>
+#include <lua.h>
+#include <lauxlib.h>
+#include <lualib.h>
+
+static void dump_stack(lua_State *L, const char *label) {
+  int top = lua_gettop(L);
+  printf("%s (%d):", label, top);
+  for (int i = 1; i <= top; i++) {
+    printf(" [%d]%s", i, luaL_tolstring(L, i, NULL));  /* pushes a string */
+    lua_pop(L, 1);                                       /* ...so pop it */
+  }
+  printf("\n");
+}
+
+static int traceback(lua_State *L) {           /* message handler for lua_pcall */
+  luaL_traceback(L, L, lua_tostring(L, 1), 1);
+  return 1;
+}
+
+int main(void) {
+  lua_State *L = luaL_newstate();
+  luaL_openlibs(L);
+  lua_pushinteger(L, 42);
+  lua_pushstring(L, "hp");
+  lua_newtable(L);
+  dump_stack(L, "after pushes");
+  lua_insert(L, 1);                    /* move the table to the bottom */
+  dump_stack(L, "after insert");
+  lua_setfield(L, 1, "name");          /* t.name = "hp"; pops the value */
+  dump_stack(L, "after setfield");
+  lua_settop(L, 0);
+
+  int base = lua_gettop(L);
+  lua_pushcfunction(L, traceback);
+  luaL_loadstring(L, "local t = nil\nreturn t.x");
+  int status = lua_pcall(L, 0, 1, base + 1);
+  const char *msg = lua_tostring(L, -1);
+  const char *nl = msg; while (*nl && *nl != '\n') nl++;
+  printf("status %s, first line: %.*s\n", status == LUA_ERRRUN ? "LUA_ERRRUN" : "other",
+         (int)(nl - msg), msg);
+  printf("has traceback: %s\n", *nl ? "yes" : "no");
+  lua_pop(L, 2);                       /* the message and the handler */
+  printf("stack balanced: %s\n", lua_gettop(L) == base ? "yes" : "no");
+  lua_close(L);
+  return 0;
+}
+```
+
+Output (the table's address differs from run to run):
+
+```text
+after pushes (3): [1]42 [2]hp [3]table: 0x564792842a00
+after insert (3): [1]table: 0x564792842a00 [2]42 [3]hp
+after setfield (2): [1]table: 0x564792842a00 [2]42
+status LUA_ERRRUN, first line: [string "local t = nil..."]:2: attempt to index a nil value (local 't')
+has traceback: yes
+stack balanced: yes
+```
+
+`lua_pcall` returns a status code: `LUA_OK` (0) on success, `LUA_ERRRUN` for a runtime error, `LUA_ERRMEM` for out of memory, and `LUA_ERRERR` for an error inside the message handler. The handler runs before the stack unwinds, which is why it can add a traceback; without one, the C side only ever sees the message.
+
+The mistakes that cause most crashes and leaks:
+
+| Mistake | Effect | Fix |
+| --- | --- | --- |
+| Forgetting to pop a pushed value | the stack grows a little on every call until it overflows | check `lua_gettop` before and after in a debug build |
+| Using a negative index after pushing | reads or writes the wrong slot | `lua_absindex`, or use positive indices |
+| Keeping a `const char *` from `lua_tostring` after popping the string | dangling pointer once the string is collected | copy it, or keep the string on the stack |
+| Calling Lua with `lua_call` from C code that holds resources | a Lua error `longjmp`s past your cleanup | use `lua_pcall`, or release resources first |
+| Pushing many values in a loop | stack overflow beyond `LUA_MINSTACK` (20) | `luaL_checkstack(L, n, "message")` |
+| Trusting argument types | crashes on bad input from scripts | `luaL_check*` and `luaL_opt*` for every argument |
+
+### 14.10 A complete userdata type: Vec2 in C
+
+Section 14.4 built a counter userdata. Real bindings usually need a little more: fields readable from Lua, methods, operators and a type check that rejects impostors. This module implements a Skirmish `Vec2` in C. The metatable is stored in the registry under a unique name, `luaL_checkudata` verifies that an argument really is a `Vec2`, and `__index` serves the fields `x` and `y` before falling back to a table of methods:
+
+```c
+#include <lua.h>
+#include <lauxlib.h>
+#include <math.h>
+
+#define VEC2 "skirmish.Vec2"
+
+typedef struct { double x, y; } Vec2;
+
+static Vec2 *push_vec2(lua_State *L, double x, double y) {
+  Vec2 *v = (Vec2 *)lua_newuserdatauv(L, sizeof(Vec2), 0);
+  v->x = x; v->y = y;
+  luaL_setmetatable(L, VEC2);          /* attach the shared metatable */
+  return v;
+}
+
+static Vec2 *check_vec2(lua_State *L, int i) {
+  return (Vec2 *)luaL_checkudata(L, i, VEC2);   /* raises a clear error otherwise */
+}
+
+static int vec2_new(lua_State *L) {
+  push_vec2(L, luaL_optnumber(L, 1, 0), luaL_optnumber(L, 2, 0));
+  return 1;
+}
+
+static int vec2_add(lua_State *L) {
+  Vec2 *a = check_vec2(L, 1), *b = check_vec2(L, 2);
+  push_vec2(L, a->x + b->x, a->y + b->y);
+  return 1;
+}
+
+static int vec2_length(lua_State *L) {
+  Vec2 *v = check_vec2(L, 1);
+  lua_pushnumber(L, l_mathop(sqrt)(v->x * v->x + v->y * v->y));
+  return 1;
+}
+
+static int vec2_index(lua_State *L) {      /* v.x, v.y, then methods */
+  Vec2 *v = check_vec2(L, 1);
+  const char *k = luaL_checkstring(L, 2);
+  if (k[0] == 'x' && k[1] == '\0') { lua_pushnumber(L, v->x); return 1; }
+  if (k[0] == 'y' && k[1] == '\0') { lua_pushnumber(L, v->y); return 1; }
+  luaL_getmetatable(L, VEC2);
+  lua_getfield(L, -1, "methods");
+  lua_getfield(L, -1, k);              /* nil if there is no such method */
+  return 1;
+}
+
+static int vec2_tostring(lua_State *L) {
+  Vec2 *v = check_vec2(L, 1);
+  lua_pushfstring(L, "Vec2(%f, %f)", v->x, v->y);
+  return 1;
+}
+
+static const luaL_Reg meta[] = {
+  { "__add", vec2_add }, { "__index", vec2_index }, { "__tostring", vec2_tostring },
+  { NULL, NULL }
+};
+static const luaL_Reg methods[] = { { "length", vec2_length }, { NULL, NULL } };
+
+int luaopen_vec2(lua_State *L) {
+  luaL_newmetatable(L, VEC2);          /* registry[VEC2] = new table */
+  luaL_setfuncs(L, meta, 0);
+  luaL_newlib(L, methods);
+  lua_setfield(L, -2, "methods");      /* metatable.methods = { length = ... } */
+  lua_pop(L, 1);
+  lua_pushcfunction(L, vec2_new);      /* the module itself is the constructor */
+  return 1;
+}
+```
+
+```lua
+-- needs the compiled module: run with lua5.4 (not run under 5.5)
+package.cpath = "./?.so;" .. package.cpath
+local Vec2 = require("vec2")
+local a, b = Vec2(3, 4), Vec2(1, 1)
+local c = a + b
+print(a.x, a.y, a:length())
+print(tostring(c), c:length() > 6)
+print(pcall(a.length, {}))
+print(a.z, type(a.length))
+```
+
+Built with `gcc -O2 -Wall -shared -fPIC -I/usr/include/lua5.4 vec2.c -o vec2.so -lm` and run with `lua5.4`:
+
+```text
+3.0	4.0	5.0
+Vec2(4.0, 5.0)	true
+false	bad argument #1 to '?' (skirmish.Vec2 expected, got table)
+nil	function
+```
+
+`luaL_checkudata` produced the third line's message: a plain table is not accepted as a `Vec2`, even though Lua code could give it `x` and `y` fields. The function name shows as `'?'` because the method was called through `pcall`, so Lua could not tell what name it was called by. `lua_pushfstring` supports only a few format codes, and its `%f` prints numbers the way Lua does, which is why the output shows `4.0` rather than C's `4.000000`.
+
+Two design choices are worth copying. The module returns the constructor itself, so scripts write `Vec2(3, 4)`. And the methods live in a separate table inside the metatable, so adding a method never changes how `x` and `y` are found. A C `Vec2` is faster than a Lua table only when the work done per call is substantial; for tiny operations the cost of crossing between Lua and C dominates, which is why many games keep vectors in Lua and move whole algorithms, such as pathfinding over a large map, to C instead.
+
+### 14.11 Summary
 
 - C and Lua exchange values through a virtual stack; keep it balanced.
 - Embed with `luaL_newstate`, `luaL_openlibs` and `lua_pcall`; extend with `int f(lua_State *L)` functions.
@@ -4033,6 +5686,8 @@ The rogue's double damage against a weakened target came from the Lua rule, not 
 3. Write a C function `sum(t)` that takes a Lua array and returns the sum of its numbers, raising an error for non-numbers.
 4. Make the Skirmish host call an optional Lua function `on_death(unit)` stored in the registry when a unit's hp reaches 0.
 5. Fix the Skirmish host so units at 0 hp or less no longer attack, and let `rules.lua` decide the turn order by returning a list of unit names.
+6. Add `__eq` and a scalar `__mul` to the C `Vec2` of Section 14.10, so that both `v * 3` and `3 * v` work.
+7. Write a C function `range(n)` that returns the integers 1 to `n` as separate results, using `luaL_checkstack` so that it works for `n = 100`, and rejecting negative counts with `luaL_argcheck`.
 
 
 ## Chapter 15: Lua in Games: LÖVE, Defold and Roblox
@@ -4254,7 +5909,109 @@ The simulation advances one round every 0.6 seconds using an accumulator, so the
 
 Note one LÖVE-specific detail: LÖVE's `require` also searches `?/init.lua`, so `require("skirmish")` finds `skirmish/init.lua`. Plain LuaJIT's default `package.path` does not include that pattern, which is why the stub adds it.
 
-### 15.7 Summary
+### 15.7 The game loop: fixed timesteps and interpolation
+
+LÖVE calls `love.update(dt)` once per frame with the time since the last frame. Using that `dt` directly for movement is fine for simple games, but it makes physics and combat depend on the frame rate: a slow frame produces one big step, which can let a fast bullet pass through a wall. Most action games therefore run their simulation at a *fixed* rate, say 60 steps per second, and let rendering run as fast as it can. An *accumulator* converts variable frame times into whole fixed steps:
+
+```lua
+local STEP = 1 / 60
+local accumulator, steps_run = 0, 0
+local state = { x = 0, prev_x = 0, vx = 120 }           -- pixels per second
+
+local function simulate(dt)
+  state.prev_x = state.x
+  state.x = state.x + state.vx * dt
+  steps_run = steps_run + 1
+end
+
+local function frame(dt)                                -- what love.update would do
+  dt = math.min(dt, 0.25)                               -- avoid a "spiral of death"
+  accumulator = accumulator + dt
+  while accumulator >= STEP do
+    simulate(STEP)
+    accumulator = accumulator - STEP
+  end
+  local alpha = accumulator / STEP                      -- how far into the next step
+  return state.prev_x + (state.x - state.prev_x) * alpha   -- position to draw
+end
+
+local frame_times = { 1/30, 1/144, 1/144, 1/60, 0.1, 1/60 }   -- an uneven frame rate
+local total = 0
+for _, dt in ipairs(frame_times) do frame(dt); total = total + dt end
+print(("simulated %.4f s in %d fixed steps, %.4f s left over"):format(
+  steps_run * STEP, steps_run, accumulator))
+print(("x = %.1f, which is vx * simulated time: %s"):format(
+  state.x, tostring(math.abs(state.x - 120 * steps_run * STEP) < 1e-9)))
+```
+
+Output:
+
+```text
+simulated 0.1667 s in 10 fixed steps, 0.0139 s left over
+x = 20.0, which is vx * simulated time: true
+```
+
+The six frames add up to about 0.181 seconds, which is ten whole steps of 1/60 second with the remainder carried into the next frame. Three parts make this work. The `while` loop runs as many fixed steps as the elapsed time allows, so the simulation advances at exactly 60 steps per second of game time however uneven the frames are. Clamping `dt` stops a long pause (a window drag, a breakpoint) from forcing hundreds of catch-up steps. And `alpha` lets the renderer draw each object between its previous and current positions, so motion looks smooth even when a frame falls between two steps.
+
+### 15.8 Scenes and state stacks
+
+A game moves between screens: title, gameplay, pause, inventory, game over. A *state stack* handles this neatly. The top state receives updates, input and drawing; pushing a pause menu on top of gameplay suspends gameplay without destroying it, and popping the menu resumes exactly where play left off.
+
+```lua
+local Stack = { states = {} }
+function Stack.push(s) Stack.states[#Stack.states + 1] = s; if s.enter then s:enter() end end
+function Stack.pop()
+  local s = table.remove(Stack.states)
+  if s and s.leave then s:leave() end
+  return s
+end
+function Stack.top() return Stack.states[#Stack.states] end
+function Stack.update(dt) local s = Stack.top(); if s and s.update then s:update(dt) end end
+function Stack.keypressed(k) local s = Stack.top(); if s and s.keypressed then s:keypressed(k) end end
+
+local Pause = { name = "pause" }
+function Pause:enter() print("paused") end
+function Pause:leave() print("resumed") end
+function Pause:keypressed(k) if k == "escape" then Stack.pop() end end
+
+local Play = { name = "play", time = 0 }
+function Play:update(dt) self.time = self.time + dt end
+function Play:keypressed(k) if k == "escape" then Stack.push(Pause) end end
+
+Stack.push(Play)
+Stack.update(1.0)
+Stack.keypressed("escape")          -- opens the pause menu
+Stack.update(5.0)                   -- goes to the pause state, which ignores time
+Stack.keypressed("escape")          -- closes it
+Stack.update(1.0)
+print(Stack.top().name, Play.time)
+```
+
+Output:
+
+```text
+paused
+resumed
+play	2.0
+```
+
+In LÖVE, forward `love.update`, `love.draw`, `love.keypressed` and the other callbacks to the stack. To draw gameplay dimmed behind a pause menu, let `Stack.draw` draw every state from the bottom up, or give each state a flag saying whether the state beneath it should still be drawn.
+
+### 15.9 Performance and shipping checklist for LÖVE
+
+| Area | Advice |
+| --- | --- |
+| Loading | create images, fonts, sounds and shaders once in `love.load`, never inside `love.update` or `love.draw` |
+| Drawing many sprites | use a `SpriteBatch` or a texture atlas; each separate `love.graphics.draw` of a different image is a separate draw call |
+| Text | cache `love.graphics.newText` objects for text that rarely changes |
+| Garbage | avoid creating tables per frame in `love.update` (Section 13.10); reuse vectors and particle tables |
+| Physics | `love.physics` (Box2D) expects metres, not pixels; set `love.physics.setMeter` and keep bodies a sensible size |
+| Timing | use `love.timer.getTime()` for measurements, not `os.clock()` |
+| Debugging | `love.errorhandler` can be replaced to show your own crash screen with the traceback |
+| Packaging | zip the game folder's contents (with `main.lua` at the top level of the zip) and rename it to `.love`; fuse it with the LÖVE executable to make a standalone build |
+| Saving | write only through `love.filesystem`, which uses a per-game save directory and works on every platform |
+
+### 15.10 Summary
 
 - LÖVE and Defold use LuaJIT with Lua 5.1 semantics; Roblox uses Luau, derived from 5.1 with types and conveniences.
 - Avoid 5.4/5.5-only features in code that must run in these engines, and use `setfenv` instead of `_ENV` there.
@@ -4268,6 +6025,8 @@ Note one LÖVE-specific detail: LÖVE's `require` also searches `?/init.lua`, so
 3. Write a compatibility module `compat.lua` that provides `unpack` (from `table.unpack` or the 5.1 global `unpack`) and `load_sandboxed(src, env)`, which uses `load` with an environment on Lua 5.2 and later and `loadstring` plus `setfenv` on Lua 5.1 and LuaJIT.
 4. Port the moving-square example to a Defold script that also clamps the position to a 960 by 640 screen.
 5. Write a Luau version of the Skirmish `Fighter` class with type annotations for its fields and methods.
+6. Add `Stack.draw()` to the state stack of Section 15.8. It draws the top state, and also the states beneath it for as long as each state above has `transparent = true`, drawing from the bottom up. Test it with gameplay, a transparent pause menu and an opaque inventory screen.
+7. Use the fixed-timestep loop of Section 15.7 to simulate a falling ball with gravity, and show that two very different sequences of frame times that add up to the same number of fixed steps give exactly the same height.
 
 
 ## Chapter 16: Lua in Tools: Neovim, Configuration and Modding
@@ -4517,13 +6276,143 @@ Each defence did its job:
 
 What remains for a production loader is mostly engineering: reading files from a mods folder, giving each mod a version and dependencies, a C-side memory limit, and an API surface designed so that no game object is ever handed to a mod directly.
 
-### 16.6 Closing thoughts
+### 16.6 Designing a mod API that lasts
 
-You have now seen Lua from both sides: as a language, small enough to learn completely, and as a tool, embedded in games, editors and servers. The ideas that make it powerful are few. Tables model all data. Functions are values, and closures carry state. Metatables let you redefine how values behave. Coroutines turn waiting into straight-line code. The C API lets a host program and Lua share work cleanly. Skirmish used every one of them, and grew from three tables into a tested, saved, embedded, drawn and moddable game.
+The Skirmish loader works, but a mod API is a promise: once players have written mods against it, every change can break their work. Most of the cost of modding support comes after release, so a few design decisions up front pay for themselves.
 
-The best next step is to build something. Write a small LÖVE game, script your editor, add a scripting layer to a program you already have, or open a game's mod folder and read what is there. Lua rewards reading other people's code, because there is so little language between you and the idea.
+| Decision | Good practice | Why |
+| --- | --- | --- |
+| Versioning | mods declare the API version they target, such as `api = 2`; the loader refuses or adapts mods for other versions | breaking changes become explicit instead of mysterious crashes |
+| Surface area | expose a small, deliberate set of functions; never pass internal tables directly | anything you expose, someone will depend on |
+| Data in, data out | give mods copies or read-only views of state, and accept plain tables back | a mod cannot corrupt the game's internal structures |
+| Events over polling | let mods subscribe to events such as `on_turn` or `on_death` | the game controls when mod code runs and can time-limit each call |
+| Capabilities | grant optional powers, such as file access or networking, per mod and visibly to the player | most mods need none, and a player should know which do |
+| Failure isolation | run each callback in its own protected call with an instruction limit, and disable a mod after repeated errors | one bad mod must not take the game down (Section 10.9) |
+| Load order and conflicts | load mods in a defined order and report when two mods register the same name | silent overrides are the hardest bugs to diagnose |
 
-### 16.7 Summary
+An event bus with per-handler error isolation is the heart of most mod APIs. Here is a compact one, with the version check and a conflict report:
+
+```lua
+local API_VERSION = 2
+local handlers, registry, log = {}, {}, {}
+
+local function make_api(mod_name)
+  return {
+    on = function(event, fn)
+      handlers[event] = handlers[event] or {}
+      table.insert(handlers[event], { mod = mod_name, fn = fn, errors = 0 })
+    end,
+    register = function(kind, name, def)
+      local key = kind .. ":" .. name
+      if registry[key] then
+        log[#log + 1] = ("conflict: %s from %s replaces the one from %s"):format(key, mod_name, registry[key].mod)
+      end
+      registry[key] = { mod = mod_name, def = def }
+    end,
+  }
+end
+
+local function emit(event, ...)
+  for _, h in ipairs(handlers[event] or {}) do
+    if h.errors < 3 then
+      local ok, err = pcall(h.fn, ...)
+      if not ok then
+        h.errors = h.errors + 1
+        log[#log + 1] = ("%s: error in %s (%d): %s"):format(h.mod, event, h.errors,
+          (tostring(err):gsub("^.-:%d+: ", "")))
+      end
+    end
+  end
+end
+
+local function load_mod(name, mod)
+  if mod.api ~= API_VERSION then
+    log[#log + 1] = ("%s: needs API %s, game provides %d; not loaded"):format(name, tostring(mod.api), API_VERSION)
+    return
+  end
+  mod.init(make_api(name))
+end
+
+load_mod("old_mod", { api = 1, init = function() end })
+load_mod("hats", { api = 2, init = function(api)
+  api.register("item", "hat", { armour = 1 })
+  api.on("turn", function(n) if n == 2 then error("hat fell off") end end)
+end })
+load_mod("better_hats", { api = 2, init = function(api)
+  api.register("item", "hat", { armour = 2 })
+end })
+
+for turn = 1, 3 do emit("turn", turn) end
+for _, line in ipairs(log) do print(line) end
+print("hat armour:", registry["item:hat"].def.armour)
+```
+
+Output:
+
+```text
+old_mod: needs API 1, game provides 2; not loaded
+conflict: item:hat from better_hats replaces the one from hats
+hats: error in turn (1): hat fell off
+hat armour:	2
+```
+
+In a real game, `make_api` would build the sandboxed environment of Section 16.5 and `emit` would run handlers under its instruction limit, but the shape stays the same.
+
+### 16.7 Validating configuration with a schema
+
+Configuration files written in Lua are pleasant to edit, but a typo in a key or a string where a number belongs should produce a clear message, not a crash ten minutes into play. A small *schema*, itself a Lua table, describes what is allowed, and one function checks a configuration against it and fills in defaults:
+
+```lua
+local schema = {
+  width      = { type = "number", default = 1280, min = 320 },
+  height     = { type = "number", default = 720,  min = 240 },
+  fullscreen = { type = "boolean", default = false },
+  difficulty = { type = "string", default = "normal", one_of = { easy = true, normal = true, hard = true } },
+}
+
+local function validate(cfg, schema)
+  local out, problems = {}, {}
+  for key, value in pairs(cfg) do
+    if not schema[key] then problems[#problems + 1] = ("unknown setting '%s'"):format(key) end
+  end
+  for key, rule in pairs(schema) do
+    local v = cfg[key]
+    if v == nil then
+      v = rule.default
+    elseif type(v) ~= rule.type then
+      problems[#problems + 1] = ("'%s' should be a %s, got %s"):format(key, rule.type, type(v))
+      v = rule.default
+    elseif rule.min and v < rule.min then
+      problems[#problems + 1] = ("'%s' must be at least %d"):format(key, rule.min)
+      v = rule.min
+    elseif rule.one_of and not rule.one_of[v] then
+      problems[#problems + 1] = ("'%s' cannot be '%s'"):format(key, v)
+      v = rule.default
+    end
+    out[key] = v
+  end
+  table.sort(problems)
+  return out, problems
+end
+
+local cfg, problems = validate({ width = 200, fullscren = true, difficulty = "insane", height = "720" }, schema)
+for _, p in ipairs(problems) do print(p) end
+print(cfg.width, cfg.height, cfg.fullscreen, cfg.difficulty)
+```
+
+Output:
+
+```text
+'difficulty' cannot be 'insane'
+'height' should be a number, got string
+'width' must be at least 320
+unknown setting 'fullscren'
+320	720	false	normal
+```
+
+Reporting every problem at once, sorted, and still producing a usable configuration is friendlier than stopping at the first mistake. The unknown-key check catches the most common error of all, a misspelt setting name, which would otherwise be silently ignored.
+
+### 16.8 Summary
 
 - Lua makes an excellent configuration language: run config files in an environment with no dangerous functions.
 - Neovim, OpenResty, Redis, Wireshark and many other tools are scripted in Lua, often 5.1 or LuaJIT.
@@ -4537,7 +6426,910 @@ The best next step is to build something. Write a small LÖVE game, script your 
 3. Add a `log(message)` function to the mod API that keeps at most 100 messages per mod and truncates each to 200 characters.
 4. Give mods read-only access to the arena state: write `readonly_view(t)` that returns a proxy which allows reading nested tables but raises an error on any write.
 5. Show that a mod which gets the real `getmetatable` can break the game: write a mod that changes `getmetatable("").__index`, demonstrate the effect, and explain why the Skirmish loader leaves `getmetatable` out.
+6. Add an `off(event, fn)` function to the mod API of Section 16.6 that removes a handler, and make `emit` skip handlers from mods that have been disabled after three errors, reporting the disabling once.
+7. Extend the schema validator of Section 16.7 with nested tables: a rule `{ type = "table", fields = { ... } }` validates a sub-table against its own schema, and problem messages name the full path, such as `'audio.volume'`.
 
+
+## Chapter 17: Data Structures and Algorithms for Games
+
+Lua has one data structure, the table, but games need many: queues of events, priority queues for pathfinding, grids for maps, spatial indexes for "who is near me?" and component stores for thousands of entities. This chapter builds each of them from tables, explains when to use it, and finishes by giving Skirmish fighters the ability to find their way around walls.
+
+Every listing in this chapter is self-contained and was run on Lua 5.5 and Lua 5.4.
+
+### 17.1 Choosing a structure
+
+The right structure follows from the operations you do most often:
+
+| You need to... | Use | Cost of the key operation |
+| --- | --- | --- |
+| Look things up by name or id | a dictionary table | constant on average |
+| Keep items in order and add at the end | an array table | constant on average |
+| Take items from the front and add at the back | a queue (Section 17.2) | constant |
+| Keep the last n items, such as a combat log | a ring buffer (Section 17.2) | constant, fixed memory |
+| Always take the smallest or most urgent item | a binary heap (Section 17.3) | logarithmic |
+| Store a tile map | a flat array indexed by `(y - 1) * w + x` (Section 17.4) | constant |
+| Find objects near a point | a spatial hash (Section 17.5) | roughly constant per query |
+| Process thousands of entities by what they have | components (Section 17.6) | linear in the entities that match |
+
+### 17.2 Queues and ring buffers
+
+`table.remove(t, 1)` moves every remaining element, so using an array as a queue gets slower as it grows. A queue that keeps two indices, `first` and `last`, never moves anything:
+
+```lua
+local Queue = {}
+Queue.__index = Queue
+function Queue.new() return setmetatable({ first = 1, last = 0, items = {} }, Queue) end
+function Queue:push(v) self.last = self.last + 1; self.items[self.last] = v end
+function Queue:pop()
+  if self.first > self.last then return nil end
+  local v = self.items[self.first]
+  self.items[self.first] = nil               -- let the value be collected
+  self.first = self.first + 1
+  return v
+end
+function Queue:size() return self.last - self.first + 1 end
+
+local events = Queue.new()
+events:push("spawn"); events:push("move"); events:push("attack")
+print(events:pop(), events:pop(), events:size())
+```
+
+Output:
+
+```text
+spawn	move	1
+```
+
+A *ring buffer* keeps only the last n items in a fixed array, overwriting the oldest. It is ideal for a combat log, an input history for detecting combos, or frame times for an FPS graph, because its memory never grows:
+
+```lua
+local Ring = {}
+Ring.__index = Ring
+function Ring.new(capacity) return setmetatable({ cap = capacity, n = 0, head = 0, data = {} }, Ring) end
+function Ring:push(v)
+  self.head = self.head % self.cap + 1         -- 1, 2, ..., cap, 1, 2, ...
+  self.data[self.head] = v
+  if self.n < self.cap then self.n = self.n + 1 end
+end
+function Ring:items()                          -- oldest to newest
+  local out = {}
+  for i = 1, self.n do
+    local idx = (self.head - self.n + i - 1) % self.cap + 1
+    out[i] = self.data[idx]
+  end
+  return out
+end
+
+local inputs = Ring.new(4)
+for _, key in ipairs({ "up", "up", "down", "down", "left", "right" }) do inputs:push(key) end
+print(table.concat(inputs:items(), " "))
+local recent = table.concat(inputs:items(), ",")
+print("combo:", recent:find("down,left,right", 1, true) ~= nil)
+```
+
+Output:
+
+```text
+down down left right
+combo:	true
+```
+
+### 17.3 Priority queues with a binary heap
+
+Pathfinding, event scheduling and AI planning all need to take the "best" item next: the cheapest node, the earliest timer, the most urgent task. Sorting the whole list every time costs O(n log n) per operation. A *binary heap* stores items in an array arranged so that each parent is no larger than its children, which keeps the smallest item at index 1 and makes both insertion and removal O(log n).
+
+For an item at index `i`, its children are at `2i` and `2i + 1`, and its parent at `i // 2`. Inserting appends the item and moves it up while it is smaller than its parent; removing takes the root, moves the last item to the root and moves it down while it is larger than a child:
+
+```lua
+-- file: heap.lua
+local Heap = {}
+Heap.__index = Heap
+
+function Heap.new(less) return setmetatable({ n = 0, less = less or function(a, b) return a < b end }, Heap) end
+
+function Heap:push(v)
+  self.n = self.n + 1
+  local i = self.n
+  self[i] = v
+  while i > 1 do                                 -- sift up
+    local p = i // 2
+    if not self.less(self[i], self[p]) then break end
+    self[i], self[p] = self[p], self[i]
+    i = p
+  end
+end
+
+function Heap:pop()
+  if self.n == 0 then return nil end
+  local top = self[1]
+  self[1] = self[self.n]
+  self[self.n] = nil
+  self.n = self.n - 1
+  local i = 1
+  while true do                                  -- sift down
+    local l, r, smallest = 2 * i, 2 * i + 1, i
+    if l <= self.n and self.less(self[l], self[smallest]) then smallest = l end
+    if r <= self.n and self.less(self[r], self[smallest]) then smallest = r end
+    if smallest == i then break end
+    self[i], self[smallest] = self[smallest], self[i]
+    i = smallest
+  end
+  return top
+end
+
+function Heap:peek() return self[1] end
+function Heap:empty() return self.n == 0 end
+return Heap
+```
+
+```lua
+local Heap = require("heap")
+local h = Heap.new()
+for _, v in ipairs({ 7, 3, 9, 1, 5, 3 }) do h:push(v) end
+local out = {}
+while not h:empty() do out[#out + 1] = h:pop() end
+print(table.concat(out, " "))
+
+-- A timer queue: the earliest event comes out first, whatever order it was added in.
+local timers = Heap.new(function(a, b) return a.at < b.at end)
+timers:push({ at = 2.5, what = "reinforcements" })
+timers:push({ at = 0.5, what = "torch flickers" })
+timers:push({ at = 1.0, what = "door opens" })
+while not timers:empty() do local t = timers:pop(); print(t.at, t.what) end
+```
+
+Output:
+
+```text
+1 3 3 5 7 9
+0.5	torch flickers
+1.0	door opens
+2.5	reinforcements
+```
+
+The heap stores its items in its own array part (`self[1]`, `self[2]`, ...) and its fields in the hash part, so one table holds everything. A heap is not a sorted array: only the smallest item is guaranteed to be first. That is exactly enough for "take the best next", and it is why a heap is faster than keeping a sorted list.
+
+### 17.4 Grids and A* pathfinding
+
+A tile map is a grid, and the fastest way to store one in Lua is a flat array indexed by `(y - 1) * width + x`. Each cell is then a single integer key in the array part, which is faster and uses less memory than a table of row tables.
+
+To move a fighter around walls, the game needs a path. *A\** (pronounced "A star") is the standard algorithm. It explores cells in order of `f = g + h`, where `g` is the cost of the cheapest known path from the start to the cell and `h` is an estimate of the remaining cost to the goal. With a heuristic that never overestimates, such as the Manhattan distance on a grid where moves go up, down, left and right, A* finds a shortest path while exploring far fewer cells than a blind search.
+
+```lua
+-- file: grid.lua
+local Heap = require("heap")
+local Grid = {}
+Grid.__index = Grid
+
+function Grid.from_strings(rows)
+  local g = setmetatable({ w = #rows[1], h = #rows, cells = {} }, Grid)
+  for y, row in ipairs(rows) do
+    for x = 1, #row do g.cells[(y - 1) * g.w + x] = row:sub(x, x) end
+  end
+  return g
+end
+function Grid:index(x, y) return (y - 1) * self.w + x end
+function Grid:get(x, y)
+  if x < 1 or y < 1 or x > self.w or y > self.h then return "#" end   -- outside is wall
+  return self.cells[self:index(x, y)]
+end
+function Grid:walkable(x, y) return self:get(x, y) ~= "#" end
+
+local DIRS = { { 1, 0 }, { -1, 0 }, { 0, 1 }, { 0, -1 } }
+
+function Grid:find_path(sx, sy, gx, gy)
+  local start, goal = self:index(sx, sy), self:index(gx, gy)
+  local function h(i)
+    local x, y = (i - 1) % self.w + 1, (i - 1) // self.w + 1
+    return math.abs(x - gx) + math.abs(y - gy)
+  end
+  local open = Heap.new(function(a, b) return a.f < b.f end)
+  local g, came_from, closed = { [start] = 0 }, {}, {}
+  open:push({ i = start, f = h(start) })
+  local explored = 0
+  while not open:empty() do
+    local cur = open:pop().i
+    if cur == goal then
+      local path = {}
+      while cur do
+        path[#path + 1] = { (cur - 1) % self.w + 1, (cur - 1) // self.w + 1 }
+        cur = came_from[cur]
+      end
+      for a = 1, #path // 2 do path[a], path[#path - a + 1] = path[#path - a + 1], path[a] end
+      return path, explored
+    end
+    if not closed[cur] then                    -- a cell can be in the heap twice; skip stale copies
+      closed[cur] = true
+      explored = explored + 1
+      local cx, cy = (cur - 1) % self.w + 1, (cur - 1) // self.w + 1
+      for _, d in ipairs(DIRS) do
+        local nx, ny = cx + d[1], cy + d[2]
+        if self:walkable(nx, ny) then
+          local ni, cost = self:index(nx, ny), g[cur] + 1
+          if not g[ni] or cost < g[ni] then
+            g[ni], came_from[ni] = cost, cur
+            open:push({ i = ni, f = cost + h(ni) })
+          end
+        end
+      end
+    end
+  end
+  return nil, explored
+end
+return Grid
+```
+
+```lua
+local Grid = require("grid")
+local map = Grid.from_strings({
+  "..........",
+  ".####.....",
+  "....#.###.",
+  "..#.#...#.",
+  "..#.###.#.",
+  "..#.....#.",
+})
+local path, explored = map:find_path(1, 6, 10, 6)
+print("steps:", #path - 1, "cells explored:", explored)
+
+local draw = {}
+for y = 1, map.h do
+  draw[y] = {}
+  for x = 1, map.w do draw[y][x] = map:get(x, y) end
+end
+for _, p in ipairs(path) do draw[p[2]][p[1]] = "*" end
+for y = 1, map.h do print(table.concat(draw[y])) end
+print("into a wall:", map:find_path(1, 1, 3, 5) == nil, "open cell:", map:find_path(1, 1, 4, 6) ~= nil)
+```
+
+Output:
+
+```text
+steps:	19	cells explored:	41
+*******...
+*####.****
+*...#.###*
+*.#.#...#*
+*.#.###.#*
+*.#.....#*
+into a wall:	true	open cell:	true
+```
+
+The wall at column 9 blocks the bottom row, so the shortest route climbs the left edge, crosses the top and comes down the right edge: 19 steps. A* explored 41 of the 60 cells to prove that; on a large open map the saving is far bigger, because the heuristic steers the search toward the goal. A goal inside a wall can never be reached, so `find_path` returns `nil` after exploring everything reachable.
+
+Two details in `find_path` are worth noting. Instead of updating an item's priority inside the heap, which a simple heap cannot do, it pushes a new copy with the better cost and skips stale copies when they come out; this "lazy deletion" is simpler and usually just as fast. And the path is rebuilt backwards from the goal through `came_from`, then reversed in place.
+
+### 17.5 Spatial hashing: who is near me?
+
+`Arena:nearest_enemy` from Chapter 8 checks every fighter against every other fighter, which is O(n²) per round. With ten fighters that is nothing; with a thousand units it is a million distance checks per round. A *spatial hash* divides the world into square buckets and stores each object in the bucket for its position. A query then checks only the buckets around the point:
+
+```lua
+-- file: spatial.lua
+local Spatial = {}
+Spatial.__index = Spatial
+
+function Spatial.new(cell_size) return setmetatable({ size = cell_size, buckets = {} }, Spatial) end
+local function key(cx, cy) return cx * 65536 + cy end      -- one integer key per bucket
+
+function Spatial:insert(obj)
+  local cx, cy = obj.x // self.size, obj.y // self.size
+  local k = key(cx, cy)
+  local b = self.buckets[k]
+  if not b then b = {}; self.buckets[k] = b end
+  b[#b + 1] = obj
+end
+
+function Spatial:query(x, y, radius, out)
+  out = out or {}
+  local r2 = radius * radius
+  for cx = (x - radius) // self.size, (x + radius) // self.size do
+    for cy = (y - radius) // self.size, (y + radius) // self.size do
+      local b = self.buckets[key(cx, cy)]
+      if b then
+        for _, o in ipairs(b) do
+          local dx, dy = o.x - x, o.y - y
+          if dx * dx + dy * dy <= r2 then out[#out + 1] = o end
+        end
+      end
+    end
+  end
+  return out
+end
+return Spatial
+```
+
+```lua
+local Spatial = require("spatial")
+local world = Spatial.new(10)
+local units = {}
+for i = 1, 1000 do
+  local u = { id = i, x = (i * 37) % 500, y = (i * 91) % 500 }
+  units[i] = u
+  world:insert(u)
+end
+
+local function brute(x, y, r)
+  local n = 0
+  for _, u in ipairs(units) do
+    if (u.x - x) ^ 2 + (u.y - y) ^ 2 <= r * r then n = n + 1 end
+  end
+  return n
+end
+
+local found = world:query(250, 250, 30)
+print(#found, brute(250, 250, 30), #found == brute(250, 250, 30))
+```
+
+Output:
+
+```text
+14	14	true
+```
+
+The spatial hash found the same 14 units as the brute-force scan, but it looked only at the units in the 49 buckets around the query point instead of all 1,000.
+
+Choose the cell size close to the typical query radius. Much smaller cells make each query visit many empty buckets; much larger ones put too many objects in each bucket. For moving objects, rebuild the hash each frame (clearing and re-inserting is cheap) or move an object between buckets only when its bucket changes.
+
+### 17.6 Entities and components
+
+Class hierarchies (Chapter 8) struggle when game objects mix abilities freely: a burning, flying, poisoned crate that can be picked up does not fit neatly under `Fighter` or `Item`. The *entity-component-system* pattern (ECS) avoids the hierarchy. An *entity* is just an id. A *component* is plain data attached to an entity, such as a position or health. A *system* is a function that runs over every entity that has a particular set of components.
+
+```lua
+local World = { next_id = 0, components = {} }
+
+function World.spawn(parts)
+  World.next_id = World.next_id + 1
+  local id = World.next_id
+  for name, data in pairs(parts) do
+    World.components[name] = World.components[name] or {}
+    World.components[name][id] = data
+  end
+  return id
+end
+
+function World.each(names, fn)                 -- entities that have all the named components
+  local first = World.components[names[1]] or {}
+  local ids = {}
+  for id in pairs(first) do ids[#ids + 1] = id end
+  table.sort(ids)                              -- a stable order makes runs repeatable
+  for _, id in ipairs(ids) do
+    local args, ok = {}, true
+    for i, n in ipairs(names) do
+      local c = World.components[n] and World.components[n][id]
+      if not c then ok = false; break end
+      args[i] = c
+    end
+    if ok then fn(id, table.unpack(args, 1, #names)) end
+  end
+end
+
+World.spawn({ pos = { x = 0, y = 0 }, vel = { x = 1, y = 0 }, name = { "arrow" } })
+World.spawn({ pos = { x = 5, y = 5 }, health = { hp = 10 }, burning = { dps = 3 }, name = { "crate" } })
+World.spawn({ pos = { x = 2, y = 2 }, vel = { x = 0, y = 1 }, health = { hp = 4 }, burning = { dps = 3 }, name = { "goblin" } })
+
+local function movement() World.each({ "pos", "vel" }, function(_, p, v) p.x, p.y = p.x + v.x, p.y + v.y end) end
+local function fire() World.each({ "health", "burning" }, function(_, h, b) h.hp = h.hp - b.dps end) end
+
+for _ = 1, 2 do movement(); fire() end
+World.each({ "name", "pos" }, function(id, n, p)
+  local h = World.components.health[id]
+  print(n[1], p.x, p.y, h and h.hp or "-")
+end)
+```
+
+Output:
+
+```text
+arrow	2	0	-
+crate	5	5	4
+goblin	2	4	-2
+```
+
+The movement system never mentions crates and the fire system never mentions arrows; each runs on whatever has the components it needs. Adding a new behaviour means adding a component and a system, without touching existing code. The cost is indirection: data about one entity is spread across several tables. For a small game, plain classes are simpler; for hundreds of kinds of objects with mixed abilities, components scale better.
+
+### 17.7 Project: Skirmish fighters find their way
+
+The Skirmish arena so far was open ground, and fighters stepped straight toward their target. With `grid.lua` and `heap.lua`, the arena can have walls, and each fighter can follow a path. This version keeps the fighters as small tables so the listing stays self-contained; in the full project, the same logic goes into `Fighter:act`.
+
+```lua
+local Grid = require("grid")
+local map = Grid.from_strings({
+  ".......",
+  ".#####.",
+  ".......",
+})
+local fighters = {
+  { name = "Ada",  team = "red",   x = 1, y = 3, hp = 10, atk = 3 },
+  { name = "Grub", team = "green", x = 7, y = 1, hp = 8,  atk = 2 },
+}
+local function dist(a, b) return math.abs(a.x - b.x) + math.abs(a.y - b.y) end
+
+local function act(f)
+  local target
+  for _, o in ipairs(fighters) do
+    if o.team ~= f.team and o.hp > 0 and (not target or dist(f, o) < dist(f, target)) then target = o end
+  end
+  if not target then return end
+  if dist(f, target) == 1 then
+    target.hp = target.hp - f.atk
+    return ("%s hits %s (%d hp left)"):format(f.name, target.name, target.hp)
+  end
+  local path = map:find_path(f.x, f.y, target.x, target.y)
+  if path and #path > 2 then                   -- path[1] is where f stands; stop next to the target
+    f.x, f.y = path[2][1], path[2][2]
+    return ("%s moves to %d,%d"):format(f.name, f.x, f.y)
+  end
+end
+
+for round = 1, 8 do
+  for _, f in ipairs(fighters) do
+    if f.hp > 0 then
+      local line = act(f)
+      if line then print(round, line) end
+    end
+  end
+end
+```
+
+Output:
+
+```text
+1	Ada moves to 2,3
+1	Grub moves to 7,2
+2	Ada moves to 3,3
+2	Grub moves to 7,3
+3	Ada moves to 4,3
+3	Grub moves to 6,3
+4	Ada moves to 5,3
+4	Grub hits Ada (8 hp left)
+5	Ada hits Grub (5 hp left)
+5	Grub hits Ada (6 hp left)
+6	Ada hits Grub (2 hp left)
+6	Grub hits Ada (4 hp left)
+7	Ada hits Grub (-1 hp left)
+```
+
+Grub starts on the far side of the wall and walks around its end, while Ada walks along the open bottom row; they meet and fight. In the full game, the path would be cached and recomputed only when the target moves or every few turns, because pathfinding every turn for every unit is the most common performance problem in strategy games.
+
+### 17.8 Summary
+
+- Build every structure from tables, and choose it by the operation you perform most often.
+- Queues with two indices and ring buffers with a wrapping head avoid moving elements.
+- A binary heap gives the smallest item in O(log n), which is what pathfinding and timers need.
+- Store grids as flat arrays; A* with a Manhattan heuristic finds shortest paths on 4-way grids.
+- Spatial hashing turns "who is near me?" from a scan of everything into a look at a few buckets.
+- Entity-component-system designs keep data in plain tables and behaviour in systems, which scales to many kinds of objects.
+
+### Exercises
+
+1. Add `Queue:peek()` and make `Queue` reset `first` and `last` to 1 and 0 when it becomes empty, so the indices do not grow forever.
+2. Turn the heap into a *max*-heap by passing a different comparison, and use it to pick the three highest-scoring players from a list.
+3. Change `find_path` to allow diagonal moves with cost 1.5 and use the octile distance `max(dx, dy) + 0.5 * min(dx, dy)` as the heuristic. Report the number of moves and the total cost for the route of Section 17.4.
+4. Add `Spatial:remove(obj)` and `Spatial:move(obj, x, y)`, which moves an object between buckets only when its bucket changes.
+5. Add a `poisoned` component and a system that removes it after three ticks, and show that removing a component makes the entity drop out of that system.
+
+## Chapter 18: Data-Driven Design, State Machines and Little Languages
+
+The fastest way to make a game better is to let designers change it without a programmer. That means moving content out of code and into data: unit stats, item lists, AI rules, dialogue. Lua is unusually good at this, because a Lua table constructor *is* a readable data format, and because Lua's syntax can be bent into small special-purpose languages. This chapter shows the main techniques and finishes by making Skirmish's units and AI data-driven.
+
+Every listing in this chapter is self-contained and was run on Lua 5.5 and Lua 5.4.
+
+### 18.1 Why data-driven?
+
+| Hard-coded | Data-driven |
+| --- | --- |
+| a goblin's stats live inside `Goblin.new` | a goblin is a row in `units.lua` |
+| changing a value means editing and testing code | changing a value means editing a table |
+| only programmers can tune the game | designers and modders can |
+| adding a unit means a new class | adding a unit means a new entry |
+| errors appear as crashes | data can be validated with clear messages (Section 16.7) |
+
+The cost is a little machinery to load, check and interpret the data, which this chapter builds.
+
+### 18.2 Unit databases with templates
+
+Most units share most of their values. Writing each in full invites inconsistency, so give entries a `base` that they inherit from, and resolve the inheritance once at load time:
+
+```lua
+local defs = {
+  creature = { hp = 10, atk = 2, speed = 1, tags = { "living" } },
+  goblin   = { base = "creature", hp = 8, atk = 3 },
+  archer   = { base = "goblin", range = 3, atk = 2 },
+  ogre     = { base = "creature", hp = 30, atk = 6, speed = 0.5 },
+  golem    = { base = "statue", hp = 50 },              -- a mistake: no "statue"
+}
+
+local function resolve(defs)
+  local done, visiting, problems = {}, {}, {}
+  local function build(name)
+    if done[name] then return done[name] end
+    local def = defs[name]
+    if not def then return nil, "unknown base '" .. name .. "'" end
+    if visiting[name] then return nil, "inheritance cycle at '" .. name .. "'" end
+    visiting[name] = true
+    local out = {}
+    if def.base then
+      local parent, err = build(def.base)
+      if not parent then visiting[name] = nil; return nil, err end
+      for k, v in pairs(parent) do out[k] = v end
+    end
+    for k, v in pairs(def) do if k ~= "base" then out[k] = v end end
+    out.id = name
+    visiting[name] = nil
+    done[name] = out
+    return out
+  end
+  local names = {}
+  for name in pairs(defs) do names[#names + 1] = name end
+  table.sort(names)
+  for _, name in ipairs(names) do
+    local _, err = build(name)
+    if err then problems[#problems + 1] = name .. ": " .. err end
+  end
+  return done, problems
+end
+
+local units, problems = resolve(defs)
+for _, p in ipairs(problems) do print("problem:", p) end
+local a = units.archer
+print(a.id, a.hp, a.atk, a.range, a.speed, a.tags[1])
+print(units.ogre.hp, units.goblin.range)
+```
+
+Output:
+
+```text
+problem:	golem: unknown base 'statue'
+archer	8	2	3	1	living
+30	nil
+```
+
+The archer inherits `hp = 8` from goblin and `speed` and `tags` from creature, and overrides `atk`. Two things deserve care. Resolution copies values, so nested tables such as `tags` are *shared* between units: if a game changes a unit's tags at run time, deep-copy them (Exercise 5.6) or treat definitions as read-only (Section 7.10). And `visiting` catches cycles such as a unit that is its own grandparent, which would otherwise recurse forever.
+
+### 18.3 Table-driven state machines
+
+Game AI is often a *finite state machine*: a guard is idle, becomes alert when it hears something, chases when it sees the player, attacks in range, and gives up after losing sight for a while. Written as nested `if` statements, this quickly becomes tangled. Written as data, each state lists its transitions as condition and target pairs, and one small function runs any machine:
+
+```lua
+local guard_fsm = {
+  initial = "idle",
+  states = {
+    idle   = { { "heard_noise", "alert" }, { "sees_player", "chase" } },
+    alert  = { { "sees_player", "chase" }, { "calm_for_3", "idle" } },
+    chase  = { { "in_range", "attack" }, { "lost_player", "alert" } },
+    attack = { { "out_of_range", "chase" } },
+  },
+}
+
+local function step(fsm, state, facts)
+  for _, t in ipairs(fsm.states[state]) do
+    if facts[t[1]] then return t[2], t[1] end
+  end
+  return state
+end
+
+local timeline = {
+  {},
+  { heard_noise = true },
+  { sees_player = true },
+  { in_range = true },
+  { out_of_range = true },
+  { lost_player = true },
+  { calm_for_3 = true },
+}
+local state = guard_fsm.initial
+for tick, facts in ipairs(timeline) do
+  local new, why = step(guard_fsm, state, facts)
+  print(tick, state .. " -> " .. new, why or "")
+  state = new
+end
+```
+
+Output:
+
+```text
+1	idle -> idle	
+2	idle -> alert	heard_noise
+3	alert -> chase	sees_player
+4	chase -> attack	in_range
+5	attack -> chase	out_of_range
+6	chase -> alert	lost_player
+7	alert -> idle	calm_for_3
+```
+
+The machine is now data that can be drawn as a diagram, checked for unreachable states, and edited without touching `step`. Real games add `enter` and `exit` functions per state, for example to play an alert sound once on entering `alert`.
+
+### 18.4 Behaviour trees
+
+State machines get unwieldy when an agent has many behaviours with priorities. A *behaviour tree* composes small nodes instead. Each node is ticked and returns `"success"`, `"failure"` or `"running"`. Two composite nodes do most of the work:
+
+| Node | Runs its children | Returns |
+| --- | --- | --- |
+| *sequence* | in order, until one does not succeed | success if all succeed; otherwise the first failure or running |
+| *selector* | in order, until one does not fail | failure if all fail; otherwise the first success or running |
+| *condition* | no children; tests something | success or failure |
+| *action* | no children; does something | success, failure or running |
+
+In Lua, each node is just a function that takes the agent and returns a status, and composites are closures over their children:
+
+```lua
+-- file: bt.lua
+local bt = {}
+function bt.sequence(...)
+  local children = { ... }
+  return function(agent)
+    for _, child in ipairs(children) do
+      local s = child(agent)
+      if s ~= "success" then return s end
+    end
+    return "success"
+  end
+end
+function bt.selector(...)
+  local children = { ... }
+  return function(agent)
+    for _, child in ipairs(children) do
+      local s = child(agent)
+      if s ~= "failure" then return s end
+    end
+    return "failure"
+  end
+end
+function bt.condition(test) return function(agent) return test(agent) and "success" or "failure" end end
+function bt.action(fn) return fn end
+return bt
+```
+
+```lua
+local bt = require("bt")
+local log = {}
+local function say(agent, what) log[#log + 1] = agent.name .. ": " .. what end
+
+local brain = bt.selector(
+  bt.sequence(                                          -- flee when badly hurt
+    bt.condition(function(a) return a.hp < 3 end),
+    bt.action(function(a) say(a, "flees"); return "success" end)),
+  bt.sequence(                                          -- attack an adjacent enemy
+    bt.condition(function(a) return a.enemy_dist == 1 end),
+    bt.action(function(a) say(a, "attacks"); return "success" end)),
+  bt.action(function(a)                                 -- otherwise approach, which takes time
+    a.enemy_dist = a.enemy_dist - 1
+    say(a, "approaches")
+    return a.enemy_dist > 1 and "running" or "success"
+  end))
+
+local grub = { name = "Grub", hp = 8, enemy_dist = 3 }
+for tick = 1, 4 do
+  if tick == 4 then grub.hp = 2 end
+  local status = brain(grub)
+  print(tick, status, log[#log])
+end
+```
+
+Output:
+
+```text
+1	running	Grub: approaches
+2	success	Grub: approaches
+3	success	Grub: attacks
+4	success	Grub: flees
+```
+
+Priorities come from order: fleeing is checked first, so it overrides attacking as soon as hp drops. Adding a behaviour, such as drinking a potion, means inserting one more sequence at the right place, without changing the others. Because the nodes are plain functions, a tree can also be built from data, for example `{ "selector", { "sequence", "is_hurt", "flee" }, ... }`, with a small function that maps names to node constructors.
+
+### 18.5 Tweens and easing
+
+Much of a game's feel comes from motion that eases in and out: a menu sliding, a health bar draining, damage numbers rising and fading. A *tween* moves a field from one value to another over a duration, shaped by an *easing function* that maps time from 0 to 1 onto progress from 0 to 1:
+
+```lua
+local ease = {
+  linear   = function(t) return t end,
+  in_quad  = function(t) return t * t end,
+  out_quad = function(t) return t * (2 - t) end,
+  in_out_cubic = function(t)
+    if t < 0.5 then return 4 * t * t * t end
+    local u = -2 * t + 2
+    return 1 - u * u * u / 2
+  end,
+}
+
+local tweens = {}
+local function tween(obj, field, to, duration, easing)
+  tweens[#tweens + 1] = { obj = obj, field = field, from = obj[field], to = to,
+                          time = 0, duration = duration, ease = ease[easing or "linear"] }
+end
+local function update(dt)
+  for i = #tweens, 1, -1 do
+    local tw = tweens[i]
+    tw.time = math.min(tw.time + dt, tw.duration)
+    local p = tw.ease(tw.time / tw.duration)
+    tw.obj[tw.field] = tw.from + (tw.to - tw.from) * p
+    if tw.time >= tw.duration then table.remove(tweens, i) end
+  end
+end
+
+local bar = { width = 100 }
+local panel = { x = -200 }
+tween(bar, "width", 40, 1.0, "out_quad")
+tween(panel, "x", 0, 1.0, "in_out_cubic")
+for step = 1, 4 do
+  update(0.25)
+  print(("t=%.2f width=%.1f panel=%.1f active=%d"):format(step * 0.25, bar.width, panel.x, #tweens))
+end
+```
+
+Output:
+
+```text
+t=0.25 width=73.8 panel=-187.5 active=2
+t=0.50 width=55.0 panel=-100.0 active=2
+t=0.75 width=43.8 panel=-12.5 active=2
+t=1.00 width=40.0 panel=0.0 active=0
+```
+
+`out_quad` starts fast and slows down, which suits a health bar draining after a hit; `in_out_cubic` starts and ends gently, which suits a panel sliding in. Because tweens are data (a table per tween), a designer can specify them in a file, and the same update function runs them all.
+
+### 18.6 A little language for dialogue
+
+Lua's syntax allows a call with a single string or table argument to drop its parentheses: `say "hello"` is `say("hello")`, and `choice { ... }` is `choice({ ... })`. With a custom environment for `load` (Section 2.9), a dialogue file can look like a script for writers rather than code, while still being ordinary Lua:
+
+```lua
+local script = [[
+say "Welcome, traveller."
+local answer = choice { "Buy a potion", "Ask about the cave", "Leave" }
+if answer == 1 then
+  say "That will be five gold."
+  give "potion"
+elseif answer == 2 then
+  say "Nobody comes back from the cave."
+  say "Well, almost nobody."
+end
+say "Safe travels."
+]]
+
+local function run_dialogue(source, choices)
+  local inventory, lines = {}, {}
+  local env = {
+    say = function(text) coroutine.yield("line", text) end,
+    choice = function(options) return coroutine.yield("choice", options) end,
+    give = function(item) inventory[#inventory + 1] = item end,
+  }
+  local chunk = assert(load(source, "=dialogue", "t", env))
+  local co = coroutine.create(chunk)
+  local reply, next_choice = nil, 1
+  while true do
+    local ok, kind, value = coroutine.resume(co, reply)
+    assert(ok, kind)
+    if coroutine.status(co) == "dead" then break end
+    reply = nil
+    if kind == "line" then
+      lines[#lines + 1] = value
+    else                                   -- a choice: answer from the scripted list
+      reply = choices[next_choice]; next_choice = next_choice + 1
+      lines[#lines + 1] = ("> %s"):format(value[reply])
+    end
+  end
+  return lines, inventory
+end
+
+local lines, items = run_dialogue(script, { 1 })
+print(table.concat(lines, "\n"))
+print("items:", table.concat(items, ","))
+local _, none = run_dialogue(script, { 3 })
+print("leaving gives", #none, "items")
+```
+
+Output:
+
+```text
+Welcome, traveller.
+> Buy a potion
+That will be five gold.
+Safe travels.
+items:	potion
+leaving gives	0	items
+```
+
+This combines several of the book's ideas: the call syntax makes the script readable, the environment gives it exactly three functions and nothing else (so it cannot open files or touch the game's state), and the coroutine turns each `say` and `choice` into a pause that the game can show on screen and resume when the player clicks. Writers get a language that reads like a play; programmers get ordinary Lua they can test.
+
+### 18.7 Project: data-driven Skirmish
+
+The last step combines the chapter: unit definitions with templates come from data, and each unit's AI is a behaviour tree chosen by name in that data. The whole battle is now defined by tables a designer can edit:
+
+```lua
+local bt = require("bt")
+
+local unit_defs = {
+  soldier = { hp = 10, atk = 3, brain = "brave" },
+  coward  = { base = "soldier", hp = 6, atk = 2, brain = "cautious" },
+}
+local army = {
+  { name = "Ada",  def = "soldier", team = "red" },
+  { name = "Grub", def = "coward",  team = "green" },
+  { name = "Snag", def = "soldier", team = "green" },
+}
+
+local function make(def_name)
+  local def, out = unit_defs[def_name], {}
+  if def.base then for k, v in pairs(unit_defs[def.base]) do out[k] = v end end
+  for k, v in pairs(def) do if k ~= "base" then out[k] = v end end
+  return out
+end
+
+local units = {}
+for _, entry in ipairs(army) do
+  local u = make(entry.def)
+  u.name, u.team, u.max_hp = entry.name, entry.team, u.hp
+  units[#units + 1] = u
+end
+
+local function enemy_of(u)
+  for _, o in ipairs(units) do if o.team ~= u.team and o.hp > 0 then return o end end
+end
+local attack = bt.action(function(u)
+  local e = enemy_of(u)
+  if not e then return "failure" end
+  e.hp = e.hp - u.atk
+  print(("%s hits %s for %d (%d left)"):format(u.name, e.name, u.atk, math.max(e.hp, 0)))
+  return "success"
+end)
+local brains = {
+  brave = attack,
+  cautious = bt.selector(
+    bt.sequence(bt.condition(function(u) return u.hp <= u.max_hp // 2 end),
+                bt.action(function(u) print(u.name .. " hides"); return "success" end)),
+    attack),
+}
+
+for round = 1, 4 do
+  for _, u in ipairs(units) do
+    if u.hp > 0 then brains[u.brain](u) end
+  end
+end
+local alive = {}
+for _, u in ipairs(units) do if u.hp > 0 then alive[#alive + 1] = u.name end end
+print("standing:", table.concat(alive, ", "))
+```
+
+Output:
+
+```text
+Ada hits Grub for 3 (3 left)
+Grub hides
+Snag hits Ada for 3 (7 left)
+Ada hits Grub for 3 (0 left)
+Snag hits Ada for 3 (4 left)
+Ada hits Snag for 3 (7 left)
+Snag hits Ada for 3 (1 left)
+Ada hits Snag for 3 (4 left)
+Snag hits Ada for 3 (0 left)
+standing:	Snag
+```
+
+Grub, the cautious unit, drops to half health after the first hit and its tree chooses to hide instead of attacking. In this short listing hiding is only a message, so Ada finishes Grub off; in the full game the hide action would move Grub out of reach, and another condition node could bring it back once healed. The point is where the decisions live: changing Snag to a coward, or giving every soldier 12 hp, is an edit to `unit_defs` or `army`, not to any function.
+
+### 18.8 Summary
+
+- Move content into data: tables are a readable format, and templates with `base` remove repetition.
+- Resolve and validate data once at load time, reporting every problem clearly.
+- State machines written as transition tables are easy to read, draw and change.
+- Behaviour trees build priorities from small reusable nodes; in Lua each node is just a function.
+- Tweens and easing functions are data plus one update loop.
+- Lua's call syntax, custom environments and coroutines together make little languages, such as dialogue scripts, safe and pleasant to write.
+
+### Exercises
+
+1. Make `resolve` report a unit whose final definition lacks a required field from a list such as `{ "hp", "atk" }`.
+2. Add `enter` and `exit` functions to the guard state machine and print a message whenever the guard enters `alert`.
+3. Add a `bt.inverter(child)` node that turns success into failure and the reverse, and a `bt.repeat_n(n, child)` node that succeeds after its child has succeeded `n` times in total.
+4. Add `ease.out_back`, which overshoots slightly before settling, using `1 + c3 * (t - 1)^3 + c1 * (t - 1)^2` with `c1 = 1.70158` and `c3 = c1 + 1`, and show that its value at `t = 0.8` is above 1.
+5. Extend the dialogue language with `set(flag)` and `has(flag)` so that a second visit to the shopkeeper says something different, and run the script twice with the same flags table.
+
+## Afterword
+
+You have now seen Lua from both sides: as a language, small enough to learn completely, and as a tool, embedded in games, editors and servers. The ideas that make it powerful are few. Tables model all data. Functions are values, and closures carry state. Metatables let you redefine how values behave. Coroutines turn waiting into straight-line code. The C API lets a host program and Lua share work cleanly. Skirmish used every one of them, and grew from three tables into a tested, saved, embedded, drawn, moddable and data-driven game whose fighters find their way around walls.
+
+The best next step is to build something. Write a small LÖVE game, script your editor, add a scripting layer to a program you already have, or open a game’s mod folder and read what is there. Lua rewards reading other people’s code, because there is so little language between you and the idea.
 
 ## Appendix A: Exercise Solutions
 
@@ -4582,6 +7374,47 @@ print("Hello, " .. name .. "!")
 ```
 
 **1.4** Nothing is printed. Lua compiles the whole file before running any of it (Section 1.7), so the syntax error on the last line stops the file before the first line's `print` can run. The interpreter reports the error with the file name and the line number of the problem.
+
+**1.5**
+
+```lua
+for row = 1, 5 do
+  local cells = {}
+  for col = 1, 5 do cells[col] = string.format("%4d", row * col) end
+  print(table.concat(cells))
+end
+```
+
+Output:
+
+```text
+   1   2   3   4   5
+   2   4   6   8  10
+   3   6   9  12  15
+   4   8  12  16  20
+   5  10  15  20  25
+```
+
+**1.6**
+
+```lua
+local function check_syntax(src)
+  local f, err = load(src)
+  if f then return true end
+  return false, err
+end
+print(check_syntax("x = 1 + 2"))
+print(check_syntax("x = = 2"))
+```
+
+Output:
+
+```text
+true
+false	[string "x = = 2"]:1: unexpected symbol near '='
+```
+
+`load` only compiles the chunk; the function it returns is never called, so even code with side effects is safe to check this way.
 
 ### Chapter 2
 
@@ -4656,6 +7489,31 @@ Output:
 ```text
 1	nil
 ```
+
+**2.6, 2.7**
+
+```lua
+local function safe_idiv(a, b)
+  if b == 0 then return nil, "division by zero" end
+  return a // b
+end
+local function is_nan(x) return x ~= x end
+local function is_integer_valued(x)
+  return type(x) == "number" and x == x and math.tointeger(x) ~= nil
+end
+print(safe_idiv(7, 2), safe_idiv(7.0, 2), safe_idiv(7, 0))
+print(is_nan(0/0), is_nan(1), is_integer_valued(3), is_integer_valued(3.0),
+      is_integer_valued(3.5), is_integer_valued("3"))
+```
+
+Output:
+
+```text
+3	3.0	nil	division by zero
+true	false	true	true	false	false
+```
+
+`b == 0` is true for both `0` and `0.0`, so one test covers integer and float divisors. `math.tointeger` returns `nil` for NaN and infinities as well as for fractions.
 
 ### Chapter 3
 
@@ -4751,6 +7609,43 @@ Output:
 9	12
 ```
 
+**3.6, 3.7**
+
+```lua
+local function collatz_steps(n)
+  local steps = 0
+  while n ~= 1 do
+    if n % 2 == 0 then n = n // 2 else n = 3 * n + 1 end
+    steps = steps + 1
+  end
+  return steps
+end
+local best, best_steps = 1, 0
+for start = 1, 29 do
+  local s = collatz_steps(start)
+  if s > best_steps then best, best_steps = start, s end
+end
+print(best, best_steps)
+
+local limit, is_composite, primes = 50, {}, {}
+for i = 2, limit - 1 do
+  if not is_composite[i] then
+    primes[#primes + 1] = i
+    for j = i * i, limit - 1, i do is_composite[j] = true end
+  end
+end
+print(table.concat(primes, " "))
+```
+
+Output:
+
+```text
+27	111
+2 3 5 7 11 13 17 19 23 29 31 37 41 43 47
+```
+
+Using `//` keeps `n` an integer; with `/` it would become a float and print as `1.0`.
+
 ### Chapter 4
 
 **4.1, 4.2**
@@ -4830,6 +7725,41 @@ Output:
 ```text
 120	720
 ```
+
+**4.6, 4.7**
+
+```lua
+local function partial(f, a) return function(...) return f(a, ...) end end
+local function mul(x, y) return x * y end
+local double = partial(mul, 2)
+print(double(21))
+
+local function cooldown(f, ticks)
+  local wait = 0
+  return function(...)
+    if wait > 0 then wait = wait - 1; return nil end
+    wait = ticks - 1
+    return f(...)
+  end
+end
+local cast = cooldown(function(target) return "fireball hits " .. target end, 3)
+for turn = 1, 7 do print(turn, cast("Grub")) end
+```
+
+Output:
+
+```text
+42
+1	fireball hits Grub
+2	nil
+3	nil
+4	fireball hits Grub
+5	nil
+6	nil
+7	fireball hits Grub
+```
+
+`bind` must store arguments that may include `nil`. `{...}` loses track of how many arguments there were when one of them is `nil`, while `table.pack` records the count in the field `n`, so `table.unpack(t, 1, t.n)` gives back exactly what was passed.
 
 ### Chapter 5
 
@@ -4945,6 +7875,57 @@ Output:
 goblin	wins in round	4
 ```
 
+**5.6, 5.7**
+
+```lua
+local function deep_copy(v, seen)
+  if type(v) ~= "table" then return v end
+  seen = seen or {}
+  if seen[v] then return seen[v] end      -- already copied: reuse the copy
+  local copy = {}
+  seen[v] = copy                          -- record before recursing, for cycles
+  for k, x in pairs(v) do copy[deep_copy(k, seen)] = deep_copy(x, seen) end
+  return setmetatable(copy, getmetatable(v))
+end
+
+local shared = { 1, 2 }
+local orig = { a = shared, b = shared }
+orig.self = orig
+local c = deep_copy(orig)
+print(c.a == c.b, c.a ~= shared, c.self == c)
+
+local function group_by(list, keyfn)
+  local groups = {}
+  for _, item in ipairs(list) do
+    local k = keyfn(item)
+    local g = groups[k]
+    if not g then g = {}; groups[k] = g end
+    g[#g + 1] = item
+  end
+  return groups
+end
+local fighters = {
+  { name = "Ada", team = "red" }, { name = "Grub", team = "green" },
+  { name = "Bo", team = "red" },
+}
+local by_team = group_by(fighters, function(f) return f.team end)
+for _, team in ipairs({ "red", "green" }) do
+  local names = {}
+  for i, f in ipairs(by_team[team]) do names[i] = f.name end
+  print(team, table.concat(names, ","))
+end
+```
+
+Output:
+
+```text
+true	true	true
+red	Ada,Bo
+green	Grub
+```
+
+The `seen` table is what makes cycles and shared subtables work: it maps each original table to its copy, so the second time the copier meets a table it returns the copy it already made instead of recursing forever.
+
 ### Chapter 6
 
 **6.1, 6.2, 6.3**
@@ -5019,6 +8000,50 @@ Output:
 ```text
 Pip has 20 hp and ${mp} mp
 ```
+
+**6.6, 6.7**
+
+```lua
+local function starts_with(s, p) return s:sub(1, #p) == p end
+local function ends_with(s, p) return p == "" or s:sub(-#p) == p end
+print(starts_with("goblin", "gob"), ends_with("file.lua", ".lua"), ends_with("file.lua", ""))
+
+local function parse_ini(text)
+  local data, section = {}, nil
+  for raw in text:gmatch("[^\n]+") do
+    local line = raw:match("^%s*(.-)%s*$")
+    if line == "" or line:sub(1, 1) == ";" then
+      -- skip blank lines and comments
+    elseif line:match("^%[.+%]$") then
+      section = {}
+      data[line:sub(2, -2)] = section
+    else
+      local k, v = line:match("^([%w_]+)%s*=%s*(.*)$")
+      if k and section then section[k] = tonumber(v) or v end
+    end
+  end
+  return data
+end
+local cfg = parse_ini([[
+; game settings
+[video]
+width = 1280
+fullscreen = no
+
+[player]
+name = Ada
+]])
+print(cfg.video.width, math.type(cfg.video.width), cfg.video.fullscreen, cfg.player.name)
+```
+
+Output:
+
+```text
+true	true	true
+1280	integer	no	Ada
+```
+
+`s:sub(-0)` would be the whole string, which is why `ends_with` checks for the empty suffix first. The loop trims into a new local, `line`, rather than assigning to the loop variable `raw`, because Lua 5.5 makes loop variables read-only ("attempt to assign to const variable"). In the INI parser, `tonumber(v) or v` turns numeric values into numbers and leaves everything else as text.
 
 ### Chapter 7
 
@@ -5128,6 +8153,50 @@ start
 end
 ```
 
+
+**7.6, 7.7**
+
+```lua
+local wrappers = setmetatable({}, { __mode = "k" })   -- real table -> proxy
+local function deep_readonly(t)
+  if type(t) ~= "table" then return t end
+  local p = wrappers[t]
+  if p then return p end
+  p = setmetatable({}, {
+    __index = function(_, k) return deep_readonly(t[k]) end,
+    __newindex = function(_, k) error("read-only field " .. tostring(k), 2) end,
+    __len = function() return #t end,
+  })
+  wrappers[t] = p
+  return p
+end
+local CFG = deep_readonly({ video = { w = 1280 } })
+print(CFG.video.w, CFG.video == CFG.video)
+print((pcall(function() CFG.video.w = 1 end)))
+
+local function memoize(f)
+  local results = setmetatable({}, { __mode = "v" })
+  return function(x)
+    local r = results[x]
+    if r == nil then r = f(x); results[x] = r end
+    return r
+  end
+end
+local runs = 0
+local make_sprite = memoize(function(name) runs = runs + 1; return { name = name } end)
+local a, b = make_sprite("goblin"), make_sprite("goblin")
+print(a == b, runs)
+```
+
+Output:
+
+```text
+1280	true
+false
+true	1
+```
+
+With weak values, a cached sprite is kept only while something else still uses it; once it is collected, the next call simply builds it again. Results that are not collectable, such as numbers, stay in the cache.
 
 ### Chapter 8
 
@@ -5324,6 +8393,46 @@ Output:
 Grub has fallen
 ```
 
+**8.6, 8.7**
+
+```lua
+local function is_a(obj, cls)
+  local mt = getmetatable(obj)
+  while type(mt) == "table" do
+    if mt == cls then return true end
+    local idx = rawget(mt, "__index")
+    if idx == cls then return true end
+    local up = getmetatable(type(idx) == "table" and idx or mt)
+    mt = up and rawget(up, "__index")
+  end
+  return false
+end
+local Animal = {}; Animal.__index = Animal
+local Dog = setmetatable({}, { __index = Animal }); Dog.__index = Dog
+local rex = setmetatable({}, Dog)
+print(is_a(rex, Dog), is_a(rex, Animal), is_a(rex, {}), is_a(42, Dog))
+
+local Counter = {}
+Counter.__index = Counter
+Counter.__tostring = function(self)
+  return ("Counter(%d: %s)"):format(self.n, table.concat(self.items, ", "))
+end
+function Counter.new() return setmetatable({ n = 0, items = {} }, Counter) end
+function Counter:add(x) self.n = self.n + 1; self.items[#self.items + 1] = x end
+local a, b = Counter.new(), Counter.new()
+a:add("sword"); a:add("shield")
+print(a, b)
+```
+
+Output:
+
+```text
+true	true	false	false
+Counter(2: sword, shield)	Counter(0: )
+```
+
+`is_a` climbs one level at a time: from the object's metatable (`Dog`) to the table that `Dog`'s own metatable uses for `__index` (`Animal`), and so on until there is no further metatable.
+
 ### Chapter 9
 
 The solutions use `package.preload` to stand in for separate files, so each listing runs on its own. In a real project, each module is its own `.lua` file.
@@ -5469,6 +8578,65 @@ Output:
 
 In `Arena`, replace the `lines` table with a `Log`, call `new_round` at the start of each round in `run`, and call `log:add` where `self:log` was called.
 
+**9.6, 9.7**
+
+```lua
+-- file: strict.lua
+local strict = {}
+local declared, previous = {}, nil
+function strict.declare(name, value) declared[name] = true; rawset(_G, name, value) end
+function strict.on()
+  previous = getmetatable(_G)
+  setmetatable(_G, {
+    __newindex = function(_, k) error("assignment to undeclared global '" .. tostring(k) .. "'", 2) end,
+    __index = function(_, k)
+      if not declared[k] then error("read of undeclared global '" .. tostring(k) .. "'", 2) end
+    end,
+  })
+end
+function strict.off() setmetatable(_G, previous) end
+return strict
+```
+
+```lua
+-- file: lib/geometry.lua
+return { VERSION = "2.1", area = function(w, h) return w * h end }
+```
+
+```lua
+local strict = require("strict")
+strict.on()
+strict.declare("SCORE", 0)
+SCORE = SCORE + 10
+print(SCORE, (pcall(function() return missing end)))
+strict.off()
+print(missing)
+
+local function require_version(name, major)
+  local m = require(name)
+  local v = tostring(m.VERSION or "0")
+  local got = tonumber(v:match("^(%d+)"))
+  if got ~= major then
+    error(("module '%s' is version %s, but major version %d is required"):format(name, v, major), 2)
+  end
+  return m
+end
+print(require_version("lib.geometry", 2).area(3, 4))
+local ok, err = pcall(require_version, "lib.geometry", 3)
+print((err:gsub("^.-:%d+: ", "")))
+```
+
+Output:
+
+```text
+10	false
+nil
+12
+module 'lib.geometry' is version 2.1, but major version 3 is required
+```
+
+`SCORE = SCORE + 10` works because `SCORE` was declared with `rawset`, so it is a real field of `_G` and the metamethods never fire for it.
+
 ### Chapter 10
 
 **10.1, 10.2**
@@ -5595,6 +8763,53 @@ T.report()
 ```
 
 This listing was run on Lua 5.5 and 5.4 against the Chapter 9 modules and printed `2 passed, 0 failed`; it is marked "not run" only because the book's checker runs each listing on its own, without those files beside it.
+
+**10.6, 10.7**
+
+```lua
+local function guard(name, f, max_failures)
+  local failures = 0
+  return function(...)
+    if failures >= max_failures then return nil end
+    local ok, result = pcall(f, ...)
+    if ok then return result end
+    failures = failures + 1
+    print(("[%s] failure %d: %s"):format(name, failures, (tostring(result):gsub("^.-:%d+: ", ""))))
+    return nil
+  end
+end
+local flaky = guard("loot", function(n) if n % 2 == 0 then error("bad roll") end return n end, 2)
+for n = 1, 6 do flaky(n) end
+
+local function profile(f)
+  local counts = {}
+  debug.sethook(function()
+    local info = debug.getinfo(2, "n")
+    local name = info and info.name or "?"
+    counts[name] = (counts[name] or 0) + 1
+  end, "", 500)
+  f()
+  debug.sethook()
+  local list = {}
+  for name, n in pairs(counts) do list[#list + 1] = { name = name, n = n } end
+  table.sort(list, function(a, b) return a.n > b.n end)
+  return list
+end
+local function heavy() local s = 0; for i = 1, 300000 do s = s + i end; return s end
+local function light() local s = 0; for i = 1, 3000 do s = s + i end; return s end
+local result = profile(function() heavy(); light() end)
+print("top:", result[1].name)
+```
+
+Output:
+
+```text
+[loot] failure 1: bad roll
+[loot] failure 2: bad roll
+top:	heavy
+```
+
+After the second failure the wrapper stops calling the function, so the roll for 6 produces no message.
 
 ### Chapter 11
 
@@ -5739,6 +8954,63 @@ Output:
 advance advance attack attack retreat
 ```
 
+**11.6, 11.7**
+
+```lua
+local timers, frame_waits, now, frame = {}, {}, 0, 0
+local function advance(dt)
+  now, frame = now + dt, frame + 1
+  for i = #timers, 1, -1 do
+    if timers[i].at <= now then local t = table.remove(timers, i); t.fn() end
+  end
+  for i = #frame_waits, 1, -1 do
+    if frame_waits[i].at <= frame then local w = table.remove(frame_waits, i); w.fn() end
+  end
+end
+local function resumer(co) return function() assert(coroutine.resume(co)) end end
+local function wait(seconds)
+  timers[#timers + 1] = { at = now + seconds, fn = resumer(coroutine.running()) }
+  coroutine.yield()
+end
+local function wait_frames(n)
+  frame_waits[#frame_waits + 1] = { at = frame + n, fn = resumer(coroutine.running()) }
+  coroutine.yield()
+end
+
+assert(coroutine.resume(coroutine.create(function()
+  wait_frames(2); print("after 2 frames, frame", frame)
+  wait(1.0);      print(("after 1 second, t=%.2f"):format(now))
+end)))
+for _ = 1, 8 do advance(0.25) end
+
+local function spawn_script(f)
+  local co = coroutine.create(f)
+  local handle = {}
+  function handle.step(...) return coroutine.resume(co, ...) end
+  function handle.cancel() return coroutine.close(co) end
+  function handle.status() return coroutine.status(co) end
+  return handle
+end
+local h = spawn_script(function()
+  local torch <close> = setmetatable({}, { __close = function() print("torch put out") end })
+  for i = 1, 10 do coroutine.yield(i) end
+end)
+print(select(2, h.step()), select(2, h.step()))
+print(h.cancel(), h.status())
+```
+
+Output:
+
+```text
+after 2 frames, frame	2
+after 1 second, t=1.50
+1	2
+torch put out
+true	dead
+```
+
+The one-second wait starts at frame 2, when `now` is 0.5, so it ends at 1.5. `coroutine.close` returns `true` when the coroutine closed cleanly, or `false` and the error if a `__close` handler failed.
+
 ### Chapter 12
 
 **12.1, 12.2**
@@ -5876,6 +9148,33 @@ Output:
 
 The equivalent text save from Section 12.8 is several times larger, but it is human-readable and easy to edit; binary formats pay off for large saves and network messages.
 
+**12.6, 12.7**
+
+```lua
+local function smooth_damp(current, target, speed, dt)
+  return target + (current - target) * math.exp(-speed * dt)
+end
+local two = smooth_damp(smooth_damp(0, 100, 3, 0.5), 100, 3, 0.5)
+local one = smooth_damp(0, 100, 3, 1.0)
+print(("%.6f %.6f"):format(two, one), math.abs(two - one) < 1e-9)
+
+local function days_between(y1, m1, d1, y2, m2, d2)
+  local a = os.time{ year = y1, month = m1, day = d1, hour = 12 }
+  local b = os.time{ year = y2, month = m2, day = d2, hour = 12 }
+  return math.floor(os.difftime(b, a) / 86400 + 0.5)
+end
+print(days_between(2027, 1, 1, 2027, 3, 1), days_between(2028, 1, 1, 2028, 3, 1))
+```
+
+Output:
+
+```text
+95.021293 95.021293	true
+59	60
+```
+
+Exponential smoothing does not depend on the frame rate, unlike the common `x = x + (target - x) * 0.1` per frame, which moves faster on faster machines. Using noon and rounding protects `days_between` from daylight-saving changes, which make some days 23 or 25 hours long; 2028 is a leap year, hence 60.
+
 ### Chapter 13
 
 **13.1** Timings vary between machines, so no output is shown. On the machine used for this book it printed "5 of 5 runs" on both Lua 5.5 and 5.4: appending with `t[#t + 1] = v` avoids a function call.
@@ -6009,6 +9308,51 @@ Output:
 true
 ```
 
+
+**13.6, 13.7**
+
+```lua
+local function frame_meter()
+  local m = { worst = 0 }
+  local start
+  function m.begin() collectgarbage("stop"); start = collectgarbage("count") end
+  function m.finish()
+    local used = collectgarbage("count") - start
+    collectgarbage("restart")
+    if used > m.worst then m.worst = used end
+    return used
+  end
+  return m
+end
+
+local function neighbours(x, y) return { { x + 1, y }, { x - 1, y }, { x, y + 1 }, { x, y - 1 } } end
+
+local function neighbours_into(out, x, y)      -- out holds four reusable pairs
+  out[1][1], out[1][2] = x + 1, y
+  out[2][1], out[2][2] = x - 1, y
+  out[3][1], out[3][2] = x, y + 1
+  out[4][1], out[4][2] = x, y - 1
+  return out
+end
+
+local scratch = { {}, {}, {}, {} }
+local old, new = frame_meter(), frame_meter()
+for frame = 1, 10 do
+  old.begin(); for i = 1, 1000 do neighbours(i, frame) end; old.finish()
+  new.begin(); for i = 1, 1000 do neighbours_into(scratch, i, frame) end; new.finish()
+end
+print("old worst over 100 KB:", old.worst > 100, "new worst under 1 KB:", new.worst < 1)
+print(table.concat(neighbours_into(scratch, 5, 5)[3], ","))
+```
+
+Output:
+
+```text
+old worst over 100 KB:	true	new worst under 1 KB:	true
+5,6
+```
+
+The caller owns `scratch` and must use its contents before the next call overwrites them. That is the usual price of allocation-free APIs, so document it.
 
 ### Chapter 14
 
@@ -6251,6 +9595,55 @@ stack size at end: 0
 
 Grub falls in round 1 before its turn comes, so it never acts, and round 3 is silent because no goblins are left.
 
+**14.6, 14.7** (compiled into a copy of `vec2.c` named `vec2b.c` and run with `lua5.4`)
+
+```c
+/* Exercise 14.6: __eq and scalar __mul for Vec2 (add to vec2.c) */
+static int vec2_eq(lua_State *L) {
+  Vec2 *a = check_vec2(L, 1), *b = check_vec2(L, 2);
+  lua_pushboolean(L, a->x == b->x && a->y == b->y);
+  return 1;
+}
+static int vec2_mul(lua_State *L) {          /* v * k or k * v */
+  int vi = luaL_testudata(L, 1, VEC2) ? 1 : 2;
+  Vec2 *v = check_vec2(L, vi);
+  lua_Number k = luaL_checknumber(L, vi == 1 ? 2 : 1);
+  push_vec2(L, v->x * k, v->y * k);
+  return 1;
+}
+/* and in the meta array: { "__eq", vec2_eq }, { "__mul", vec2_mul }, */
+
+/* Exercise 14.7: return n values, growing the stack safely */
+static int range(lua_State *L) {
+  lua_Integer n = luaL_checkinteger(L, 1);
+  luaL_argcheck(L, n >= 0 && n <= 100000, 1, "count out of range");
+  luaL_checkstack(L, (int)n, "too many results");
+  for (lua_Integer i = 1; i <= n; i++) lua_pushinteger(L, i);
+  return (int)n;
+}
+/* registered in luaopen_vec2 as a field of the methods table, for the test */
+```
+
+```lua
+-- needs the compiled module: run with lua5.4 (not run under 5.5)
+package.cpath = "./?.so;" .. package.cpath
+local Vec2 = require("vec2b")
+local a = Vec2(1, 2)
+print(a == Vec2(1, 2), a == Vec2(2, 1), tostring(a * 3), tostring(2 * a))
+print(select("#", a.range(100)), (select(100, a.range(100))))
+print(pcall(a.range, -1))
+```
+
+Output:
+
+```text
+true	false	Vec2(3.0, 6.0)	Vec2(2.0, 4.0)
+100	100
+false	bad argument #1 to '?' (count out of range)
+```
+
+For `3 * v`, Lua calls `__mul` with the number first, so the function uses `luaL_testudata`, which returns `NULL` instead of raising an error, to find which argument is the vector. Without `luaL_checkstack`, pushing 100 values could overflow the 20 slots that a C function is guaranteed.
+
 ### Chapter 15
 
 **15.1, 15.2** Changes to the Section 15.6 `main.lua`. Not run: needs LÖVE.
@@ -6382,6 +9775,56 @@ end
 return Fighter
 ```
 
+**15.6, 15.7**
+
+```lua
+local Stack = { states = {} }
+function Stack.push(s) Stack.states[#Stack.states + 1] = s end
+function Stack.draw()
+  local first = #Stack.states
+  while first > 1 and Stack.states[first].transparent do first = first - 1 end
+  local drawn = {}
+  for i = first, #Stack.states do drawn[#drawn + 1] = Stack.states[i].name end
+  return table.concat(drawn, " -> ")
+end
+Stack.push({ name = "play" })
+Stack.push({ name = "pause", transparent = true })
+print(Stack.draw())
+Stack.push({ name = "inventory" })
+print(Stack.draw())
+
+local STEP = 1 / 60
+local function run(frame_times)
+  local acc, y, vy, steps = 0, 100.0, 0.0, 0
+  for _, dt in ipairs(frame_times) do
+    acc = acc + math.min(dt, 0.25)
+    while acc >= STEP do
+      vy = vy - 9.8 * STEP
+      y = y + vy * STEP
+      acc, steps = acc - STEP, steps + 1
+    end
+  end
+  return y, steps
+end
+local smooth = {}
+for i = 1, 30 do smooth[i] = STEP end
+smooth[31] = STEP / 2                                  -- half a step of slack
+local jerky = { 10 * STEP, 5 * STEP, 15.5 * STEP }      -- the same 30.5 steps of time
+local y1, n1 = run(smooth)
+local y2, n2 = run(jerky)
+print(n1, n2, ("%.6f"):format(y1), y1 == y2)
+```
+
+Output:
+
+```text
+play -> pause
+inventory
+30	30	98.734167	true
+```
+
+Thirty-one small frames and three large ones produce exactly the same thirty fixed steps, so the ball ends at exactly the same height, compared with `==` rather than a tolerance. That determinism is what makes replays and network lockstep possible. The half step of slack keeps rounding in the accumulated frame times from changing the number of steps.
+
 ### Chapter 16
 
 **16.1, 16.3, 16.4**
@@ -6486,12 +9929,412 @@ HELLO
 
 The Skirmish loader leaves `getmetatable` out of the sandbox for exactly this reason. If mods need it for their own tables, provide a wrapper that refuses strings and any table the game owns.
 
+**16.6, 16.7**
+
+```lua
+local handlers, log = {}, {}
+local function on(mod, event, fn)
+  handlers[event] = handlers[event] or {}
+  table.insert(handlers[event], { mod = mod, fn = fn, errors = 0 })
+end
+local function off(event, fn)
+  local list = handlers[event] or {}
+  for i = #list, 1, -1 do if list[i].fn == fn then table.remove(list, i) end end
+end
+local function emit(event, ...)
+  for _, h in ipairs(handlers[event] or {}) do
+    if h.errors < 3 then
+      local ok = pcall(h.fn, ...)
+      if not ok then
+        h.errors = h.errors + 1
+        if h.errors == 3 then log[#log + 1] = h.mod .. " disabled after 3 errors" end
+      end
+    end
+  end
+end
+local count = 0
+local function counter() count = count + 1 end
+on("stats", "turn", counter)
+on("buggy", "turn", function() error("boom") end)
+for _ = 1, 5 do emit("turn") end
+off("turn", counter)
+emit("turn")
+print(count, #log, log[1])
+
+local function validate(cfg, schema, prefix, problems)
+  prefix, problems = prefix or "", problems or {}
+  local out = {}
+  for key in pairs(cfg) do
+    if not schema[key] then problems[#problems + 1] = ("unknown setting '%s%s'"):format(prefix, key) end
+  end
+  for key, rule in pairs(schema) do
+    local v, path = cfg[key], prefix .. key
+    if rule.type == "table" then
+      if v ~= nil and type(v) ~= "table" then
+        problems[#problems + 1] = ("'%s' should be a table"):format(path)
+        v = nil
+      end
+      out[key] = validate(v or {}, rule.fields, path .. ".", problems)
+    elseif v == nil then
+      out[key] = rule.default
+    elseif type(v) ~= rule.type then
+      problems[#problems + 1] = ("'%s' should be a %s, got %s"):format(path, rule.type, type(v))
+      out[key] = rule.default
+    else
+      out[key] = v
+    end
+  end
+  return out, problems
+end
+local schema = {
+  audio = { type = "table", fields = {
+    volume = { type = "number", default = 0.8 },
+    muted  = { type = "boolean", default = false },
+  } },
+}
+local cfg, problems = validate({ audio = { volume = "loud", mute = true } }, schema)
+table.sort(problems)
+for _, p in ipairs(problems) do print(p) end
+print(cfg.audio.volume, cfg.audio.muted)
+```
+
+Output:
+
+```text
+5	1	buggy disabled after 3 errors
+'audio.volume' should be a number, got string
+unknown setting 'audio.mute'
+0.8	false
+```
+
+The validator passes the same `problems` table down through every level, so one call collects the problems of the whole configuration.
+
+### Chapter 17
+
+**17.1**
+
+```lua
+local Queue = {}
+Queue.__index = Queue
+function Queue.new() return setmetatable({ first = 1, last = 0, items = {} }, Queue) end
+function Queue:push(v) self.last = self.last + 1; self.items[self.last] = v end
+function Queue:peek() return self.items[self.first] end
+function Queue:pop()
+  if self.first > self.last then return nil end
+  local v = self.items[self.first]
+  self.items[self.first] = nil
+  self.first = self.first + 1
+  if self.first > self.last then self.first, self.last = 1, 0 end   -- empty: reset
+  return v
+end
+local q = Queue.new()
+for round = 1, 3 do q:push(round); q:push(round * 10); q:pop(); q:pop() end
+q:push("x")
+print(q:peek(), q.first, q.last)
+```
+
+Output:
+
+```text
+x	1	1
+```
+
+**17.2**
+
+```lua
+local Heap = require("heap")
+local scores = { ada = 92, bo = 78, cy = 85, dee = 99, eli = 61 }
+local h = Heap.new(function(a, b) return a.score > b.score end)   -- "less" means "better"
+for name, score in pairs(scores) do h:push({ name = name, score = score }) end
+for i = 1, 3 do local p = h:pop(); print(i, p.name, p.score) end
+```
+
+Output:
+
+```text
+1	dee	99
+2	ada	92
+3	cy	85
+```
+
+**17.3** The changes are in the neighbour loop and the heuristic. Because costs are now fractional, `g` holds floats, and the path is shorter:
+
+```lua
+local Heap = require("heap")
+local Grid = require("grid")
+local DIRS8 = { { 1, 0, 1 }, { -1, 0, 1 }, { 0, 1, 1 }, { 0, -1, 1 },
+                { 1, 1, 1.5 }, { 1, -1, 1.5 }, { -1, 1, 1.5 }, { -1, -1, 1.5 } }
+function Grid:find_path8(sx, sy, gx, gy)
+  local start, goal = self:index(sx, sy), self:index(gx, gy)
+  local function h(i)
+    local dx = math.abs((i - 1) % self.w + 1 - gx)
+    local dy = math.abs((i - 1) // self.w + 1 - gy)
+    return math.max(dx, dy) + 0.5 * math.min(dx, dy)
+  end
+  local open = Heap.new(function(a, b) return a.f < b.f end)
+  local g, came_from, closed = { [start] = 0 }, {}, {}
+  open:push({ i = start, f = h(start) })
+  while not open:empty() do
+    local cur = open:pop().i
+    if cur == goal then
+      local path = {}
+      while cur do path[#path + 1] = cur; cur = came_from[cur] end
+      return #path - 1, g[goal]
+    end
+    if not closed[cur] then
+      closed[cur] = true
+      local cx, cy = (cur - 1) % self.w + 1, (cur - 1) // self.w + 1
+      for _, d in ipairs(DIRS8) do
+        local nx, ny = cx + d[1], cy + d[2]
+        if self:walkable(nx, ny) then
+          local ni, cost = self:index(nx, ny), g[cur] + d[3]
+          if not g[ni] or cost < g[ni] then
+            g[ni], came_from[ni] = cost, cur
+            open:push({ i = ni, f = cost + h(ni) })
+          end
+        end
+      end
+    end
+  end
+end
+local map = Grid.from_strings({
+  "..........", ".####.....", "....#.###.", "..#.#...#.", "..#.###.#.", "..#.....#.",
+})
+local moves, cost = map:find_path8(1, 6, 10, 6)
+print(moves, cost)
+```
+
+Output:
+
+```text
+16	17.5
+```
+
+With diagonal moves the route needs 16 moves (cost 17.5) instead of 19. This simple version lets a diagonal step slip between two walls that touch at a corner; real games usually forbid that by also checking the two cells beside the diagonal.
+
+**17.4**
+
+```lua
+local Spatial = require("spatial")
+local function key(cx, cy) return cx * 65536 + cy end
+function Spatial:remove(obj)
+  local b = self.buckets[key(obj.x // self.size, obj.y // self.size)]
+  if not b then return false end
+  for i = #b, 1, -1 do if b[i] == obj then table.remove(b, i); return true end end
+  return false
+end
+function Spatial:move(obj, x, y)
+  local same = x // self.size == obj.x // self.size and y // self.size == obj.y // self.size
+  if same then obj.x, obj.y = x, y; return false end
+  self:remove(obj)
+  obj.x, obj.y = x, y
+  self:insert(obj)
+  return true
+end
+local s = Spatial.new(10)
+local u = { x = 1, y = 1 }
+s:insert(u)
+print(s:move(u, 5, 5), s:move(u, 15, 5), #s:query(15, 5, 1), #s:query(1, 1, 1))
+```
+
+Output:
+
+```text
+false	true	1	0
+```
+
+**17.5**
+
+```lua
+local comps = { name = {}, health = {}, poisoned = {} }
+local function add(id, name, data) comps[name][id] = data end
+add(1, "name", "goblin"); add(1, "health", { hp = 10 }); add(1, "poisoned", { ticks = 3, dps = 2 })
+add(2, "name", "ogre");   add(2, "health", { hp = 20 })
+
+local function poison_system()
+  for id, p in pairs(comps.poisoned) do
+    local h = comps.health[id]
+    if h then h.hp = h.hp - p.dps end
+    p.ticks = p.ticks - 1
+    if p.ticks == 0 then comps.poisoned[id] = nil end    -- removing during pairs is allowed
+  end
+end
+for tick = 1, 5 do
+  poison_system()
+  print(tick, comps.health[1].hp, comps.poisoned[1] ~= nil)
+end
+```
+
+Output:
+
+```text
+1	8	true
+2	6	true
+3	4	false
+4	4	false
+5	4	false
+```
+
+Assigning `nil` to an existing field during a `pairs` traversal is allowed, so the system can remove the component as it goes. After the third tick the goblin no longer has the component, and the poison system no longer sees it.
+
+### Chapter 18
+
+**18.1** A check after resolution keeps `resolve` itself unchanged:
+
+```lua
+local function check_required(units, required)
+  local problems = {}
+  local names = {}
+  for name in pairs(units) do names[#names + 1] = name end
+  table.sort(names)
+  for _, name in ipairs(names) do
+    for _, field in ipairs(required) do
+      if units[name][field] == nil then
+        problems[#problems + 1] = ("%s: missing required field '%s'"):format(name, field)
+      end
+    end
+  end
+  return problems
+end
+local units = { goblin = { hp = 8, atk = 3 }, banner = { hp = 5 }, ghost = {} }
+for _, p in ipairs(check_required(units, { "hp", "atk" })) do print(p) end
+```
+
+Output:
+
+```text
+banner: missing required field 'atk'
+ghost: missing required field 'hp'
+ghost: missing required field 'atk'
+```
+
+**18.2**
+
+```lua
+local fsm = {
+  initial = "idle",
+  states = {
+    idle  = { transitions = { { "heard_noise", "alert" } } },
+    alert = { transitions = { { "calm", "idle" } },
+              enter = function() print("guard: Who's there?") end,
+              exit  = function() print("guard: Must have been the wind.") end },
+  },
+}
+local function step(fsm, state, facts)
+  for _, t in ipairs(fsm.states[state].transitions) do
+    if facts[t[1]] then
+      local old, new = fsm.states[state], fsm.states[t[2]]
+      if old.exit then old.exit() end
+      if new.enter then new.enter() end
+      return t[2]
+    end
+  end
+  return state
+end
+local s = fsm.initial
+for _, facts in ipairs({ { heard_noise = true }, {}, { calm = true } }) do s = step(fsm, s, facts) end
+print(s)
+```
+
+Output:
+
+```text
+guard: Who's there?
+guard: Must have been the wind.
+idle
+```
+
+**18.3**
+
+```lua
+local bt = require("bt")
+function bt.inverter(child)
+  return function(agent)
+    local s = child(agent)
+    if s == "success" then return "failure" elseif s == "failure" then return "success" end
+    return s
+  end
+end
+function bt.repeat_n(n, child)
+  local count = 0
+  return function(agent)
+    local s = child(agent)
+    if s == "success" then count = count + 1 end
+    if s == "failure" then return "failure" end
+    return count >= n and "success" or "running"
+  end
+end
+local not_hurt = bt.inverter(bt.condition(function(a) return a.hp < 5 end))
+local swing3 = bt.repeat_n(3, bt.action(function(a) a.swings = a.swings + 1; return "success" end))
+local a = { hp = 8, swings = 0 }
+print(not_hurt(a), swing3(a), swing3(a), swing3(a), a.swings)
+```
+
+Output:
+
+```text
+success	running	running	success	3
+```
+
+**18.4**
+
+```lua
+local c1 = 1.70158
+local c3 = c1 + 1
+local function out_back(t) return 1 + c3 * (t - 1) ^ 3 + c1 * (t - 1) ^ 2 end
+print(("%.4f %.4f %.4f"):format(out_back(0), out_back(0.8), out_back(1)), out_back(0.8) > 1)
+```
+
+Output:
+
+```text
+0.0000 1.0465 1.0000	true
+```
+
+**18.5**
+
+```lua
+local script = [[
+if has "met_shopkeeper" then
+  say "Back again? The potions have not got cheaper."
+else
+  say "Welcome, traveller. I have not seen you before."
+  set "met_shopkeeper"
+end
+]]
+local function run(source, flags)
+  local lines = {}
+  local env = {
+    say = function(t) lines[#lines + 1] = t end,
+    set = function(f) flags[f] = true end,
+    has = function(f) return flags[f] == true end,
+  }
+  assert(load(source, "=dialogue", "t", env))()
+  return lines
+end
+local flags = {}
+print(run(script, flags)[1])
+print(run(script, flags)[1])
+```
+
+Output:
+
+```text
+Welcome, traveller. I have not seen you before.
+Back again? The potions have not got cheaper.
+```
+
+Keeping the flags in a table that the game owns, rather than in the script's environment, is what lets them survive between conversations and be written into a save file.
 
 ## Appendix B: Glossary
 
 | Term | Meaning |
 | --- | --- |
+| A* | A pathfinding algorithm that explores cells in order of known cost plus estimated remaining cost, and finds a shortest path when the estimate never overestimates (Chapter 17). |
+| Accumulator | In a fixed-timestep loop, the stored leftover frame time that is spent in whole simulation steps (Chapter 15). |
 | Array part | The section of a table that stores integer keys 1..n contiguously, for speed (Chapter 5). |
+| Behaviour tree | AI built from small nodes (sequence, selector, condition, action) that each return success, failure or running (Chapter 18). |
+| Binary heap | An array arranged so each parent is no larger than its children, giving the smallest item in O(log n); used as a priority queue (Chapter 17). |
 | Border | An index n where `t[n]` is not nil and `t[n+1]` is nil; `#t` returns some border (Chapter 5). |
 | Bytecode | The instructions of Lua's virtual machine, produced by the compiler and listed by `luac -l` (Chapter 13). |
 | C API | The functions and macros through which C code embeds and extends Lua (Chapter 14). |
@@ -6499,9 +10342,14 @@ The Skirmish loader leaves `getmetatable` out of the sandbox for exactly this re
 | Closure | A function together with the outer local variables (upvalues) it captures (Chapter 4). |
 | Coroutine | A function that can suspend itself with `yield` and be resumed later, keeping its state (Chapter 11). |
 | Dispatch table | A table that maps keys to functions, used instead of a `switch` statement (Chapter 5). |
+| Easing function | A function mapping time from 0 to 1 onto progress from 0 to 1, used to shape tweens (Chapter 18). |
 | Embedding | Running Lua inside a host program written in C or C++ (Chapter 14). |
+| Entity-component-system (ECS) | A design where entities are ids, components are plain data attached to them, and systems process every entity with a given set of components (Chapter 17). |
 | Environment | The table a chunk uses for its global names: `_ENV` in 5.2 and later, `setfenv` in 5.1 (Chapters 2 and 15). |
+| Error boundary | A protected call around one independent piece of work, so that its failure is logged and contained (Chapter 10). |
 | Finalizer | A `__gc` metamethod, run before the garbage collector frees an object (Chapter 13). |
+| Finite state machine | A set of states with rules for moving between them, often written as a transition table (Chapter 18). |
+| Fixed timestep | Running the simulation in steps of constant length, independent of the frame rate (Chapter 15). |
 | Full coroutine | A coroutine that can yield from any depth of nested function calls (Chapter 11). |
 | Garbage collector | The part of Lua that frees memory no longer reachable from the program (Chapter 13). |
 | Generational mode | A garbage collection mode that collects young objects often and old ones rarely (Chapter 13). |
@@ -6520,18 +10368,23 @@ The Skirmish loader leaves `getmetatable` out of the sandbox for exactly this re
 | Mixin | A set of functions copied into a class to give it a capability without inheritance (Chapter 8). |
 | Module | A file that returns a value, usually a table of functions, loaded with `require` (Chapter 9). |
 | Named vararg | The 5.5 syntax `function f(...name)` that gives the extra arguments a table name (Chapter 4). |
-| Protected call | Calling a function with `pcall`, `xpcall` or `lua_pcall` so errors are caught, not propagated (Chapter 10). |
 | Proper tail call | A call in the form `return f(args)` that reuses the caller's stack frame (Chapter 4). |
+| Protected call | Calling a function with `pcall`, `xpcall` or `lua_pcall` so errors are caught, not propagated (Chapter 10). |
 | Proxy | An empty table whose metamethods intercept every read and write to another table (Chapter 7). |
 | Registry | A table only C code can reach, used to hold Lua values between C calls (Chapter 14). |
+| Ring buffer | A fixed-size array that overwrites its oldest item, used for logs and input history (Chapter 17). |
 | Sandbox | A restricted environment for running untrusted code safely (Chapter 16). |
+| Schema | A table that describes the allowed keys, types and defaults of a configuration, used to validate it (Chapter 16). |
 | Sequence | A table whose positive integer keys are exactly 1..n with no holes (Chapter 5). |
+| Spatial hash | A table of buckets keyed by position, used to find nearby objects without checking every object (Chapter 17). |
 | Stack (virtual) | The array of values through which C and Lua pass arguments and results (Chapter 14). |
+| State stack | A stack of game states in which only the top one receives updates and input (Chapter 15). |
+| Strict mode | A metatable on `_G` that raises an error on reads and writes of undeclared globals (Chapter 9). |
 | To-be-closed variable | A local declared with `<close>`, whose value's `__close` metamethod runs when it leaves scope (Chapters 2 and 7). |
+| Tween | An animation of a field from one value to another over a duration (Chapter 18). |
 | Upvalue | An outer local variable captured by a closure (Chapter 4). |
 | Userdata | A block of raw memory managed by Lua, used by C code to represent its own objects (Chapter 14). |
 | Weak table | A table whose keys or values do not keep objects alive, set with `__mode` (Chapter 13). |
-
 
 ## Appendix C: References
 
@@ -6561,6 +10414,14 @@ These are the official homes of the projects discussed. They were not individual
 - **Neovim:** the built-in help, `:help lua-guide`, and [neovim.io](https://neovim.io).
 - **lua-language-server:** [luals.github.io](https://luals.github.io), for editor support and annotations.
 - **sol2:** [github.com/ThePhD/sol2](https://github.com/ThePhD/sol2), the C++ binding library.
+
+### Further reading for Chapters 15, 17 and 18
+
+These are standard works on the game-programming techniques in the later chapters. They are cited from the author's knowledge and were not re-checked online for this edition:
+
+- Glenn Fiedler, "Fix Your Timestep!", Gaffer On Games (2004): the classic explanation of the accumulator loop and interpolation in Section 15.7.
+- Robert Nystrom, *Game Programming Patterns* (Genever Benning, 2014), also free to read online: the chapters "State", "Component", "Event Queue" and "Spatial Partition" cover Sections 17.2, 17.5, 17.6 and 18.3 in more depth.
+- Peter E. Hart, Nils J. Nilsson and Bertram Raphael, "A Formal Basis for the Heuristic Determination of Minimum Cost Paths", *IEEE Transactions on Systems Science and Cybernetics* 4(2), 1968: the original description of A*.
 
 ### Version notes at a glance
 

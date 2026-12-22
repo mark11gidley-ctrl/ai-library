@@ -159,8 +159,57 @@ The glTF exporter reads these parts of a material:
 
 Anything else, including Noise, Color Ramp and Math nodes, is ignored or exported as a constant. That is why the next chapter bakes.
 
+## 7.7 Reference values for common materials
+
+These approximate values give believable starting points. Colours are linear base colour as you would type them into the Principled BSDF; roughness and metallic are what you would bake or paint.
+
+| Material | Base colour (linear RGB) | Metallic | Roughness |
+| --- | --- | --- | --- |
+| Charcoal, very dark rubber | 0.02 to 0.04 | 0 | 0.8 to 0.95 |
+| Concrete | 0.2 to 0.35 | 0 | 0.8 to 0.95 |
+| Painted metal, satin | Paint colour | 0 | 0.4 to 0.6 |
+| Plastic, glossy | Plastic colour | 0 | 0.1 to 0.3 |
+| Wood, unfinished | (0.25, 0.15, 0.08) | 0 | 0.6 to 0.8 |
+| Snow, white paper | 0.8 to 0.9 | 0 | 0.7 to 0.9 |
+| Steel, brushed | (0.56, 0.57, 0.58) | 1 | 0.3 to 0.5 |
+| Aluminium | (0.91, 0.92, 0.92) | 1 | 0.2 to 0.4 |
+| Copper | (0.95, 0.64, 0.54) | 1 | 0.2 to 0.4 |
+| Gold | (1.0, 0.77, 0.34) | 1 | 0.1 to 0.3 |
+| Rust | (0.25, 0.08, 0.03) | 0 | 0.85 to 0.95 |
+
+For metals, the base colour *is* the reflection colour, which is why metals are bright. A dark grey metal reads as a dark, dirty metal, not as a dark non-metal. If you want a dark material that is not shiny, make it non-metallic with high roughness.
+
+## 7.8 Transparency and glass in game engines
+
+Transparent surfaces are expensive and fiddly in real time, so engines offer three modes, which glTF records as the material's alpha mode:
+
+| Mode | How it works | Use | Cost |
+| --- | --- | --- | --- |
+| Opaque | Ignore alpha | Everything solid | Cheapest |
+| Alpha clip (Mask) | Each pixel is fully visible or fully hidden at a threshold | Foliage cards, fences, chain-link, decals with hard edges | Cheap, sorts correctly |
+| Alpha blend | Pixels mix with what is behind | Glass, smoke, holograms | Costly; sorting problems where transparent surfaces overlap |
+
+In Blender, the glTF exporter decides the mode from how alpha reaches the Principled BSDF: a straight connection gives Blend, and a **Math > Round** or **Greater Than** node before the Alpha input gives Mask. The Walker's glass is opaque with a dark base colour, a low roughness and emission, which reads as glass at game distances at no transparency cost. Use real transparency only where the player must see through.
+
+## 7.9 Reusing materials with node groups
+
+When several materials share a setup, such as the paint-wear mask, put it in a **node group**: select the nodes and press **Ctrl+G**. The group appears as one node with the inputs and outputs you expose, and every material using it updates when you edit the group. **Tab** enters and leaves a group. Node groups can be appended from another file and marked as assets for the Asset Browser, so a studio can keep a library of standard surfaces.
+
+## 7.10 Common material mistakes
+
+| Mistake | Symptom | Fix |
+| --- | --- | --- |
+| Data maps left as sRGB | Roughness and normals look wrong | Set Non-Color |
+| Normal map plugged straight into Normal | Strange lighting | Put a Normal Map node between |
+| Metallic in between 0 and 1 everywhere | Plasticky, unrealistic metal | Use 0 or 1, with greys only at transitions |
+| Pure black or white base colour | Dead, unrealistic surface | Stay within about 0.02 to 0.9 |
+| Procedural nodes expected in the engine | Material exports as a flat colour | Bake to textures (chapter 8) |
+| Many materials on one asset | Many draw calls | Merge materials; use one texture set |
+
 ## Exercises
 
 1. **Rust instead of paint.** Copy Walker_Paint and change it to rusty iron: a Voronoi or Noise mask for rust patches, rust colour around (0.25, 0.08, 0.03), rust roughness 0.9 and non-metallic, iron roughness 0.45 and metallic.
 2. **Read a node tree.** Write a function that prints a material's node tree as a list of links in the form `Noise Texture.Fac -> Color Ramp.Fac`. Run it on Walker_Paint. How would you use it to compare two materials in a code review?
 3. **Colour-space bug hunt.** Load any image into an Image Texture node twice, once as sRGB and once as Non-Color, and plug each into Roughness on two spheres. Render both and explain the difference you see. Then write a script that warns about every image plugged into Roughness, Metallic or a Normal Map node whose colour space is not Non-Color.
+4. **Real-world values.** Make three spheres with materials for gold, rubber and concrete using the reference table. Render them under one area light and check that the gold reflects coloured highlights while the rubber does not.
+5. **A wear node group.** Turn the Noise, Color Ramp and Map Range part of Walker_Paint into a node group named `Wear Mask` with inputs Scale and Amount and outputs Mask and Roughness. Use it in a second material for a different colour of mech.

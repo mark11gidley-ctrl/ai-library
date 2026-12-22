@@ -231,7 +231,96 @@ hi from a custom environment
 true
 ```
 
-## 2.10 Summary
+## 2.10 Under the hood: values and references
+
+Inside the interpreter every Lua value is a small fixed-size record holding a type tag and either the value itself or a pointer to it. This one fact explains a lot of Lua's behaviour:
+
+| Kind | Stored as | Assignment and argument passing | Equality `==` |
+| --- | --- | --- | --- |
+| `nil`, booleans, numbers | the value itself | copies the value | compares values |
+| strings | a pointer to an immutable, usually interned string | copies the pointer, but strings never change, so it behaves like a copy | compares contents (short strings by pointer) |
+| tables, functions, userdata, threads | a pointer to a heap object | copies the pointer: both names see the same object | compares identity |
+
+So a function can change a table you pass it, but it cannot change your number or string:
+
+```lua
+local function bump(n, t, s)
+  n = n + 1             -- changes only the parameter
+  t.count = t.count + 1 -- changes the shared table
+  s = s .. "!"          -- builds a new string; the caller's is untouched
+end
+local n, t, s = 1, { count = 1 }, "hi"
+bump(n, t, s)
+print(n, t.count, s)
+```
+
+Output:
+
+```text
+1	2	hi
+```
+
+Short strings (up to 40 bytes in the reference implementation) are *interned*: Lua keeps one copy of each distinct short string, so comparing two of them or using one as a table key is as cheap as comparing pointers. Longer strings are hashed and compared by content only when needed. This is why using strings as identifiers, for example `entity.state == "attacking"`, is fast in Lua, where in some languages it would be slow.
+
+## 2.11 Number pitfalls
+
+Numbers cause more subtle bugs than any other type, because integers and floats look alike but behave differently at the edges.
+
+```lua
+print(math.floor(3.7), math.type(math.floor(3.7)))   -- floor returns an integer if it can
+print(0.1 + 0.2 == 0.3, math.abs((0.1 + 0.2) - 0.3) < 1e-9)
+print(1 // 0.0, -1 // 0.0, 0/0 ~= 0/0)                 -- float division by zero
+print((pcall(function() return 1 // 0 end)))           -- integer division by zero is an error
+print(math.maxinteger + 1.0 == math.maxinteger + 1.0)  -- float arithmetic does not wrap
+print(tonumber("ff", 16), tonumber("777", 8), tonumber("z", 36))
+print(tonumber("  42  "), tonumber("4 2"), tonumber("0x1p-2"))
+print(string.format("%.0f", 2.5), string.format("%.0f", 3.5))   -- banker's rounding in C
+```
+
+Output:
+
+```text
+3	integer
+false	true
+inf	-inf	true
+false
+true
+255	511	35
+42	nil	0.25
+2	4
+```
+
+Rules to take away:
+
+- **Never compare floats for exact equality** after arithmetic. Compare with a tolerance, or keep values as integers (for example, store money in cents and game positions in whole tiles or fixed-point units).
+- **Integer division and modulo by zero raise errors; float division gives `inf` or `nan`.** If a divisor can be zero, check it first. The error text differs between versions: Lua 5.4 says "attempt to perform 'n//0'" and Lua 5.5 says "attempt to divide by zero", which is why the listing prints only `false`.
+- **NaN is the only value not equal to itself.** `x ~= x` is the standard test for NaN.
+- **`string.format("%.0f")` uses the C library's rounding,** which rounds halves to even. For "round half up", use `math.floor(x + 0.5)`.
+- **`tonumber` accepts a base from 2 to 36,** which makes parsing hex colours and binary flags easy, and returns `nil` for anything malformed rather than raising an error.
+
+A common game example is turning a hex colour such as `"#ff8800"` into normalised components:
+
+```lua
+local function hex_colour(s)
+  local r, g, b = s:match("^#(%x%x)(%x%x)(%x%x)$")
+  if not r then return nil, "bad colour: " .. s end
+  return tonumber(r, 16) / 255, tonumber(g, 16) / 255, tonumber(b, 16) / 255
+end
+local r, g, b = hex_colour("#ff8800")
+print(("%.3f %.3f %.3f"):format(r, g, b))
+print(hex_colour("orange"))
+```
+
+Output:
+
+```text
+1.000 0.533 0.000
+nil	bad colour: orange
+```
+
+The listing formats the components with `%.3f` because Lua 5.4 and 5.5 print some floats with different numbers of digits (Section 12.3).
+
+## 2.12 Summary
 
 - Lua has eight types. Values carry types; variables do not.
 - Only `false` and `nil` are false in conditions.
@@ -247,3 +336,5 @@ true
 3. Explain why `if 0 then print("yes") end` prints `yes`, and rewrite it to test for zero.
 4. Write a 5.5 chunk that declares only the globals it needs, and show that a misspelt `prnit` is rejected at compile time.
 5. Use `load` with a custom environment to run the code `x = 1` and show that it does not create a global `x` in `_G`.
+6. Write `safe_idiv(a, b)` that returns `a // b`, or `nil` and an error message when `b` is zero, for both integer and float arguments.
+7. Write `is_nan(x)` and `is_integer_valued(x)`, which is true for `3` and `3.0` but false for `3.5`, `"3"` and NaN.

@@ -221,7 +221,107 @@ until rolls == 10
 print(("%d hits out of %d rolls"):format(hits, rolls))
 ```
 
-## 3.10 Summary
+## 3.10 Nil-safe access and guard chains
+
+Game data is full of optional fields: an entity may or may not have a target, a target may or may not have a position. Because `and` returns its first false operand, a chain of `and` stops at the first missing link instead of raising an error:
+
+```lua
+local unit = { target = { name = "Grub" } }
+local x = unit.target and unit.target.pos and unit.target.pos.x
+print(x)                                  -- nil, no error
+
+local function get(t, ...)                -- walk a path of keys safely
+  for i = 1, select("#", ...) do
+    if type(t) ~= "table" then return nil end
+    t = t[select(i, ...)]
+  end
+  return t
+end
+local config = { video = { resolution = { w = 1280, h = 720 } } }
+print(get(config, "video", "resolution", "w"), get(config, "audio", "volume"))
+```
+
+Output:
+
+```text
+nil
+1280	nil
+```
+
+The guard pattern `if not x then return end` at the top of a function, sometimes called an *early return*, keeps the main logic unindented and is the idiomatic way to handle missing data in Lua.
+
+## 3.11 Loops in depth
+
+**The bounds of a numeric `for` are evaluated once.** Changing the variable that held the limit has no effect on a loop already running:
+
+```lua
+local n = 3
+for i = 1, n do
+  n = 10                       -- too late: the limit was already read
+  io.write(i, " ")
+end
+print("| n is now", n)
+```
+
+Output:
+
+```text
+1 2 3 | n is now	10
+```
+
+**Float steps drift.** Decimal fractions such as `0.1` have no exact binary representation, so a float loop can run one time fewer than you expect. Here the loop from 0 to 0.3 in steps of 0.1 should run four times, but the third step lands just above 0.3. Loop over integers and compute the float instead:
+
+```lua
+local count = 0
+for x = 0, 0.3, 0.1 do count = count + 1 end
+print("float loop ran", count, "times")
+
+local ok = 0
+for i = 0, 3 do local x = i / 10; ok = ok + 1 end
+print("integer loop ran", ok, "times")
+
+local sum = 0
+for _ = 1, 10 do sum = sum + 0.1 end
+print(sum == 1.0, ("%.17g"):format(sum))
+```
+
+Output:
+
+```text
+float loop ran	3	times
+integer loop ran	4	times
+false	0.99999999999999989
+```
+
+**Removing elements while iterating forwards skips items.** Iterate backwards when you remove from an array in a loop:
+
+```lua
+local enemies = { "a", "dead", "dead", "b" }
+for i = #enemies, 1, -1 do
+  if enemies[i] == "dead" then table.remove(enemies, i) end
+end
+print(table.concat(enemies, ","))
+```
+
+Output:
+
+```text
+a,b
+```
+
+Which loop to use:
+
+| Situation | Loop |
+| --- | --- |
+| Count a known number of times | numeric `for` with integer bounds |
+| Walk an array in order | `for i, v in ipairs(t)` (or numeric `for` with `#t` when you need the index arithmetic) |
+| Walk every key of a table | `for k, v in pairs(t)` |
+| Repeat until a condition, test first | `while` |
+| Repeat at least once, test after | `repeat ... until` |
+| Walk a custom sequence | generic `for` with an iterator (Chapter 4) or a coroutine (Chapter 11) |
+| Remove items from an array while walking it | numeric `for` from `#t` down to 1 |
+
+## 3.12 Summary
 
 - `~=` is "not equal". Comparisons never convert between strings and numbers.
 - `and`/`or` return operands: `x or default` and `c and a or b` are standard idioms.
@@ -235,3 +335,5 @@ print(("%d hits out of %d rolls"):format(hits, rolls))
 3. Show with a short program why `c and false or "fallback"` misbehaves, and fix it with `if`.
 4. Use bit flags to store four abilities (fly, swim, climb, burrow) for a creature, then print which abilities it has.
 5. Write a nested loop that finds the first pair (a, b) with 1 ≤ a < b ≤ 20 and a² + b² = 15², and leaves both loops with `goto`.
+6. Write `collatz_steps(n)` that counts how many steps the rule "halve if even, otherwise triple and add one" takes to reach 1, and find which starting number below 30 takes the most steps.
+7. Use the sieve of Eratosthenes to print all primes below 50.

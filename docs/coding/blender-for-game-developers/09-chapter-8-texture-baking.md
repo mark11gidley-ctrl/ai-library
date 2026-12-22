@@ -175,11 +175,11 @@ bpy.ops.wm.save_as_mainfile(filepath="walker_baked.blend")
 Output:
 
 ```text
-Walker_BaseColor  mean RGB (0.54, 0.35, 0.16)   246.1 KB
-Walker_Roughness  mean RGB (0.59, 0.59, 0.59)    37.5 KB
-Walker_Metallic   mean RGB (0.01, 0.02, 0.03)    38.1 KB
-Walker_AO         mean RGB (0.63, 0.63, 0.63)   173.9 KB
-Walker_Normal     mean RGB (0.50, 0.50, 0.95)   118.8 KB
+Walker_BaseColor  mean RGB (0.55, 0.36, 0.16)   265.4 KB
+Walker_Roughness  mean RGB (0.60, 0.60, 0.60)    41.3 KB
+Walker_Metallic   mean RGB (0.01, 0.03, 0.03)    41.6 KB
+Walker_AO         mean RGB (0.64, 0.64, 0.64)   189.0 KB
+Walker_Normal     mean RGB (0.50, 0.50, 0.96)   181.4 KB
 Paint inputs now textured: ['Base Color', 'Metallic', 'Normal', 'Roughness']
 ```
 
@@ -209,8 +209,40 @@ Multiplying AO into the base colour is a common mobile and web shortcut, because
 | Streaks or holes in a normal bake | Extrusion too small or too large | Adjust extrusion, or model a cage |
 | Baked colours look washed out | Base colour image set to Non-Color, or data map set to sRGB | Fix the colour spaces |
 
+## 8.7 Walkthrough: baking a normal map by hand
+
+The script's normal bake, done in the interface:
+
+1. Duplicate the Walker (**Shift+D**, right-click to cancel the move), name it `Walker_High`, and add a **Subdivision Surface** modifier at level 2.
+2. Select the low-poly Walker. In the Shader Editor add an **Image Texture** node, click **New**, name the image `Walker_Normal`, 512 × 512, untick Alpha, and set its colour space to **Non-Color**. Leave the node selected (active).
+3. In the Outliner, click `Walker_High`, then **Ctrl+click** the Walker so the low poly is active and both are selected.
+4. **Render Properties**: engine **Cycles**. Open the **Bake** panel: Bake Type **Normal**, Space **Tangent**, tick **Selected to Active**, **Extrusion** 0.02 m, Margin 8 px.
+5. Click **Bake**. When it finishes, the image shows in the Image Editor; **Image > Save As**.
+6. Hide or delete `Walker_High`.
+
+<figure markdown="span">
+  ![The baked tangent-space normal map of the Walker (shown at 384 px). Flat areas are the neutral light blue (0.5, 0.5, 1.0); the coloured fringes along island edges are where the subdivided high-poly copy rounds the corners.](images/blender/fig_normal_map.png){ loading=lazy }
+  <figcaption>The baked tangent-space normal map of the Walker (shown at 384 px). Flat areas are the neutral light blue (0.5, 0.5, 1.0); the coloured fringes along island edges are where the subdivided high-poly copy rounds the corners.</figcaption>
+</figure>
+
+## 8.8 Cages, extrusion and ray distance
+
+When baking from high to low, Cycles shoots rays from the low-poly surface to find the high-poly surface. **Extrusion** first pushes the start points outward along the normals, so rays start outside the high poly and travel inward. Too little extrusion and rays start inside the high poly, giving holes or black texels; too much and rays hit the wrong part of the model, such as a leg picking up the detail of the other leg.
+
+For difficult shapes, model a **cage**: a copy of the low poly, inflated so it encloses the high poly everywhere, chosen in the Bake panel's **Cage Object** field. **Max Ray Distance** limits how far rays travel, which stops them reaching across gaps. A common trick for multi-part models like the Walker is an **exploded bake**: move the parts apart before baking (or bake each part separately) so no ray can hit a neighbour, then move them back. Chapter 17 bakes a sculpted boulder and checks for missed texels.
+
+## 8.9 A bake checklist
+
+1. Low poly: final topology, triangulated or with predictable triangulation, UVs with margins, smooth shading or weighted normals.
+2. High poly: same position, enclosing or matching the low poly's surface, no gaps the rays could miss.
+3. Every material on the low poly has an active Image Texture node with the target image; data maps Non-Color.
+4. Engine Cycles; sensible samples (1 for normals, 32 to 128 for AO); margin set.
+5. After baking: save the images, look at them, apply them to the material and check in Material Preview.
+
 ## Exercises
 
 1. **A packed ORM texture.** Many engines want ambient occlusion, roughness and metallic packed into one image's red, green and blue channels (an ORM map). Write NumPy code that reads `Walker_AO`, `Walker_Roughness` and `Walker_Metallic` and writes `Walker_ORM.png`. Which glTF texture would you plug it into, and which channels would glTF read?
 2. **Bake lighting.** Bake a Combined pass of the Walker lit by the chapter 11 lights into a new image, then display it on an emission-only material. When is baked lighting worth doing for a game, and what does it cost?
 3. **Resolution test.** Rerun the bake at 256, 512 and 1,024 pixels. Record the bake time and file sizes, and look at the base colour at each size in the viewport from 3 m away. Which would you ship for a web game, and why?
+4. **Exploded bake.** Move the Walker's legs 1 m apart from the body in a copy of the file, bake ambient occlusion, and compare with the unexploded bake. Which parts of the AO change, and which version would you ship?
+5. **Missed texels.** Write a NumPy check that reports the percentage of near-black texels inside UV islands of a normal map (use the AO bake to find which texels are inside islands). Run it on bakes with extrusion 0, 0.02 and 0.05 m.

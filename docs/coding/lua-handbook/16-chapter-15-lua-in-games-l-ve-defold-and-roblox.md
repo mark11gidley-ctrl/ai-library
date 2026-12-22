@@ -218,7 +218,109 @@ The simulation advances one round every 0.6 seconds using an accumulator, so the
 
 Note one LÖVE-specific detail: LÖVE's `require` also searches `?/init.lua`, so `require("skirmish")` finds `skirmish/init.lua`. Plain LuaJIT's default `package.path` does not include that pattern, which is why the stub adds it.
 
-## 15.7 Summary
+## 15.7 The game loop: fixed timesteps and interpolation
+
+LÖVE calls `love.update(dt)` once per frame with the time since the last frame. Using that `dt` directly for movement is fine for simple games, but it makes physics and combat depend on the frame rate: a slow frame produces one big step, which can let a fast bullet pass through a wall. Most action games therefore run their simulation at a *fixed* rate, say 60 steps per second, and let rendering run as fast as it can. An *accumulator* converts variable frame times into whole fixed steps:
+
+```lua
+local STEP = 1 / 60
+local accumulator, steps_run = 0, 0
+local state = { x = 0, prev_x = 0, vx = 120 }           -- pixels per second
+
+local function simulate(dt)
+  state.prev_x = state.x
+  state.x = state.x + state.vx * dt
+  steps_run = steps_run + 1
+end
+
+local function frame(dt)                                -- what love.update would do
+  dt = math.min(dt, 0.25)                               -- avoid a "spiral of death"
+  accumulator = accumulator + dt
+  while accumulator >= STEP do
+    simulate(STEP)
+    accumulator = accumulator - STEP
+  end
+  local alpha = accumulator / STEP                      -- how far into the next step
+  return state.prev_x + (state.x - state.prev_x) * alpha   -- position to draw
+end
+
+local frame_times = { 1/30, 1/144, 1/144, 1/60, 0.1, 1/60 }   -- an uneven frame rate
+local total = 0
+for _, dt in ipairs(frame_times) do frame(dt); total = total + dt end
+print(("simulated %.4f s in %d fixed steps, %.4f s left over"):format(
+  steps_run * STEP, steps_run, accumulator))
+print(("x = %.1f, which is vx * simulated time: %s"):format(
+  state.x, tostring(math.abs(state.x - 120 * steps_run * STEP) < 1e-9)))
+```
+
+Output:
+
+```text
+simulated 0.1667 s in 10 fixed steps, 0.0139 s left over
+x = 20.0, which is vx * simulated time: true
+```
+
+The six frames add up to about 0.181 seconds, which is ten whole steps of 1/60 second with the remainder carried into the next frame. Three parts make this work. The `while` loop runs as many fixed steps as the elapsed time allows, so the simulation advances at exactly 60 steps per second of game time however uneven the frames are. Clamping `dt` stops a long pause (a window drag, a breakpoint) from forcing hundreds of catch-up steps. And `alpha` lets the renderer draw each object between its previous and current positions, so motion looks smooth even when a frame falls between two steps.
+
+## 15.8 Scenes and state stacks
+
+A game moves between screens: title, gameplay, pause, inventory, game over. A *state stack* handles this neatly. The top state receives updates, input and drawing; pushing a pause menu on top of gameplay suspends gameplay without destroying it, and popping the menu resumes exactly where play left off.
+
+```lua
+local Stack = { states = {} }
+function Stack.push(s) Stack.states[#Stack.states + 1] = s; if s.enter then s:enter() end end
+function Stack.pop()
+  local s = table.remove(Stack.states)
+  if s and s.leave then s:leave() end
+  return s
+end
+function Stack.top() return Stack.states[#Stack.states] end
+function Stack.update(dt) local s = Stack.top(); if s and s.update then s:update(dt) end end
+function Stack.keypressed(k) local s = Stack.top(); if s and s.keypressed then s:keypressed(k) end end
+
+local Pause = { name = "pause" }
+function Pause:enter() print("paused") end
+function Pause:leave() print("resumed") end
+function Pause:keypressed(k) if k == "escape" then Stack.pop() end end
+
+local Play = { name = "play", time = 0 }
+function Play:update(dt) self.time = self.time + dt end
+function Play:keypressed(k) if k == "escape" then Stack.push(Pause) end end
+
+Stack.push(Play)
+Stack.update(1.0)
+Stack.keypressed("escape")          -- opens the pause menu
+Stack.update(5.0)                   -- goes to the pause state, which ignores time
+Stack.keypressed("escape")          -- closes it
+Stack.update(1.0)
+print(Stack.top().name, Play.time)
+```
+
+Output:
+
+```text
+paused
+resumed
+play	2.0
+```
+
+In LÖVE, forward `love.update`, `love.draw`, `love.keypressed` and the other callbacks to the stack. To draw gameplay dimmed behind a pause menu, let `Stack.draw` draw every state from the bottom up, or give each state a flag saying whether the state beneath it should still be drawn.
+
+## 15.9 Performance and shipping checklist for LÖVE
+
+| Area | Advice |
+| --- | --- |
+| Loading | create images, fonts, sounds and shaders once in `love.load`, never inside `love.update` or `love.draw` |
+| Drawing many sprites | use a `SpriteBatch` or a texture atlas; each separate `love.graphics.draw` of a different image is a separate draw call |
+| Text | cache `love.graphics.newText` objects for text that rarely changes |
+| Garbage | avoid creating tables per frame in `love.update` (Section 13.10); reuse vectors and particle tables |
+| Physics | `love.physics` (Box2D) expects metres, not pixels; set `love.physics.setMeter` and keep bodies a sensible size |
+| Timing | use `love.timer.getTime()` for measurements, not `os.clock()` |
+| Debugging | `love.errorhandler` can be replaced to show your own crash screen with the traceback |
+| Packaging | zip the game folder's contents (with `main.lua` at the top level of the zip) and rename it to `.love`; fuse it with the LÖVE executable to make a standalone build |
+| Saving | write only through `love.filesystem`, which uses a per-game save directory and works on every platform |
+
+## 15.10 Summary
 
 - LÖVE and Defold use LuaJIT with Lua 5.1 semantics; Roblox uses Luau, derived from 5.1 with types and conveniences.
 - Avoid 5.4/5.5-only features in code that must run in these engines, and use `setfenv` instead of `_ENV` there.
@@ -232,3 +334,5 @@ Note one LÖVE-specific detail: LÖVE's `require` also searches `?/init.lua`, so
 3. Write a compatibility module `compat.lua` that provides `unpack` (from `table.unpack` or the 5.1 global `unpack`) and `load_sandboxed(src, env)`, which uses `load` with an environment on Lua 5.2 and later and `loadstring` plus `setfenv` on Lua 5.1 and LuaJIT.
 4. Port the moving-square example to a Defold script that also clamps the position to a 960 by 640 screen.
 5. Write a Luau version of the Skirmish `Fighter` class with type annotations for its fields and methods.
+6. Add `Stack.draw()` to the state stack of Section 15.8. It draws the top state, and also the states beneath it for as long as each state above has `transparent = true`, drawing from the bottom up. Test it with gameplay, a transparent pause menu and an opaque inventory screen.
+7. Use the fixed-timestep loop of Section 15.7 to simulate a falling ball with gravity, and show that two very different sequences of frame times that add up to the same number of fixed steps give exactly the same height.

@@ -315,7 +315,107 @@ Snag hits Pip for 3 (3 left)
 
 It works, but every fighter is a loose bag of fields and the logic lives in free functions. Chapters 7 and 8 turn these records into proper objects.
 
-## 5.10 Summary
+## 5.10 Table performance and memory
+
+A table has two parts: an *array part* for the keys 1 to n, stored as a plain vector, and a *hash part* for everything else. Knowing which part a key lands in explains most table performance advice.
+
+| Operation | Typical cost | Notes |
+| --- | --- | --- |
+| `t[i]` for `i` in the array part | very cheap | a bounds check and an index |
+| `t.name`, `t[k]` in the hash part | cheap | one hash and a probe; short strings are pre-hashed |
+| `t[#t + 1] = v` | cheap on average | the array part doubles when full, so growth is amortised |
+| `table.insert(t, 1, v)`, `table.remove(t, 1)` | proportional to `#t` | every element moves; use a queue (Section 5.7) instead |
+| `#t` | logarithmic in the worst case | a binary search for a border |
+| `pairs` over a table | proportional to the table's size, including empty slots | |
+
+**Avoid holes in arrays.** Setting `t[i] = nil` in the middle of a sequence makes `#t` unreliable, and `ipairs` stops at the first `nil`. Remove with `table.remove`, or use a separate `n` field and a sentinel such as `false`.
+
+**Reuse tables in hot code.** Creating a table costs an allocation now and garbage collection work later. In a game loop that runs sixty times a second, building a fresh `{x = ..., y = ...}` for every bullet every frame adds up. Keep a pool, or update fields in place:
+
+```lua
+local pool = {}
+local function acquire() return table.remove(pool) or {} end
+local function release(t)
+  for k in pairs(t) do t[k] = nil end    -- clear every field before reuse
+  pool[#pool + 1] = t
+end
+
+local b = acquire(); b.x, b.y = 10, 20
+release(b)
+local c = acquire()
+print(c == b, next(c))                   -- the same table, now empty
+```
+
+Output:
+
+```text
+true	nil
+```
+
+**Move blocks with `table.move`.** It copies a range of elements in one call, which is clearer and faster than a loop, and it handles overlapping ranges correctly:
+
+```lua
+local a = { 1, 2, 3, 4, 5 }
+table.move(a, 2, 5, 1)                  -- shift elements 2..5 down to 1..4
+a[5] = nil
+print(table.concat(a, " "))
+local b = table.move({ 7, 8 }, 1, 2, 3, { 1, 2 })   -- append into another table
+print(table.concat(b, " "))
+```
+
+Output:
+
+```text
+2 3 4 5
+1 2 7 8
+```
+
+**Preallocate when you know the size.** Lua 5.5 adds `table.create(narray, nhash)`, which reserves space up front so that a table filled in a loop never has to grow. It is only an optimisation: the table behaves exactly like one built with `{}`.
+
+```lua
+-- 5.5 only
+local grid = table.create(100)
+for i = 1, 100 do grid[i] = 0 end
+print(#grid)
+```
+
+Output:
+
+```text
+100
+```
+
+On Lua 5.4 a constructor with placeholders, such as `{0, 0, 0, 0}`, gives a similar effect for small fixed sizes.
+
+## 5.11 Common table mistakes
+
+| Mistake | What goes wrong | Fix |
+| --- | --- | --- |
+| `local b = a` to copy | both names share one table | write a copy function (Section 5.5) |
+| `t[1.0]` and `t[1]` thought different | floats with integer values are normalised, so they are the same key | none needed, but `t["1"]` *is* different |
+| Using `#t` on a dictionary | always 0 or meaningless | count with `pairs` |
+| Modifying a table's keys during `pairs` | undefined order or an error | assigning `nil` to existing fields is allowed; adding new keys is not |
+| Expecting `pairs` order | order changes between runs and versions | sort the keys first |
+| Using `nil` as a value | the key disappears | store `false` or a sentinel table |
+| `table.insert(t, pos, v)` with `pos > #t + 1` | an error, "position out of bounds" | append with `t[#t + 1] = v` |
+
+The last row is easy to check:
+
+```lua
+local t = { 1, 2 }
+local ok, err = pcall(table.insert, t, 5, "x")
+print(ok, err:match("%(.-%)$"))
+```
+
+Output:
+
+```text
+false	(position out of bounds)
+```
+
+The listing prints only the part in parentheses because the function name in the message differs: Lua 5.4 says `'insert'` and Lua 5.5 says `'table.insert'`.
+
+## 5.12 Summary
 
 - A table maps any non-nil key to a value. `t.k` is sugar for `t["k"]`.
 - Arrays start at 1. `#` is reliable only for sequences without holes.
@@ -330,3 +430,5 @@ It works, but every fighter is a loose bag of fields and the logic lives in free
 3. Write `keys_sorted(t)` that returns the keys of a dictionary as a sorted array, and use it to print a price list in alphabetical order.
 4. Write a `Set` with functions `union(a, b)`, `intersection(a, b)` and `tolist(s)`.
 5. Extend the Skirmish loop so it stops as soon as one team has no living fighters, and prints the winning team.
+6. Write `deep_copy(t)` that copies nested tables, copies a table that appears twice only once, and copes with a table that contains itself.
+7. Write `group_by(list, keyfn)` that returns a table mapping each key to an array of the items that produced it, keeping the original order, and use it to group Skirmish fighters by team.

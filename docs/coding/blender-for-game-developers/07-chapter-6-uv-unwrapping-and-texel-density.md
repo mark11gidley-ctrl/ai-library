@@ -136,8 +136,110 @@ Three API details from the script are worth knowing:
 2. `poly.loop_indices` gives the indices of a face's corners into `uv_layer.data`.
 3. UV operators such as `smart_project` need Edit Mode and work on the selected faces, so the script switches mode with `mode_set` and selects all first.
 
+## 6.6 Walkthrough: seams by hand on the torso
+
+Smart UV Project is fine for the Walker, but you should be able to place seams yourself, because hand-placed seams give fewer, larger islands, which means fewer visible texture breaks and better packing.
+
+1. Select the torso alone and **Tab** into Edit Mode, **2** for edge select.
+2. **Alt+click** an edge of the loop that runs around the back of the torso, where the player rarely looks. Mark it: **Ctrl+E > Mark Seam**.
+3. Mark the four edges around the window recess so the recess becomes its own island; it may get a different texture treatment.
+4. Mark one vertical edge at a back corner so the sides can unfold into one strip.
+5. Select all (**A**) and **U > Unwrap** with method **Angle Based**.
+6. In the UV Editor, press **L** over each island to select it and arrange them; **Ctrl+P** packs them automatically.
+
+Turn on **UV Sync Selection** (the arrows icon in the UV Editor header) when you want selecting in the UV Editor and the viewport to be the same selection.
+
+## 6.7 Checking UVs with a checker texture
+
+A **checker texture** shows distortion and density at a glance: squares should look square, all the same size, across the whole model. Blender can generate one (**Image > New**, Generated Type **UV Grid** or **Color Grid**), and the script below makes one in code, puts it on the Walker, and computes how big each square should look:
+
+```python
+# file: uv_checker.py
+"""Chapter 6: generate a UV checker texture and put it on the Walker."""
+import numpy as np
+import bpy
+
+SIZE, CELLS = 1024, 16
+bpy.ops.wm.open_mainfile(filepath="walker_uv.blend")
+walker = bpy.data.objects["Walker"]
+bpy.data.objects.remove(bpy.data.objects["Walker_LOD1"])     # only LOD0 here
+
+# A checker of light and dark squares, tinted by quadrant so rotation shows too.
+y, x = np.mgrid[0:SIZE, 0:SIZE]
+check = ((x // (SIZE // CELLS)) + (y // (SIZE // CELLS))) % 2
+tint = np.zeros((SIZE, SIZE, 3), dtype=np.float32)
+tint[(x < SIZE // 2) & (y < SIZE // 2)] = (0.9, 0.3, 0.3)     # bottom left: red
+tint[(x >= SIZE // 2) & (y < SIZE // 2)] = (0.3, 0.8, 0.3)    # bottom right: green
+tint[(x < SIZE // 2) & (y >= SIZE // 2)] = (0.3, 0.4, 0.9)    # top left: blue
+tint[(x >= SIZE // 2) & (y >= SIZE // 2)] = (0.9, 0.8, 0.3)   # top right: yellow
+rgb = tint * (0.45 + 0.55 * check[..., None])
+pixels = np.concatenate([rgb, np.ones((SIZE, SIZE, 1), np.float32)], axis=2)
+img = bpy.data.images.new("UV_Checker", SIZE, SIZE)
+img.pixels.foreach_set(pixels.astype(np.float32).ravel())   # float32, not float64
+img.filepath_raw = "textures/UV_Checker.png"
+img.file_format = "PNG"
+img.save()
+
+mat = bpy.data.materials.new("Checker")
+nodes, links = mat.node_tree.nodes, mat.node_tree.links
+tex = nodes.new("ShaderNodeTexImage")
+tex.image = img
+tex.interpolation = "Closest"                    # crisp squares, no blur
+links.new(tex.outputs["Color"], nodes["Principled BSDF"].inputs["Base Color"])
+walker.data.materials.clear()
+walker.data.materials.append(mat)
+cell_cm = 100 * (SIZE / CELLS) / 352.1             # chapter 6 density: 352.1 px/m
+print(f"UV_Checker.png {SIZE}x{SIZE}, {CELLS}x{CELLS} squares of {SIZE // CELLS} px")
+print(f"At 352.1 px/m each square should look {cell_cm:.1f} cm wide everywhere on the Walker")
+bpy.ops.wm.save_as_mainfile(filepath="walker_checker.blend")
+```
+
+Output:
+
+```text
+UV_Checker.png 1024x1024, 16x16 squares of 64 px
+At 352.1 px/m each square should look 18.2 cm wide everywhere on the Walker
+```
+
+<figure markdown="span">
+  ![The Walker with the generated checker texture. The squares are the same size on the torso, legs and guns because Average Islands Scale equalised the texel density. Each quarter of the texture has its own tint, so rotated or flipped islands are easy to spot.](images/blender/fig_uv_checker.png){ loading=lazy }
+  <figcaption>The Walker with the generated checker texture. The squares are the same size on the torso, legs and guns because Average Islands Scale equalised the texel density. Each quarter of the texture has its own tint, so rotated or flipped islands are easy to spot.</figcaption>
+</figure>
+
+Read a checker render like this:
+
+1. **Squares of different sizes** on different parts mean uneven texel density.
+2. **Rectangles or diamonds** mean stretching.
+3. **A sudden change of tint across a face** means an island boundary in a visible place.
+4. **Mirror-image checker patterns** on the two legs here are expected: the legs were mirrored, so their islands are mirror images too.
+
+The Image Texture node's **Interpolation** is set to Closest, which shows crisp squares instead of blurring them, so seams and stretching are easy to see.
+
+## 6.8 More UV tools
+
+| Tool | Where | Use |
+| --- | --- | --- |
+| Pin (P) and Live Unwrap | UV Editor; UV menu | Pin some UVs, then re-unwrap the rest around them |
+| Straighten, Align (Shift+W) | UV menu | Line up a strip of UVs for tiling textures |
+| Follow Active Quads | U menu | Unwrap a grid-like strip so it follows the active quad's shape; good for belts, pipes and trim |
+| Rip (V) | UV Editor | Split UVs without marking a seam in 3D |
+| Island margin and rotation | Pack Islands options | Tighter packing; rotation off for textures with a direction |
+| UV Squares, UVPackmaster | Third-party add-ons | Faster or tighter packing for large projects |
+
+## 6.9 Common UV mistakes
+
+| Mistake | Symptom in the engine | Fix |
+| --- | --- | --- |
+| Overlapping islands not meant to overlap | Baked shadows appear in two places | Select > Select Overlap in the UV Editor; repack |
+| Islands touching the edge of the square | Bleeding at a distance | Pack with a margin |
+| Different texel density | Some parts blurry, some sharp | Average Islands Scale, or scale important parts up on purpose |
+| Seams across a visible flat area | A line through the texture | Move seams to hard edges or hidden areas |
+| Two UV maps, wrong one active | Textures scrambled | Object Data > UV Maps: check which is active for render (the camera icon) |
+
 ## Exercises
 
 1. **Manual seams.** Make a cylinder with 16 sides, mark seams by hand, and unwrap it so that the side is one rectangular island and each cap is a circle. Check the stretch display. Then unwrap the same cylinder with Smart UV Project and compare the number of islands.
 2. **Pick a texture size.** The Walker has 5.477 m² of surface and its UVs use 64.8% of the square. Write a function that returns the smallest power-of-two texture size giving at least a target density, and print the answer for 256, 512 and 1,024 px/m.
 3. **Mirrored UVs.** Change the chapter 5 script so the UVs are unwrapped before the Mirror modifier is applied, with the modifier's **Mirror U** option off. What happens to the right side's islands, what does that do to the texel density, and what would go wrong if you then baked ambient occlusion?
+4. **Checker inspection.** Apply the checker to a cylinder unwrapped with a single seam and Angle Based Unwrap, and to the same cylinder after Smart UV Project. Render both and list every difference you see on the checker.
+5. **Follow Active Quads.** Model a 2 m long, 8-sided pipe with 20 segments along its length. Unwrap it with one seam and Follow Active Quads so it becomes one straight strip, and scale it so a tiling texture repeats every 0.5 m along the pipe.

@@ -156,8 +156,140 @@ Name LODs so the engine can find them. Unity's FBX importer groups children name
 
 Physics engines want simple convex shapes, not the render mesh. Model collision shapes as separate, very low-poly objects: boxes for the torso and feet, capsules for the legs. Engines recognise naming conventions: Unreal looks for meshes prefixed `UCX_` when importing FBX, and Godot turns objects whose names end in `-col` or `-convcolonly` into collision shapes on glTF import. Check your engine's documentation for its exact suffixes before you rely on them.
 
+## 5.6 Why the engine counts more vertices
+
+Blender's vertex count is not what the GPU draws. A GPU vertex carries a position, a normal and a UV coordinate together, so wherever the same position needs two different normals (a hard edge) or two different UVs (a seam), the engine must store two vertices. The script counts this exactly for the Walker:
+
+```python
+# file: engine_vertex_count.py
+"""Chapter 5: why the engine's vertex count is higher than Blender's."""
+import bpy
+
+def gpu_vertex_count(me, use_normals=True, use_uvs=True):
+    """A GPU vertex is a unique combination of position, normal and UV per corner."""
+    uv = me.uv_layers.active.data if (use_uvs and me.uv_layers.active) else None
+    normals = me.corner_normals                   # per-corner normals after smoothing
+    seen = set()
+    for loop in me.loops:
+        key = (loop.vertex_index,
+               tuple(round(c, 4) for c in normals[loop.index].vector) if use_normals else None,
+               tuple(round(c, 5) for c in uv[loop.index].uv) if uv else None)
+        seen.add(key)
+    return len(seen)
+
+bpy.ops.wm.open_mainfile(filepath="walker_uv.blend")
+me = bpy.data.objects["Walker"].data
+print("Blender vertices (positions only):", len(me.vertices))
+print("+ split where normals differ:     ", gpu_vertex_count(me, use_uvs=False))
+print("+ split where UVs differ:         ", gpu_vertex_count(me, use_normals=False))
+print("GPU vertices (both splits):       ", gpu_vertex_count(me))
+print("Corners (the upper limit):        ", len(me.loops))
+```
+
+Output:
+
+```text
+Blender vertices (positions only): 996
++ split where normals differ:      1076
++ split where UVs differ:          1680
+GPU vertices (both splits):        1680
+Corners (the upper limit):         3784
+```
+
+The 996 Blender vertices become 1,680 on the GPU. Hard edges alone add 80 vertices; UV seams add 684. The corner count, 3,784, is the worst case, reached when nothing is shared. Two practical lessons follow:
+
+1. **Put seams on hard edges.** A seam on a hard edge costs nothing extra, because that edge is split for its normals anyway. Smart UV Project does this naturally, which is why the combined count equals the UV-split count here.
+2. **Watch for flat shading.** A mesh whose GPU count equals its corner count is fully flat-shaded or has split normals everywhere. That is how this check caught the shading bug described in chapter 4.
+
+When a budget says "5,000 vertices", ask whether it means Blender vertices or engine vertices. Engines report the second.
+
+## 5.7 Collision shapes
+
+Physics engines want convex shapes with few faces, never the render mesh. Unreal, Godot and Unity all accept convex hulls, and convex shapes are far faster to test against than arbitrary meshes. The script wraps each of the Walker's parts in a convex hull and simplifies each to about 24 triangles:
+
+```python
+# file: collision_hulls.py
+"""Chapter 5: simple convex collision shapes, named for engine import."""
+import bmesh
+import bpy
+
+bpy.ops.wm.open_mainfile(filepath="walker_game.blend")
+walker = bpy.data.objects["Walker"]
+groups = {g.index: g.name for g in walker.vertex_groups}
+
+# Gather the vertex positions of each bone's part...
+points = {}
+for v in walker.data.vertices:
+    points.setdefault(groups[v.groups[0].group], []).append(v.co.copy())
+
+# ...and wrap each part in a convex hull: the cheapest shape physics engines accept.
+total = 0
+for part, cos in sorted(points.items()):
+    bm = bmesh.new()
+    verts = [bm.verts.new(co) for co in cos]
+    hull = bmesh.ops.convex_hull(bm, input=verts)
+    junk = {v for v in hull["geom_interior"] + hull["geom_unused"] if isinstance(v, bmesh.types.BMVert)}
+    bmesh.ops.delete(bm, geom=list(junk), context="VERTS")      # points inside the hull
+    bmesh.ops.triangulate(bm, faces=bm.faces)
+    me = bpy.data.meshes.new(f"{part}-col")
+    bm.to_mesh(me)
+    bm.free()
+    col = bpy.data.objects.new(f"{part}-col", me)   # Godot: "-col" suffix = collision
+    col.display_type = "WIRE"
+    bpy.context.scene.collection.objects.link(col)
+    raw = len(me.polygons)
+    # The bevels make the raw hull detailed; physics wants about 20-30 triangles.
+    dec = col.modifiers.new("Simplify", "DECIMATE")
+    dec.ratio = min(1.0, 24 / raw)
+    bpy.context.view_layer.objects.active = col
+    bpy.ops.object.modifier_apply(modifier="Simplify")
+    total += len(col.data.polygons)
+    print(f"{col.name:13s} hull {raw:3d} -> {len(col.data.polygons):3d} triangles")
+print(f"All hulls: {total} triangles, against {sum(len(p.vertices) - 2 for p in walker.data.polygons)} "
+      "in the render mesh")
+bpy.ops.wm.save_as_mainfile(filepath="walker_collision.blend")
+```
+
+Output:
+
+```text
+foot.L-col    hull 120 ->  24 triangles
+foot.R-col    hull 120 ->  24 triangles
+gun.L-col     hull 248 ->  24 triangles
+gun.R-col     hull 248 ->  24 triangles
+head-col      hull 140 ->  24 triangles
+pelvis-col    hull 108 ->  24 triangles
+shin.L-col    hull 132 ->  24 triangles
+shin.R-col    hull 132 ->  24 triangles
+thigh.L-col   hull 108 ->  24 triangles
+thigh.R-col   hull 108 ->  24 triangles
+torso-col     hull 108 ->  24 triangles
+All hulls: 264 triangles, against 1920 in the render mesh
+```
+
+Eleven hulls of 24 triangles cost 264 triangles in total, a seventh of the render mesh, and each is convex, which physics needs. The raw hulls had 108 to 248 triangles because they followed every bevel; physics does not need bevels. Name them for your engine: the `-col` suffix makes Godot create a collision shape on glTF import, and Unreal's FBX importer looks for meshes named `UCX_` plus the render mesh's name. Unity usually builds colliders in the editor instead, with Mesh Collider set to Convex.
+
+For a moving, animated character, engines normally use a single capsule for movement and parent simple shapes (boxes, capsules) to bones for hit detection. The per-part hulls here suit a ragdoll or a mech whose parts can be shot off.
+
+## 5.8 A game-ready checklist with reasons
+
+| Check | Why | How |
+| --- | --- | --- |
+| Scale 1, rotation 0 | Engines and skinning expect clean transforms | Ctrl+A > All Transforms |
+| Origin placed for gameplay | The engine pivots and places the asset there | Set Origin |
+| Units in metres, real size | Physics, lighting and level design are in metres | Measure against a 1.8 m reference |
+| Triangles within budget | Frame rate | Overlays > Statistics |
+| GPU vertices reasonable | Memory and vertex shader cost | The script in 5.6 |
+| No n-gons on curved or deforming faces | Unpredictable triangulation | Select > Select All by Trait > Faces by Sides |
+| Manifold, no loose geometry | Baking, physics, shadows | Select All by Trait > Non Manifold, Loose Geometry |
+| Normals outward and consistent | Back-face culling, lighting | Face Orientation overlay; Shift+N |
+| One material where possible | Draw calls | Material slots |
+| Collision shapes named | Physics | Engine naming rules |
+
 ## Exercises
 
 1. **Your own audit.** Add two checks to `audit()`: the number of faces with an area below 1 square millimetre (degenerate faces), and the number of materials. Run it on the Walker and on a fresh UV sphere.
 2. **Triangulate the caps.** Write a script that opens `walker_game.blend`, triangulates only faces with more than four vertices using `bmesh.ops.triangulate` with the BEAUTY method, and prints the n-gon and triangle counts before and after. Why does the triangle count not change?
 3. **Planar LOD.** Replace the Collapse decimation in the script with the Planar mode (`decimate_type = "DISSOLVE"`) at an angle limit of 5 degrees. Compare the triangle counts and describe where each method removes geometry.
+4. **Count GPU vertices.** Run the 5.6 script on a UV sphere with 32 segments, first flat-shaded and then smooth-shaded, both after a Smart UV Project. Explain each number.
+5. **Box colliders.** Replace the convex hulls with oriented bounding boxes: for each part, the eight corners of its bounding box (`ob.bound_box` after separating the part, or the min and max of its vertex coordinates). Compare the triangle count and describe a case where a box is a worse fit than a hull.

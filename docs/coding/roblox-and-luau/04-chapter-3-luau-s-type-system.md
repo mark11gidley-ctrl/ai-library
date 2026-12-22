@@ -186,7 +186,7 @@ local ada = firstWhere({ "Linus", "Ada" }, function(s) return s:sub(1, 1) == "A"
 print(big, ada) --> 8  Ada
 ```
 
-`T...` is a generic *type pack*: any number of values of any types. The `Signal` module (Chapter 5) uses it so that a `Signal<Player, number>` passes exactly a player and a number to its handlers.
+`T...` is a generic *type pack*: any number of values of any types. The `Signal` module (Chapter 6) uses it so that a `Signal<Player, number>` passes exactly a player and a number to its handlers.
 
 ## 3.7 Type aliases, export and typeof
 
@@ -298,7 +298,71 @@ The usual friction points, and their fixes:
 
 ## 3.11 Checking types outside Studio
 
-Studio's checker covers scripts inside a place. Projects kept as files (Chapter 15) use `luau-lsp`, an editor extension that brings the same checking, with Roblox's API definitions, to Visual Studio Code. The standalone `luau-analyze` program from the Luau release checks plain `.luau` files from the command line and suits continuous integration for pure modules.
+Studio's checker covers scripts inside a place. Projects kept as files (Chapter 19) use `luau-lsp`, an editor extension that brings the same checking, with Roblox's API definitions, to Visual Studio Code. The standalone `luau-analyze` program from the Luau release checks plain `.luau` files from the command line and suits continuous integration for pure modules.
+
+## 3.12 Reading type errors
+
+Type errors can look intimidating. Most say one of a few things:
+
+| Error text (shortened) | Meaning | Usual fix |
+| --- | --- | --- |
+| `Type 'nil' could not be converted into 'number'` | A value that may be `nil` is used where a definite value is required | Check for `nil` first, or give a default with `or` |
+| `Key 'levle' not found in table 'Profile'` | A misspelt or missing field on a sealed table | Fix the spelling, or add the field to the type |
+| `Type 'string' could not be converted into 'number'` | Wrong kind of value | Convert (`tonumber`), or fix the source |
+| `Cannot call a value of type 'Instance?'` / `Unknown global` | You used something that may not exist, or a name that is not defined | Refine or cast; check the spelling and the `local` |
+| `Not all codepaths in this function return 'number'` | Some branch falls off the end without returning | Add the missing `return` |
+| `TypeError: Type pack '...' could not be converted` | Wrong number of arguments or return values | Count them against the signature |
+
+When an error points at a line far from the real mistake, the cause is often an *inferred* type: Luau inferred a narrower type from an earlier assignment than you intended. Add an annotation where the variable is declared, and the error moves to the line that is really wrong.
+
+## 3.13 Typing the data model
+
+Instances you build in Studio are not known to the checker by name, so `workspace.Arena.Floor` is typed loosely. Three techniques keep scripts precise:
+
+**Look up once, cast once.** Gather the instances a script needs at the top, each with a cast, and use typed locals after that:
+
+```lua
+--!strict
+-- Studio · typed references at the top of a script
+local arena = workspace:WaitForChild("Arena") :: Model
+local floor = arena:WaitForChild("Floor") :: BasePart
+local shopPrompt = arena:WaitForChild("ShopStand"):WaitForChild("ShopPrompt") :: ProximityPrompt
+```
+
+**A checked lookup helper.** When the wrong class would be a real possibility, check instead of casting. With a generic and the class name, the helper both checks at runtime and returns a typed value:
+
+```lua
+--!strict
+-- Studio · ReplicatedStorage/Shared/Find
+local Find = {}
+
+-- Waits for a child and checks its class; errors with a clear message if it is wrong.
+function Find.child<T>(parent: Instance, name: string, className: string): T
+	local child = parent:WaitForChild(name, 10)
+	if child == nil then
+		error(`{parent:GetFullName()}.{name} did not appear`, 2)
+	end
+	if not child:IsA(className) then
+		error(`{child:GetFullName()} is a {child.ClassName}, expected {className}`, 2)
+	end
+	return child :: any
+end
+
+return Find
+```
+
+Used as `local floor: BasePart = Find.child(arena, "Floor", "BasePart")`, a renamed or replaced part fails loudly at startup with a message naming the problem, instead of failing obscurely later.
+
+**Types for attribute bags.** Attributes return `any`. Read them through small typed accessors (`local function shardValue(shard: Model): number`) that validate once, as Shard Rush does for `Value`.
+
+## 3.14 How much to type
+
+Strict typing everywhere is the goal for modules, but be pragmatic:
+
+- **Type the boundaries first**: module APIs (exported functions and types), remote handlers (as `unknown`), data loaded from stores. That is where wrong values enter.
+- **Let inference do the inside.** Locals inside functions rarely need annotations.
+- **Use `any` deliberately and visibly**, with a comment, when the type system cannot express something (some metatable tricks, highly dynamic data). An honest `any` beats a misleading type.
+- **Do not fight the checker with casts.** If you need many casts in one function, the design is usually fighting the types: restructure the data instead.
 
 ## Exercises
 
@@ -307,3 +371,5 @@ Studio's checker covers scripts inside a place. Projects kept as files (Chapter 
 3. Write a generic function `map<A, B>(list: {A}, f: (A) -> B): {B}` and use it to turn `{1, 2, 3}` into `{"1", "2", "3"}`.
 4. Explain the difference between `x :: Part` and `if x:IsA("Part") then`. Give one situation where each is the right choice.
 5. A teammate declares `local data: any = DataStore:GetAsync(key)`. Explain what checking they have lost, and rewrite the declaration with a better type.
+6. This function has a type error under strict mode. Find it, explain it, and fix it: `local function shardValue(shard: Model): number local v = shard:GetAttribute("Value") return v end`.
+7. Write a `Result<T>` tagged union type (`{ ok: true, value: T } | { ok: false, error: string }`) and a generic function `tryParseNumber(s: string): Result<number>`. Show a caller that handles both cases without casts.

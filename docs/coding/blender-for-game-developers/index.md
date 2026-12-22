@@ -25,10 +25,13 @@ Dec 22, 2026 · Mark Gidley
 - [Chapter 14: Scripting geometry and batch jobs](15-chapter-14-scripting-geometry-and-batch-jobs.md)
 - [Chapter 15: Writing add-ons and extensions](16-chapter-15-writing-add-ons-and-extensions.md)
 - [Chapter 16: Geometry Nodes and headless pipelines](17-chapter-16-geometry-nodes-and-headless-pipelines.md)
-- [Appendix A: Exercise solutions](18-appendix-a-exercise-solutions.md)
-- [Appendix B: Shortcut reference](19-appendix-b-shortcut-reference.md)
-- [Appendix C: Glossary](20-appendix-c-glossary.md)
-- [Appendix D: References](21-appendix-d-references.md)
+- [Chapter 17: Sculpting and retopology](18-chapter-17-sculpting-and-retopology.md)
+- [Chapter 18: Texture painting, decals and trim sheets](19-chapter-18-texture-painting-decals-and-trim-sheets.md)
+- [Chapter 19: Optimization and performance budgets](20-chapter-19-optimization-and-performance-budgets.md)
+- [Appendix A: Exercise solutions](21-appendix-a-exercise-solutions.md)
+- [Appendix B: Shortcut reference](22-appendix-b-shortcut-reference.md)
+- [Appendix C: Glossary](23-appendix-c-glossary.md)
+- [Appendix D: References](24-appendix-d-references.md)
 
 [Start reading :material-arrow-right:](01-preface.md){ .md-button .md-button--primary }
 

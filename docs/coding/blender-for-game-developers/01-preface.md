@@ -14,6 +14,7 @@ It belongs to the game development part of the Coding section of this library an
 | *Unity and C#* | Importing FBX or glTF assets, Mecanim animation clips and prefabs |
 | *Godot and GDScript* | Godot's native glTF import, AnimationPlayer and scene inheritance |
 | *Game AI* | Bringing characters like the Walker to life once they are in the engine |
+| *The Lua Handbook* and *Building Roblox Games with Luau* | Scripting in other game tools; Roblox Studio's importer accepts meshes exported from Blender as FBX or OBJ |
 | *Programming Fundamentals with Python* | The Python you need for chapters 13 to 16 |
 
 ## Who it is for
@@ -35,6 +36,7 @@ The running project is the Walker, a small two-legged scrap mech about 1.7 m tal
 4. An armature with inverse kinematics on the legs, a looping walk cycle and an idle (chapters 9 and 10).
 5. A lit render, a `.glb` for the web and Godot and an `.fbx` for Unity (chapters 11 and 12).
 6. Scripts, a procedural armour-plate generator, a validation add-on and a command-line batch exporter (chapters 13 to 16).
+7. Scenery and polish: a sculpted boulder baked to a 320-triangle game mesh, a trim-sheet crate, a painted decal, an LOD chain and a performance budget (chapters 17 to 19).
 
 Each project step has a script that builds it from the previous step's `.blend` file, so you can follow along by hand, by script, or both. If you get lost, run the scripts up to the chapter you are on and continue from the saved file.
 
@@ -52,7 +54,8 @@ Each project step has a script that builds it from the previous step's `.blend` 
 | Surfacing | 6 to 8 | UV unwrapping, PBR materials with shader nodes, and baking them to textures |
 | Motion | 9 to 10 | Armatures, weights, IK, keyframes, the Graph Editor, actions and the NLA |
 | Output | 11 to 12 | Lighting and rendering, and exporting to engines and the web |
-| Automation | 13 to 16 | The bpy API, bmesh and procedural assets, add-ons and extensions, Geometry Nodes and headless pipelines |
+| Automation | 13 to 16 | The bpy API and mathutils, bmesh and procedural assets, add-ons and extensions, Geometry Nodes and headless pipelines |
+| Going further | 17 to 19 | Sculpting and retopology; texture painting, decals and trim sheets; optimization and performance budgets |
 
 Appendix A has full solutions to every exercise. Appendix B is a shortcut reference, Appendix C a glossary and Appendix D the references.
 
@@ -66,6 +69,6 @@ Blender 5.0 broke parts of the Python API that most online tutorials still use. 
 
 ## How to use this book
 
-Read chapters 1 to 12 in order if you are new to Blender, doing each step by hand. Programmers who already know the interface can skim chapters 1 to 4 and read the code. Each chapter ends with three exercises. Try them before you read the solutions in Appendix A.
+Read chapters 1 to 12 in order if you are new to Blender, doing each step by hand. Programmers who already know the interface can skim chapters 1 to 4 and read the code. Chapters 1 to 16 end with five exercises each and chapters 17 to 19 with three. Try them before you read the solutions in Appendix A. Every chapter also has a table of common mistakes and their fixes, and most have a step-by-step walkthrough of the same job done by hand in the interface.
 
 Keyboard shortcuts are written like **Ctrl+B**. "Numpad 1" means the 1 key on the number pad, which is different from the 1 above the letters. On a laptop without a number pad, turn on **Edit > Preferences > Input > Emulate Numpad**.

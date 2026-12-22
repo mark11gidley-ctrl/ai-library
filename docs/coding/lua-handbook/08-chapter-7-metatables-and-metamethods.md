@@ -238,7 +238,143 @@ Pip moves to (4,3), range 1
 
 The method syntax `pip:dist(grub)` is explained fully in the next chapter. For now, read `a:f(b)` as `a.f(a, b)`, and notice that `pip` finds `dist` through `__index`.
 
-## 7.9 Summary
+## 7.9 Metamethod reference
+
+Every metamethod is an ordinary field of the metatable whose name starts with two underscores. Lua looks for it only when the normal operation fails or is not defined for the operand types.
+
+| Field | Triggered by | Notes |
+| --- | --- | --- |
+| `__index` | reading an absent key | a table (looked up next) or a function `(t, k)` |
+| `__newindex` | assigning to an absent key | a table (assignment goes there) or a function `(t, k, v)` |
+| `__call` | `t(...)` | receives the table first, then the arguments |
+| `__tostring` | `tostring(t)`, `print(t)` | must return a string |
+| `__name` | error messages and `tostring` | a string naming the type |
+| `__len` | `#t` | |
+| `__eq` | `==`, `~=` | only called when both operands are tables or both userdata, and not raw-equal |
+| `__lt`, `__le` | `<`, `>`, `<=`, `>=` | `a > b` is evaluated as `b < a` |
+| `__add`, `__sub`, `__mul`, `__div`, `__mod`, `__pow`, `__unm`, `__idiv` | arithmetic | Lua tries the left operand first, then the right |
+| `__band`, `__bor`, `__bxor`, `__shl`, `__shr`, `__bnot` | bitwise operators | |
+| `__concat` | `..` | called when either operand is not a string or number |
+| `__close` | a `<close>` variable going out of scope | receives the value and the error, if any |
+| `__gc` | garbage collection of the table | must be in the metatable when `setmetatable` is called |
+| `__mode` | weak references | `"k"`, `"v"` or `"kv"` |
+| `__metatable` | `getmetatable`, `setmetatable` | protects the metatable from being read or replaced |
+| `__pairs` | `pairs(t)` | returns an iterator triple |
+
+The `raw` functions bypass metamethods, which is essential inside a metamethod that must touch the real table without calling itself again: `rawget(t, k)`, `rawset(t, k, v)`, `rawequal(a, b)` and `rawlen(t)`.
+
+## 7.10 Proxies: read-only tables and change tracking
+
+A *proxy* is an empty table whose metatable forwards every access to a hidden real table. Because the proxy itself stays empty, `__index` and `__newindex` fire on every read and write, which lets you validate, log or forbid them. A read-only view of game constants is the classic use:
+
+```lua
+local function readonly(t, name)
+  return setmetatable({}, {
+    __index = t,
+    __newindex = function(_, k)
+      error(("attempt to change read-only field '%s' of %s"):format(tostring(k), name), 2)
+    end,
+    __len = function() return #t end,
+    __pairs = function() return next, t, nil end,
+    __metatable = false,                  -- getmetatable returns false; setmetatable fails
+  })
+end
+
+local RULES = readonly({ max_hp = 30, crit = 2, teams = 2 }, "RULES")
+print(RULES.max_hp, rawget(RULES, "max_hp"))
+local ok, err = pcall(function() RULES.max_hp = 999 end)
+print(ok, (err:gsub("^.-:%d+: ", "")))
+print(getmetatable(RULES), (pcall(setmetatable, RULES, {})))
+local n = 0
+for k, v in pairs(RULES) do n = n + 1 end
+print("fields:", n)
+```
+
+Output:
+
+```text
+30	nil
+false	attempt to change read-only field 'max_hp' of RULES
+false	false
+fields:	3
+```
+
+Two limits are worth knowing. The protection is shallow: a nested table reached through the proxy can still be changed unless it is wrapped too. And `rawset` on the proxy still works, so a read-only proxy guards against mistakes, not against deliberate tampering. For untrusted code, use a sandbox (Chapter 16).
+
+## 7.11 Weak tables and memoisation
+
+Normally a table keeps its keys and values alive. A metatable with `__mode = "k"` makes the keys *weak*: if nothing else refers to a key object, the garbage collector may remove the entry. `"v"` makes the values weak. Weak tables let you attach data to objects you do not own, or cache results, without causing memory leaks:
+
+```lua
+local cache = setmetatable({}, { __mode = "k" })   -- entity -> computed data
+local function bounding_box(entity)
+  local box = cache[entity]
+  if not box then
+    box = { entity.x - 1, entity.y - 1, entity.x + 1, entity.y + 1 }
+    cache[entity] = box
+  end
+  return box
+end
+
+local e = { x = 5, y = 5 }
+print(table.concat(bounding_box(e), " "), bounding_box(e) == bounding_box(e))
+local count = 0
+for _ in pairs(cache) do count = count + 1 end
+print("before:", count)
+e = nil                                   -- drop the only strong reference
+collectgarbage(); collectgarbage()
+count = 0
+for _ in pairs(cache) do count = count + 1 end
+print("after:", count)
+```
+
+Output:
+
+```text
+4 4 6 6	true
+before:	1
+after:	0
+```
+
+Weak tables only drop *collectable* values: tables, functions, threads and full userdata. Strings and numbers are values, not objects, so a cache keyed by strings never shrinks on its own; give it a size limit instead.
+
+## 7.12 Debugging metatables
+
+When metatable code misbehaves, the cause is usually one of a few things:
+
+| Symptom | Likely cause |
+| --- | --- |
+| `stack overflow` inside `__index` or `__newindex` | the metamethod reads or writes the same table normally; use `rawget` and `rawset` |
+| `__newindex` never fires | the key already exists in the table; `__newindex` only sees absent keys |
+| `__eq` never called | one operand is not a table, or both are the same table |
+| `__gc` never runs | the field was added after `setmetatable`; set it first |
+| `__lt` works but `<=` fails on 5.4 | Lua 5.4 no longer derives `__le` from `__lt`; define both |
+| methods missing on an object | `__index` points at the wrong table, or the metatable was replaced |
+
+A quick way to see what a value really holds is to print its raw contents and its metatable side by side:
+
+```lua
+local function inspect(v)
+  local mt = getmetatable(v)
+  local keys = {}
+  for k in next, v do keys[#keys + 1] = tostring(k) end  -- next ignores __pairs
+  table.sort(keys)
+  print("raw keys: " .. table.concat(keys, ","), "metatable: " .. (mt and "yes" or "no"))
+end
+local Base = { greet = function() return "hi" end }
+local obj = setmetatable({ name = "Ada" }, { __index = Base })
+inspect(obj)
+print(obj.greet(), rawget(obj, "greet"))
+```
+
+Output:
+
+```text
+raw keys: name	metatable: yes
+hi	nil
+```
+
+## 7.13 Summary
 
 - A metatable holds metamethods that define how a value behaves under operators and access.
 - Arithmetic, comparison, `__tostring`, `__len` and `__call` make tables behave like built-in values.
@@ -253,3 +389,5 @@ The method syntax `pip:dist(grub)` is explained fully in the next chapter. For n
 3. Write `tracked(t)` that returns a proxy which prints every read and write of `t`.
 4. Write a `Fraction` type with `__add`, `__mul`, `__eq`, `__lt` and `__tostring`, always kept in lowest terms.
 5. Write a `<close>`-based helper `with_indent()` that increases a global indentation level for the rest of the block and restores it afterwards, even on error.
+6. Make `readonly` deep: wrap nested tables in read-only proxies when they are read, and cache the wrappers in a weak table so each nested table gets one proxy.
+7. Write `memoize(f)` for a one-argument function, using a table with weak values so results can be collected, and count how many times `f` really runs.

@@ -551,31 +551,39 @@ nav:
         - "Chapter 14: The C API: Embedding and Extending": coding/lua-handbook/15-chapter-14-the-c-api-embedding-and-extending.md
         - "Chapter 15: Lua in Games: LÖVE, Defold and Roblox": coding/lua-handbook/16-chapter-15-lua-in-games-l-ve-defold-and-roblox.md
         - "Chapter 16: Lua in Tools: Neovim, Configuration and Modding": coding/lua-handbook/17-chapter-16-lua-in-tools-neovim-configuration-and-modding.md
-        - "Appendix A: Exercise Solutions": coding/lua-handbook/18-appendix-a-exercise-solutions.md
-        - "Appendix B: Glossary": coding/lua-handbook/19-appendix-b-glossary.md
-        - "Appendix C: References": coding/lua-handbook/20-appendix-c-references.md
+        - "Chapter 17: Data Structures and Algorithms for Games": coding/lua-handbook/18-chapter-17-data-structures-and-algorithms-for-games.md
+        - "Chapter 18: Data-Driven Design, State Machines and Little Languages": coding/lua-handbook/19-chapter-18-data-driven-design-state-machines-and-little-lang.md
+        - "Afterword": coding/lua-handbook/20-afterword.md
+        - "Appendix A: Exercise Solutions": coding/lua-handbook/21-appendix-a-exercise-solutions.md
+        - "Appendix B: Glossary": coding/lua-handbook/22-appendix-b-glossary.md
+        - "Appendix C: References": coding/lua-handbook/23-appendix-c-references.md
       - "Building Roblox Games with Luau":
         - "Overview": coding/roblox-and-luau/index.md
         - "Preface": coding/roblox-and-luau/01-preface.md
         - "Chapter 1: The Roblox platform and Roblox Studio": coding/roblox-and-luau/02-chapter-1-the-roblox-platform-and-roblox-studio.md
         - "Chapter 2: Luau for Lua programmers": coding/roblox-and-luau/03-chapter-2-luau-for-lua-programmers.md
         - "Chapter 3: Luau's type system": coding/roblox-and-luau/04-chapter-3-luau-s-type-system.md
-        - "Chapter 4: The data model, instances and services": coding/roblox-and-luau/05-chapter-4-the-data-model-instances-and-services.md
-        - "Chapter 5: Scripts, LocalScripts and ModuleScripts": coding/roblox-and-luau/06-chapter-5-scripts-localscripts-and-modulescripts.md
-        - "Chapter 6: Client, server and replication": coding/roblox-and-luau/07-chapter-6-client-server-and-replication.md
-        - "Chapter 7: Security and never trusting the client": coding/roblox-and-luau/08-chapter-7-security-and-never-trusting-the-client.md
-        - "Chapter 8: Parts, physics, constraints and raycasting": coding/roblox-and-luau/09-chapter-8-parts-physics-constraints-and-raycasting.md
-        - "Chapter 9: Players, characters and input": coding/roblox-and-luau/10-chapter-9-players-characters-and-input.md
-        - "Chapter 10: User interface": coding/roblox-and-luau/11-chapter-10-user-interface.md
-        - "Chapter 11: Animation, tweening and audio": coding/roblox-and-luau/12-chapter-11-animation-tweening-and-audio.md
-        - "Chapter 12: Saving data with DataStores": coding/roblox-and-luau/13-chapter-12-saving-data-with-datastores.md
-        - "Chapter 13: Monetization basics": coding/roblox-and-luau/14-chapter-13-monetization-basics.md
-        - "Chapter 14: Performance": coding/roblox-and-luau/15-chapter-14-performance.md
-        - "Chapter 15: Architecture, testing and tooling": coding/roblox-and-luau/16-chapter-15-architecture-testing-and-tooling.md
-        - "Chapter 16: Publishing and running a live game": coding/roblox-and-luau/17-chapter-16-publishing-and-running-a-live-game.md
-        - "Appendix A: Exercise solutions": coding/roblox-and-luau/18-appendix-a-exercise-solutions.md
-        - "Appendix B: Glossary": coding/roblox-and-luau/19-appendix-b-glossary.md
-        - "Appendix C: References": coding/roblox-and-luau/20-appendix-c-references.md
+        - "Chapter 4: Object-oriented patterns in Luau": coding/roblox-and-luau/05-chapter-4-object-oriented-patterns-in-luau.md
+        - "Chapter 5: The data model, instances and services": coding/roblox-and-luau/06-chapter-5-the-data-model-instances-and-services.md
+        - "Chapter 6: Scripts, LocalScripts and ModuleScripts": coding/roblox-and-luau/07-chapter-6-scripts-localscripts-and-modulescripts.md
+        - "Chapter 7: Debugging, errors and logging": coding/roblox-and-luau/08-chapter-7-debugging-errors-and-logging.md
+        - "Chapter 8: Client, server and replication": coding/roblox-and-luau/09-chapter-8-client-server-and-replication.md
+        - "Chapter 9: Security and never trusting the client": coding/roblox-and-luau/10-chapter-9-security-and-never-trusting-the-client.md
+        - "Chapter 10: Parts, physics, constraints and raycasting": coding/roblox-and-luau/11-chapter-10-parts-physics-constraints-and-raycasting.md
+        - "Chapter 11: Players, characters and input": coding/roblox-and-luau/12-chapter-11-players-characters-and-input.md
+        - "Chapter 12: NPCs and pathfinding": coding/roblox-and-luau/13-chapter-12-npcs-and-pathfinding.md
+        - "Chapter 13: User interface": coding/roblox-and-luau/14-chapter-13-user-interface.md
+        - "Chapter 14: Animation, tweening and audio": coding/roblox-and-luau/15-chapter-14-animation-tweening-and-audio.md
+        - "Chapter 15: Saving data with DataStores": coding/roblox-and-luau/16-chapter-15-saving-data-with-datastores.md
+        - "Chapter 16: Places, teleports and cross-server features": coding/roblox-and-luau/17-chapter-16-places-teleports-and-cross-server-features.md
+        - "Chapter 17: Monetization basics": coding/roblox-and-luau/18-chapter-17-monetization-basics.md
+        - "Chapter 18: Performance": coding/roblox-and-luau/19-chapter-18-performance.md
+        - "Chapter 19: Architecture, testing and tooling": coding/roblox-and-luau/20-chapter-19-architecture-testing-and-tooling.md
+        - "Chapter 20: Frameworks and community libraries": coding/roblox-and-luau/21-chapter-20-frameworks-and-community-libraries.md
+        - "Chapter 21: Publishing and running a live game": coding/roblox-and-luau/22-chapter-21-publishing-and-running-a-live-game.md
+        - "Appendix A: Exercise solutions": coding/roblox-and-luau/23-appendix-a-exercise-solutions.md
+        - "Appendix B: Glossary": coding/roblox-and-luau/24-appendix-b-glossary.md
+        - "Appendix C: References": coding/roblox-and-luau/25-appendix-c-references.md
       - "Blender for Game Developers":
         - "Overview": coding/blender-for-game-developers/index.md
         - "Preface": coding/blender-for-game-developers/01-preface.md
@@ -595,7 +603,10 @@ nav:
         - "Chapter 14: Scripting geometry and batch jobs": coding/blender-for-game-developers/15-chapter-14-scripting-geometry-and-batch-jobs.md
         - "Chapter 15: Writing add-ons and extensions": coding/blender-for-game-developers/16-chapter-15-writing-add-ons-and-extensions.md
         - "Chapter 16: Geometry Nodes and headless pipelines": coding/blender-for-game-developers/17-chapter-16-geometry-nodes-and-headless-pipelines.md
-        - "Appendix A: Exercise solutions": coding/blender-for-game-developers/18-appendix-a-exercise-solutions.md
-        - "Appendix B: Shortcut reference": coding/blender-for-game-developers/19-appendix-b-shortcut-reference.md
-        - "Appendix C: Glossary": coding/blender-for-game-developers/20-appendix-c-glossary.md
-        - "Appendix D: References": coding/blender-for-game-developers/21-appendix-d-references.md
+        - "Chapter 17: Sculpting and retopology": coding/blender-for-game-developers/18-chapter-17-sculpting-and-retopology.md
+        - "Chapter 18: Texture painting, decals and trim sheets": coding/blender-for-game-developers/19-chapter-18-texture-painting-decals-and-trim-sheets.md
+        - "Chapter 19: Optimization and performance budgets": coding/blender-for-game-developers/20-chapter-19-optimization-and-performance-budgets.md
+        - "Appendix A: Exercise solutions": coding/blender-for-game-developers/21-appendix-a-exercise-solutions.md
+        - "Appendix B: Shortcut reference": coding/blender-for-game-developers/22-appendix-b-shortcut-reference.md
+        - "Appendix C: Glossary": coding/blender-for-game-developers/23-appendix-c-glossary.md
+        - "Appendix D: References": coding/blender-for-game-developers/24-appendix-d-references.md

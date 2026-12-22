@@ -273,7 +273,137 @@ Output:
 
 Without the cache this would take longer than the age of the universe; with it, 80 calls.
 
-## 4.9 Summary
+## 4.9 How closures really work
+
+When Lua compiles a function that uses a local of an enclosing function, it records that variable as an *upvalue*. At run time each upvalue starts *open*: it points straight at the variable's slot on the stack of the enclosing function. When that function returns, Lua *closes* the upvalue by copying the value into the upvalue itself. Every closure that captured the same variable shares the same upvalue object, open or closed. That is why two functions created together can communicate through a shared local:
+
+```lua
+local function make_account()
+  local balance = 0                     -- one variable, captured by two closures
+  local function deposit(n) balance = balance + n end
+  local function get() return balance end
+  return deposit, get
+end
+
+local deposit, get = make_account()
+deposit(50); deposit(25)
+print(get())                            -- both closures see the same balance
+
+local d2, g2 = make_account()           -- a second call creates a second variable
+d2(1)
+print(get(), g2())
+```
+
+Output:
+
+```text
+75
+75	1
+```
+
+Three consequences are worth remembering:
+
+- **Capture is by reference to the variable, not a copy of its value.** A closure sees later changes to the variable, and changes it makes are seen by everyone who shares it.
+- **Each execution of a `local` declaration creates a new variable.** That is why closures created in different calls, or in different iterations of a loop, are independent.
+- **Upvalues keep their values alive.** A closure stored somewhere long-lived (an event handler, a cache) keeps every table it captured from being garbage collected. If a game leaks memory, a forgotten callback holding a large table is a prime suspect.
+
+You can inspect upvalues with the debug library, which is useful when debugging callbacks:
+
+```lua
+local count = 0
+local function inc() count = count + 1 end
+print(debug.getupvalue(inc, 1))          -- name and current value of upvalue 1
+inc(); inc()
+print(debug.getupvalue(inc, 1))
+```
+
+Output:
+
+```text
+count	0
+count	2
+```
+
+## 4.10 Function patterns for games
+
+**Partial application** fixes some arguments in advance and returns a function waiting for the rest. It is handy for callbacks that need extra context:
+
+```lua
+local function bind(f, ...)
+  local fixed = table.pack(...)
+  return function(...)
+    local args = { table.unpack(fixed, 1, fixed.n) }
+    local more = table.pack(...)
+    for i = 1, more.n do args[fixed.n + i] = more[i] end
+    return f(table.unpack(args, 1, fixed.n + more.n))
+  end
+end
+
+local function deal_damage(source, amount, target)
+  return ("%s deals %d to %s"):format(source, amount, target)
+end
+local fireball = bind(deal_damage, "Fireball", 12)
+print(fireball("Grub"), fireball("Snag"))
+```
+
+Output:
+
+```text
+Fireball deals 12 to Grub	Fireball deals 12 to Snag
+```
+
+**Named arguments** use a single table parameter, which documents the call and makes optional settings easy. Validate the table at the top of the function:
+
+```lua
+local function spawn(opts)
+  assert(type(opts.name) == "string", "spawn: name is required")
+  local hp = opts.hp or 10
+  local team = opts.team or "neutral"
+  return ("%s (%s, %d hp)"):format(opts.name, team, hp)
+end
+print(spawn{ name = "Grub", team = "goblin" })
+print(spawn{ name = "Crate", hp = 1 })
+local ok, err = pcall(spawn, { hp = 5 })
+print(ok, (err:gsub("^.-:%d+: ", "")))
+```
+
+Output:
+
+```text
+Grub (goblin, 10 hp)
+Crate (neutral, 1 hp)
+false	spawn: name is required
+```
+
+**Forwarding varargs** must preserve `nil` arguments. `...` passed straight on does this, and so does `table.pack` with `table.unpack(t, 1, t.n)`. `{...}` with `table.unpack(t)` does not, because the length operator stops at the first hole:
+
+```lua
+local function count(...) return select("#", ...) end
+local function wrong(...) local t = { ... }; return count(table.unpack(t)) end
+local function right(...) local t = table.pack(...); return count(table.unpack(t, 1, t.n)) end
+print(count(1, nil, 3, nil), right(1, nil, 3, nil), wrong(1, nil, 3, nil) == 4)
+```
+
+Output:
+
+```text
+4	4	false
+```
+
+`wrong` loses arguments, and how many it loses is not even defined: on the interpreters used for this book it reported 3 on Lua 5.4 and 1 on Lua 5.5 for the same call, because `#` may return any border of a table with holes.
+
+## 4.11 Common mistakes with functions
+
+| Mistake | Symptom | Fix |
+| --- | --- | --- |
+| `local f = function() ... f() ... end` | `attempt to call a nil value (global 'f')` inside recursion | `local function f() ... end` |
+| Calling a function before the line that defines it | `attempt to call a nil value` | Define first, or forward-declare `local f` and assign later. |
+| Expecting all results from a call in the middle of a list | values silently missing | Put the call last, or capture results in locals first. |
+| `return (f())` when you wanted all results | only one value returned | Remove the parentheses. |
+| Creating closures in a hot loop | garbage collection pauses | Create the function once outside the loop. |
+| Long-lived callbacks capturing big tables | memory that never frees | Unregister callbacks; capture only what you need. |
+
+## 4.12 Summary
 
 - Functions are values. Missing arguments are `nil`; extra ones are dropped.
 - Only a call in the last position of a list keeps all its results.
@@ -288,3 +418,5 @@ Without the cache this would take longer than the age of the universe; with it, 
 3. Write an iterator `chars(s)` that yields each character of a string with its position.
 4. Write `once(f)`, which returns a function that calls `f` the first time and returns the same result on every later call without calling `f` again.
 5. Explain why `local f = function(n) return n == 0 and 1 or n * f(n-1) end` fails, and fix it two ways.
+6. Write `partial(f, a)` that fixes just the first argument, and use it to make `double = partial(mul, 2)`. Then explain why the general `bind` in Section 4.10 needs `table.pack` rather than `{...}`.
+7. Write `cooldown(f, ticks)`, which returns a function that calls `f` at most once every `ticks` calls, returning `nil` when `f` is still cooling down. Test it with a fireball that has a three-turn cooldown.

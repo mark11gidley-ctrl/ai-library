@@ -27,10 +27,10 @@ An extension is a folder (or zip) with an `__init__.py` and a manifest:
 
 ```toml
 # file: walker_tools/blender_manifest.toml
-schema_version = "1.0.0"
+schema_version = "1.1.0"
 
 id = "walker_tools"
-version = "1.0.0"
+version = "1.1.0"
 name = "Walker Game Asset Tools"
 tagline = "Check game assets against a budget and export them as glTF"
 maintainer = "Your Name <you@example.com>"
@@ -56,14 +56,14 @@ Extensions differ from legacy add-ons in three ways that affect code:
 
 ## 15.3 Running project: Walker Game Asset Tools
 
-The extension has four classes. `WalkerExportSettings` stores a folder and a triangle budget on each scene. `check_object` returns a list of problems with a mesh: unapplied scale, no UVs, too many triangles, no material. The operator reports every problem and refuses to export if there are any; otherwise it selects each mesh's armature too and exports a `.glb`. The panel lives in the 3D Viewport's sidebar on a **Walker** tab and shows each selected mesh's status live, with a tick or a warning icon.
+The extension's core is four classes; version 1.1, described in 15.6 and already included in the listing, adds a batch-export operator, a menu entry and a shortcut. `WalkerExportSettings` stores a folder and a triangle budget on each scene. `check_object` returns a list of problems with a mesh: unapplied scale, no UVs, too many triangles, no material. The operator reports every problem and refuses to export if there are any; otherwise it selects each mesh's armature too and exports a `.glb`. The panel lives in the 3D Viewport's sidebar on a **Walker** tab and shows each selected mesh's status live, with a tick or a warning icon.
 
 ```python
 # file: walker_tools/__init__.py
 """Walker Game Asset Tools: validate selected meshes, then export them as .glb."""
 import os
 import bpy
-from bpy.props import IntProperty, PointerProperty, StringProperty
+from bpy.props import BoolProperty, IntProperty, PointerProperty, StringProperty
 from bpy.types import AddonPreferences, Operator, Panel, PropertyGroup
 
 
@@ -135,6 +135,65 @@ class WALKER_OT_export_game_asset(Operator):
         return {"FINISHED"}
 
 
+class WALKER_OT_batch_export(Operator):
+    """Export every mesh in a collection to its own .glb, after checking each one"""
+    bl_idname = "walker.batch_export"
+    bl_label = "Batch Export Collection"
+    bl_options = {"REGISTER"}
+
+    collection_name: StringProperty(name="Collection", default="")
+    skip_failures: BoolProperty(name="Skip meshes that fail checks", default=True)
+
+    @classmethod
+    def poll(cls, context):
+        return len(bpy.data.collections) > 0
+
+    def invoke(self, context, event):
+        # Default to the active collection, then let the user confirm in a dialog.
+        if not self.collection_name:
+            self.collection_name = context.collection.name
+        return context.window_manager.invoke_props_dialog(self)
+
+    def draw(self, context):
+        self.layout.prop_search(self, "collection_name", bpy.data, "collections")
+        self.layout.prop(self, "skip_failures")
+
+    def execute(self, context):
+        coll = bpy.data.collections.get(self.collection_name)
+        if coll is None:
+            self.report({"ERROR"}, f"No collection named {self.collection_name!r}")
+            return {"CANCELLED"}
+        settings = context.scene.walker_export
+        prefs = context.preferences.addons[__package__].preferences
+        folder = bpy.path.abspath(settings.export_dir or prefs.default_dir)
+        os.makedirs(folder, exist_ok=True)
+        exported, skipped = [], []
+        for ob in [o for o in coll.all_objects if o.type == "MESH"]:
+            problems = check_object(ob, settings.triangle_budget)
+            if problems:
+                skipped.append(ob.name)
+                self.report({"WARNING"}, f"Skipped {ob.name}: {', '.join(problems)}")
+                if not self.skip_failures:
+                    return {"CANCELLED"}
+                continue
+            bpy.ops.object.select_all(action="DESELECT")
+            ob.select_set(True)
+            path = os.path.join(folder, bpy.path.clean_name(ob.name) + ".glb")
+            bpy.ops.export_scene.gltf(filepath=path, export_format="GLB",
+                                      use_selection=True, export_apply=True)
+            exported.append(ob.name)
+        self.report({"INFO"}, f"Exported {len(exported)}, skipped {len(skipped)}")
+        return {"FINISHED"}
+
+
+def menu_export(self, context):
+    """Adds the tool to File > Export."""
+    self.layout.operator(WALKER_OT_export_game_asset.bl_idname, text="Walker Game Asset (.glb)")
+
+
+addon_keymaps = []
+
+
 class WALKER_PT_export_panel(Panel):
     bl_label = "Game Asset Export"
     bl_space_type = "VIEW_3D"
@@ -152,19 +211,33 @@ class WALKER_PT_export_panel(Panel):
                 icon = "ERROR" if problems else "CHECKMARK"
                 layout.label(text=f"{ob.name}: {', '.join(problems) or 'ready'}", icon=icon)
         layout.operator(WALKER_OT_export_game_asset.bl_idname, icon="EXPORT")
+        layout.operator(WALKER_OT_batch_export.bl_idname, icon="FILE_FOLDER")
 
 
-classes = (WalkerToolsPreferences, WalkerExportSettings,
-           WALKER_OT_export_game_asset, WALKER_PT_export_panel)
+classes = (WalkerToolsPreferences, WalkerExportSettings, WALKER_OT_export_game_asset,
+           WALKER_OT_batch_export, WALKER_PT_export_panel)
 
 
 def register():
     for cls in classes:
         bpy.utils.register_class(cls)
     bpy.types.Scene.walker_export = PointerProperty(type=WalkerExportSettings)
+    bpy.types.TOPBAR_MT_file_export.append(menu_export)
+    # Ctrl+Shift+E in the 3D Viewport runs the export. keyconfigs.addon is None
+    # in some background sessions, so check before adding.
+    kc = bpy.context.window_manager.keyconfigs.addon
+    if kc:
+        km = kc.keymaps.new(name="3D View", space_type="VIEW_3D")
+        kmi = km.keymap_items.new(WALKER_OT_export_game_asset.bl_idname, "E", "PRESS",
+                                  ctrl=True, shift=True)
+        addon_keymaps.append((km, kmi))
 
 
 def unregister():
+    for km, kmi in addon_keymaps:
+        km.keymap_items.remove(kmi)
+    addon_keymaps.clear()
+    bpy.types.TOPBAR_MT_file_export.remove(menu_export)
     del bpy.types.Scene.walker_export
     for cls in reversed(classes):
         bpy.utils.unregister_class(cls)
@@ -230,6 +303,21 @@ settings.triangle_budget = 2500
 result = bpy.ops.walker.export_game_asset()
 print("Budget 2500 ->", result, "| files:", os.listdir("addon_export"))
 
+# 5. Batch export: a collection holding the Walker and a 12-triangle crate
+#    with no material, which the checks must skip.
+kit = bpy.data.collections.new("Kit")
+bpy.context.scene.collection.children.link(kit)
+kit.objects.link(walker)
+bpy.ops.mesh.primitive_cube_add(size=1, location=(3, 0, 0.5))
+crate = bpy.context.active_object
+crate.name = "Crate_NoMaterial"
+bpy.context.scene.collection.objects.unlink(crate)
+kit.objects.link(crate)
+result = bpy.ops.walker.batch_export(collection_name="Kit")   # no dialog from scripts
+print("Batch ->", result, "| files:", sorted(os.listdir("addon_export")))
+print("File > Export entry and keymap registered:",
+      any(km.name == "3D View" for km in bpy.context.window_manager.keyconfigs.addon.keymaps))
+
 addon_utils.disable(module)
 print("Disabled; operator still registered:", hasattr(bpy.types, "WALKER_OT_export_game_asset"))
 ```
@@ -243,6 +331,10 @@ Error: Walker: 1920 triangles (budget 1000)
 Budget 1000 -> refused: Error: Walker: 1920 triangles (budget 1000)
 Info: Exported 1 mesh(es) to addon_export/Walker.glb
 Budget 2500 -> {'FINISHED'} | files: ['Walker.glb']
+Warning: Skipped Crate_NoMaterial: no material
+Info: Exported 1, skipped 1
+Batch -> {'FINISHED'} | files: ['Walker.glb']
+File > Export entry and keymap registered: True
 Disabled; operator still registered: False
 ```
 
@@ -259,8 +351,38 @@ Tests like this belong in your repository next to the extension and can run in c
 5. **Declare permissions honestly**, and bundle dependencies as wheels listed in the manifest instead of installing packages at run time.
 6. **Version with the manifest.** Follow semantic versioning so users and repositories know what changed.
 
+## 15.6 Version 1.1: batch export, a menu entry and a shortcut
+
+A useful tool grows. Version 1.1 of Walker Game Asset Tools, which the listing in 15.3 already includes, adds three things:
+
+1. **`WALKER_OT_batch_export`**, an operator that exports every mesh in a collection to its own `.glb`, skipping meshes that fail the checks. It has two operator properties, a collection name and a skip option. Its `invoke()` fills in the active collection and opens a dialog with `invoke_props_dialog`, and its `draw()` lays out the dialog with `prop_search`, which gives the user a searchable list of collections. Called from Python, `invoke()` is skipped and `execute()` runs with the arguments you pass.
+2. **A File > Export menu entry**, added by appending a draw function to `bpy.types.TOPBAR_MT_file_export` in `register()` and removed in `unregister()`.
+3. **A keyboard shortcut**, Ctrl+Shift+E in the 3D Viewport, added through `window_manager.keyconfigs.addon`. The add-on keeps a list of the keymap items it adds and removes them on unregister. `keyconfigs.addon` can be missing in some background sessions, so the code checks before using it.
+
+The manifest's version is now 1.1.0. The extended test confirms the batch export skips a crate with no material, exports the Walker, and that the menu entry and keymap register; the validator accepted the manifest and the build tool produced `walker_tools-1.1.0.zip`.
+
+## 15.7 Bundling Python packages as wheels
+
+An extension that needs a third-party package, such as `Pillow` for image processing, must bundle it. Download the wheel files for each platform you support into a `wheels/` folder inside the extension and list them in the manifest:
+
+```toml
+wheels = [
+  "./wheels/pillow-11.0.0-cp313-cp313-manylinux_2_28_x86_64.whl",
+  "./wheels/pillow-11.0.0-cp313-cp313-win_amd64.whl",
+  "./wheels/pillow-11.0.0-cp313-cp313-macosx_11_0_arm64.whl",
+]
+```
+
+Blender installs them into the extension's own site-packages when the extension is installed, isolated from other extensions. Wheels must match Blender's Python version (3.13 for Blender 5.3). The build command can produce one zip per platform with `--split-platforms`, so users download only what they need. This snippet was not run; the file names are examples, so take real ones from the package's download page.
+
+## 15.8 Publishing on extensions.blender.org
+
+The official platform reviews each extension before listing it. Expect to need: a valid manifest with an accurate tagline and permissions, a GPL-compatible licence (Blender add-ons that use `bpy` are GPL), no code that downloads and runs other code, and clean unregistration. After approval, new versions are uploaded as new zips and users get update notifications in Preferences. You can also host your own repository: `blender_ext.py server-generate` (the build tool used in 15.4) creates the JSON listing a remote repository needs.
+
 ## Exercises
 
 1. **A menu entry.** Add the operator to the **File > Export** menu as "Walker Game Asset (.glb)" by appending a draw function to `bpy.types.TOPBAR_MT_file_export` in `register()` and removing it in `unregister()`.
 2. **A dialog.** Give the operator an `invoke()` that opens a confirmation dialog listing the files it will write, using `context.window_manager.invoke_props_dialog(self)` and a `draw()` method.
 3. **Unit-test the check.** Write tests for `check_object` that build small meshes in code: one with scale 2, one with no UVs, one with no material and one that passes. Run them through the `bpy` module and make each test assert the exact problem list.
+4. **Presets.** Add a `UIList` of export presets to the add-on: each preset stores a folder and a triangle budget in a `CollectionProperty` on the scene, and the panel shows the list with add and remove buttons. Make the export operators use the active preset.
+5. **A second module.** Move `check_object` into its own module, `checks.py`, inside the extension, import it with a relative import, and confirm the tests still pass. Why must the import be relative?

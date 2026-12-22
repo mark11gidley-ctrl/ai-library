@@ -134,7 +134,106 @@ When you run a script, Lua does two things. First it *compiles* the source into 
 
 Because the compiler runs first, a syntax error anywhere in a file stops the whole file before any of it runs. A runtime error, such as calling a `nil` value, stops at the line where it happens.
 
-## 1.8 Summary
+## 1.8 Lua for programmers coming from other languages
+
+If you already know another language, most of Lua will feel familiar. The table below maps the things that differ, so you can spot them before they surprise you.
+
+| Concept | Python / JavaScript | Lua |
+| --- | --- | --- |
+| Not equal | `!=` | `~=` |
+| Logical operators | `and`/`&&`, `or`/`\|\|`, `not`/`!` | `and`, `or`, `not` |
+| String concatenation | `+` | `..` |
+| Comments | `#`, `//` | `--`, and `--[[ ... ]]` for blocks |
+| Blocks | indentation, `{ }` | `then ... end`, `do ... end`, `function ... end` |
+| Null | `None`, `null`/`undefined` | `nil` (only one) |
+| False values | many (`0`, `""`, empty list) | only `false` and `nil` |
+| Arrays | 0-based lists | tables, 1-based by convention |
+| Dictionaries, objects | `dict`, objects | the same tables |
+| Variable scope | function or block | global unless declared `local` |
+| Integer division | `//`, `Math.floor(a/b)` | `//` |
+| Exponent | `**` | `^` (always a float) |
+| String length | `len(s)`, `s.length` | `#s` (bytes) |
+| Method call | `obj.f(x)` | `obj:f(x)` passes `obj` as `self` |
+| Exceptions | `try`/`except`, `try`/`catch` | `pcall(f)` and `error(v)` |
+| Generators, async | `yield`, `async`/`await` | coroutines |
+| Regular expressions | `re`, `RegExp` | Lua patterns (simpler, with `%` escapes) |
+
+Here is one short program that touches most of those differences at once, so you can see them in context:
+
+```lua
+local scores = { ada = 92, bo = 78, cy = 85 }    -- a table used as a dictionary
+local names = {}                                  -- a table used as an array
+for name in pairs(scores) do names[#names + 1] = name end
+table.sort(names)
+
+for i, name in ipairs(names) do                   -- arrays start at 1
+  local grade = scores[name] >= 90 and "A" or "B"
+  if name ~= "bo" then
+    print(i .. ". " .. name .. " " .. grade)       -- .. joins strings
+  end
+end
+print(#names, 2 ^ 3, 7 // 2, 0 and "0 is true")
+```
+
+Output:
+
+```text
+1. ada A
+3. cy B
+3	8.0	3	0 is true
+```
+
+## 1.9 First-day mistakes and how to read the error
+
+Most problems on your first day fall into a handful of patterns. Learning to read Lua's error messages quickly is the single biggest time saver.
+
+| Mistake | What you see | Fix |
+| --- | --- | --- |
+| Using `!=` | `unexpected symbol near '!'` | Write `~=`. |
+| Forgetting `then` or `do` | `'then' expected near ...` | Every `if` needs `then`, every loop body `do`. |
+| Forgetting `end` | `'end' expected (to close 'function' at line N)` | The message names the line that opened the block. |
+| Writing `else if` | an extra `end` is needed, or `'end' expected` | Use `elseif`, one word. |
+| Concatenating `nil` | `attempt to concatenate a nil value (local 'name')` | The named variable is `nil`; check where it was set. |
+| Calling a missing function | `attempt to call a nil value (global 'pritn')` | A typo, or a function defined after it is called. |
+| Indexing `nil` | `attempt to index a nil value (field 'pos')` | A table field you expected does not exist. |
+| Arithmetic on a string that is not a number | `attempt to perform arithmetic on a string value` | Convert with `tonumber` and check the result. |
+
+Every runtime message has the same shape: `file:line: description (kind 'name')`. The file and line tell you where; the part in parentheses tells you which variable held the bad value, and whether it was a local, a global, a field, an upvalue or a method. The following program provokes three of these errors and shows the messages. `pcall`, explained fully in Chapter 10, catches each error so the program can carry on, and `gsub` removes the `file:line:` prefix so the output does not depend on the file name.
+
+```lua
+local function try(code)
+  local f = assert(load(code))
+  local ok, err = pcall(f)
+  print((err:gsub("^.-:%d+: ", "")))
+end
+try("local name; return 'hi ' .. name")
+try("return pritn('x')")
+try("local player = {}; return player.pos.x")
+```
+
+Output:
+
+```text
+attempt to concatenate a nil value (local 'name')
+attempt to call a nil value (global 'pritn')
+attempt to index a nil value (field 'pos')
+```
+
+Syntax errors are reported before anything runs, and they point at the place where the parser gave up. That is sometimes later than the real mistake: a missing `end` is usually reported at the end of the file, and the message tells you which line opened the block that was never closed.
+
+```lua
+print(select(2, load("if x > 1 print(x) end")))
+print(select(2, load("function f()\n  return 1\n")))
+```
+
+Output:
+
+```text
+[string "if x > 1 print(x) end"]:1: 'then' expected near 'print'
+[string "function f()..."]:3: 'end' expected (to close 'function' at line 1) near <eof>
+```
+
+## 1.10 Summary
 
 - Lua is a small, portable, fast extension language built around a few general mechanisms.
 - Install it from a package manager, build it from source, or use the copy inside your engine.
@@ -147,3 +246,5 @@ Because the compiler runs first, a syntax error anywhere in a file stops the who
 2. Write a script that prints the numbers 1 to 5, each on its own line, using a `for` loop.
 3. Write a script `greet.lua` that greets the name given as its first argument, or "stranger" if none is given. (Hint: `arg[1] or "stranger"`.)
 4. Find out what happens when you run a file that has a syntax error on its last line but a `print` on its first. Explain the result using Section 1.7.
+5. Print a multiplication table for 1 to 5 as a neat grid, using `string.format("%4d", n)` for each cell.
+6. Write `check_syntax(src)` that returns `true` if a string of Lua code compiles, or `false` and the error message if it does not, without running the code. (Hint: `load` compiles but does not run.)

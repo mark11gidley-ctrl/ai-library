@@ -114,7 +114,7 @@ bpy.ops.wm.save_as_mainfile(filepath="walker_render.blend")
 Output:
 
 ```text
-Rendered 480x360, 64 samples, denoised, in 4.4 s -> renders/walker_frame07.png
+Rendered 480x360, 64 samples, denoised, in 7.2 s -> renders/walker_frame07.png
 ```
 
 The render at the start of this book is that image. The key settings are deliberate:
@@ -135,8 +135,49 @@ Blender renders are useful game assets in their own right:
 3. **Turntables** for store pages and portfolios: animate the Empty's Z rotation 360 degrees and render to a video with **Output Properties > File Format > FFmpeg Video**.
 4. **Look-development**: check materials under neutral HDRI light, close to what the engine will do.
 
+## 11.7 Walkthrough: lighting with an HDRI
+
+An HDRI (high dynamic range image) of a real place lights the scene from every direction and gives metals something to reflect. Free HDRIs are available from Poly Haven under the CC0 licence.
+
+1. **World Properties > Surface**: click the yellow dot beside **Color** and choose **Environment Texture**.
+2. Click **Open** and choose an `.hdr` or `.exr` file.
+3. Set **Strength** to taste, usually 0.5 to 1.5.
+4. To rotate the lighting, in the Shader Editor (switch its type from Object to **World**) add **Texture Coordinate > Generated** and a **Mapping** node in front of the Environment Texture, and change the Mapping's Z rotation.
+5. To light with the HDRI but show a plain background, in **Render Properties > Film** tick **Transparent**, then composite a background later, or use a **Light Path > Is Camera Ray** mix in the world shader.
+
+Combine an HDRI for ambient light and reflections with one area light as a key, and you have a quick, flattering setup for any asset.
+
+## 11.8 Render passes and the compositor
+
+Each render can produce **passes**: separate images of diffuse colour, shadows, ambient occlusion, normals, emission and more, chosen in **View Layer Properties > Passes**. The **compositor** combines and adjusts them with nodes after rendering, for glare on emissive parts, colour grading, a vignette or a transparent background for icons.
+
+In Blender 5.0 the compositor's node tree moved: it is now a node group assigned to `scene.compositing_node_group`, not `scene.node_tree`, which was removed. Scripts that build compositor setups from older tutorials need updating. In the interface, open the **Compositing** workspace and click **New** to create the tree.
+
+## 11.9 Sprite sheets
+
+The eight-direction sprite exercise (solution in Appendix A) renders the Walker with an orthographic camera parented to a pivot that turns 45 degrees between renders. The frames tile into a sheet for a 2D game:
+
+<figure markdown="span">
+  ![Eight-direction sprites of the Walker at 128 px, rendered by the solution to exercise 11.2 and tiled with ImageMagick's montage command. An orthographic camera keeps the size identical in every direction.](images/blender/fig_sprites.png){ loading=lazy }
+  <figcaption>Eight-direction sprites of the Walker at 128 px, rendered by the solution to exercise 11.2 and tiled with ImageMagick's montage command. An orthographic camera keeps the size identical in every direction.</figcaption>
+</figure>
+
+For animated sprites, render every frame of each action from each direction and tile them in a grid, rows for directions and columns for frames, which is the layout most 2D engines' sprite tools expect.
+
+## 11.10 Common rendering mistakes
+
+| Mistake | Symptom | Fix |
+| --- | --- | --- |
+| No camera set as active | "No camera found in scene" | Scene Properties > Camera, or Ctrl+Numpad 0 on a camera |
+| Light far too weak or strong | Black or blown-out render | Area light watts scale with distance squared; try 100 to 1,000 W at 3 to 5 m |
+| Noise in Cycles | Grain in shadows | More samples, or denoising |
+| Colours differ from the engine | Washed out or too contrasty | Match view transforms (AgX, Standard, ACES) |
+| Render writes nothing | Output path missing, or not rendered with write_still | Set `render.filepath`; F12 then Image > Save, or use the animation render |
+
 ## Exercises
 
 1. **Turntable.** Parent the camera to the Empty `CamTarget`, keyframe the Empty's Z rotation from 0 to 360 degrees over 96 frames with linear interpolation, and render the animation at 25% resolution to a PNG sequence. Which property makes the render write a sequence instead of one still?
 2. **Eight-direction sprites.** Write a script that renders the Walker at frame 1 from eight directions, 45 degrees apart, with an orthographic camera and a transparent background, saving `walker_dir0.png` to `walker_dir7.png`.
 3. **Sample budget.** Render the same frame at 16, 64 and 256 samples, with and without denoising. Record the times and compare the noise. Which combination gives the best quality per second?
+4. **HDRI turntable.** Light the Walker with an HDRI from Poly Haven and one key light, and render the turntable from exercise 11.1. Rotate the HDRI with a Mapping node so the brightest part of the sky is behind the key light.
+5. **Icon renders.** Render a 256 × 256 icon of each of the five scrap plates from chapter 14 with an orthographic camera, a transparent background and the same light rig, all from one script.

@@ -140,8 +140,52 @@ Start the Walker project with a clean file:
 3. Create two collections, `Walker` and `Reference`. Put a 1.8 m tall box in `Reference` as a size guide for a person, and disable it in renders.
 4. Save as `walker.blend` in a new project folder. The scripts in this book read and write their files in the current folder, so keep everything for the project there.
 
+## 2.8 Snapping, pivot points and transform orientations
+
+Precise placement needs three settings in the viewport header.
+
+**Snapping** (the magnet icon, or hold **Ctrl** while transforming) snaps to the grid, to vertices, edges, faces or volume, depending on the **Snap To** menu. For placing one part on another, choose **Face Project** and turn on **Align Rotation to Target**: a bolt dragged across a curved surface then sits flush and upright on it.
+
+**Pivot point** (the period pie) decides what objects rotate and scale around: the **Median Point** of the selection, each object's **Individual Origins**, the **3D Cursor**, the **Active Element** or the **Bounding Box Center**. Scaling a row of crates with Individual Origins grows each crate in place; with Median Point they also spread apart.
+
+**Transform orientation** (the axes menu) decides what X, Y and Z mean while transforming: **Global** (the world), **Local** (the object's own axes), **Normal** (the face or vertex normal in Edit Mode), **View** or **Cursor**. Pressing an axis key twice switches to the orientation set here; pressing **G Z Z** in Normal orientation moves a face along its own normal.
+
+The **3D cursor**, the red-and-white circle, is where new objects appear and a possible pivot. **Shift+right-click** places it; **Shift+S** snaps it to the selection, the grid or the world origin; **Shift+C** resets it to the origin and frames everything.
+
+## 2.9 Naming and organising game assets
+
+Engines show your Blender names to everyone on the team, and scripts look objects up by name, so pick a convention and keep to it. One that works:
+
+| Item | Convention | Example |
+| --- | --- | --- |
+| Asset collection | The asset's name | `Walker` |
+| Render mesh | Asset name, then LOD | `Walker_LOD0` |
+| Armature | Asset name + `Rig` | `WalkerRig` |
+| Bones | Lower case, `.L` and `.R` suffixes | `thigh.L` |
+| Sockets (empties) | `socket_` + purpose | `socket_muzzle.L` |
+| Collision | Engine suffix or prefix | `torso-col` (Godot), `UCX_Torso` (Unreal) |
+| Materials | `M_` + asset + surface | `M_Walker_Paint` |
+| Textures | Asset, surface, map | `Walker_BaseColor.png` |
+| Actions | Verb or state, title case | `Walk`, `Idle`, `Fire` |
+
+Rename quickly with **F2** over an object, or rename many at once with **Edit > Batch Rename** (Ctrl+F2), which can find and replace, add prefixes and change case for all selected objects or data.
+
+## 2.10 Common mistakes with objects and data
+
+| Mistake | What you see | Fix |
+| --- | --- | --- |
+| Editing a linked duplicate by accident | Several props change at once | Object Data tab: click the user count to make single-user |
+| Scaling in Object Mode, then bevelling | Bevel uneven or tiny on one axis | Apply scale first |
+| Parenting with Ctrl+P after moving the child | Child jumps when the parent is cleared | Use **Clear Parent and Keep Transform** (Alt+P) |
+| Origin far from the geometry | Object rotates around a distant point in the engine | Set Origin > Origin to Geometry, or to the 3D cursor where you placed it |
+| Hidden objects exported | Stray helpers appear in the engine | Export selection only, or exclude a `Work` collection |
+
+**Pro tip:** objects and data can be renamed in the Outliner by double-clicking, and the **Blender File** display mode of the Outliner lists every data-block in the file by type, including orphans, which is the quickest way to find out what is really inside a `.blend`.
+
 ## Exercises
 
 1. **A row of instances.** Make a 1 m crate and use Alt+D to place nine linked duplicates in a 3 by 3 grid with 1.5 m spacing. Change the original's mesh in Edit Mode and confirm all ten change. Then write a short script that builds the same grid with `bpy.data.objects.new`, all sharing one mesh.
 2. **Origins for gameplay.** Model a simple door, 1 m wide and 2 m tall, as a box. Put its origin on the hinge edge at floor level and test by rotating it 90 degrees on Z. Then do the same for a lever whose origin must be at its base.
 3. **Orphans.** Data-blocks with zero users are called orphans and are not saved. Write a script that creates an unused mesh and an unused material, lists every data-block with zero users across meshes, materials, images, actions, armatures and node groups, then purges them. Which built-in function does the purge for you?
+4. **Snap a socket.** Add an Empty named `socket_muzzle.L` and snap it to the centre of the left gun barrel's front cap, using vertex snapping on the cap's vertices with the pivot at the median point. Parent it to the gun. What is its world location?
+5. **Batch rename.** Select all of the Walker's parts and use Batch Rename to add the prefix `WLK_` to the object names but not the mesh names. Then undo it and explain when prefixes like this help in a large game project and when they get in the way.

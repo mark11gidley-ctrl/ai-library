@@ -199,8 +199,8 @@ Run through the `bpy` module with the arguments `--output glb_out walker_anim.bl
 Output:
 
 ```text
-OK    walker_anim.blend -> glb_out/walker_anim.glb (2 objects, 645 KB)
-OK    walker_uv.blend -> glb_out/walker_uv.glb (1 objects, 130 KB)
+OK    walker_anim.blend -> glb_out/walker_anim.glb (2 objects, 624 KB)
+OK    walker_uv.blend -> glb_out/walker_uv.glb (1 objects, 64 KB)
 Error: Cannot read file "missing.blend": No such file or directory
 FAIL  missing.blend: Error: Cannot read file "missing.blend": No such file or directory
 2 exported, 1 failed
@@ -238,18 +238,121 @@ What to check automatically in an asset repository:
 5. Texture sizes are powers of two, and data maps are Non-Color.
 6. Extensions validate and their tests pass.
 
-## 16.6 Where to go next
+## 16.6 Walkthrough: the rivet node group by hand
 
-You now have the whole pipeline: model, detail, prepare, unwrap, texture, bake, rig, animate, render, export and automate. Good next steps:
+1. Select the plate and open the **Geometry Nodes** workspace. Click **New** in the node editor; you get a Group Input and Group Output connected by a Geometry line.
+2. **Shift+A > Point > Distribute Points on Faces.** Connect Group Input Geometry to its Mesh input. Set Density to 40.
+3. **Shift+A > Instances > Instance on Points.** Connect the points to Points. Add **Mesh Primitives > Ico Sphere** (radius 0.012, subdivisions 1) into Instance.
+4. **Shift+A > Instances > Realize Instances**, then **Geometry > Join Geometry**: plug the original Group Input geometry and the realised rivets into the Join's single, multi-input socket.
+5. Connect Join to Group Output. Rivets appear everywhere, including the sides.
+6. For the selection: add **Input > Normal**, **Utilities > Vector > Separate XYZ**, and **Utilities > Math > Compare** (Greater Than 0.9). Connect Normal to Separate XYZ, Z to Compare A, and Compare's Result to Distribute Points' **Selection**. Now only the top face gets rivets.
+7. To expose Density on the modifier, drag from the Distribute node's Density socket to the empty socket on the Group Input. It appears as a field in the modifier panel.
 
-1. **Sculpting** for organic high-poly sources, with retopology tools to build game meshes over them.
-2. **Rigify** for humanoid characters, and the engine's retargeting to share animations between them.
-3. **Geometry Nodes** for whole procedural props and environments, such as fences, cables and rock scatter.
-4. **Grease Pencil** for 2D animation and storyboards inside Blender.
-5. Taking the Walker into the *Browser 3D Games with three.js* or *Godot and GDScript* books, and giving it a brain with *Game AI*.
+## 16.7 A second node tool: hanging cables
+
+Curves plus a profile are one of the most useful Geometry Nodes patterns for game environments: cables, pipes, ropes, rails and hoses. This script draws a sagging Bezier curve and sweeps a circle along it:
+
+```python
+# file: cable_geonodes.py
+"""Chapter 16: a hanging cable made by Geometry Nodes from a curve and a profile."""
+import bpy
+
+for ob in list(bpy.data.objects):
+    bpy.data.objects.remove(ob)
+
+# A three-point Bezier curve that sags between two anchor points.
+curve_data = bpy.data.curves.new("CablePath", "CURVE")
+curve_data.dimensions = "3D"
+spline = curve_data.splines.new("BEZIER")
+spline.bezier_points.add(2)
+for point, co in zip(spline.bezier_points, ((-1.5, 0, 1.6), (0, 0, 0.9), (1.5, 0, 1.6))):
+    point.co = co
+    point.handle_left_type = point.handle_right_type = "AUTO"
+cable = bpy.data.objects.new("Cable", curve_data)
+bpy.context.scene.collection.objects.link(cable)
+
+# Node group: resample the curve evenly, sweep a circle along it, add radius jitter.
+group = bpy.data.node_groups.new("Cable", "GeometryNodeTree")
+group.is_modifier = True
+iface = group.interface
+iface.new_socket("Geometry", in_out="INPUT", socket_type="NodeSocketGeometry")
+thick = iface.new_socket("Thickness", in_out="INPUT", socket_type="NodeSocketFloat")
+thick.default_value = 0.025
+sides = iface.new_socket("Sides", in_out="INPUT", socket_type="NodeSocketInt")
+sides.default_value, sides.min_value = 8, 3
+iface.new_socket("Geometry", in_out="OUTPUT", socket_type="NodeSocketGeometry")
+
+N, L = group.nodes, group.links
+g_in, g_out = N.new("NodeGroupInput"), N.new("NodeGroupOutput")
+resample = N.new("GeometryNodeResampleCurve")
+resample.inputs["Count"].default_value = 24
+profile = N.new("GeometryNodeCurvePrimitiveCircle")
+to_mesh = N.new("GeometryNodeCurveToMesh")
+to_mesh.inputs["Fill Caps"].default_value = True
+L.new(g_in.outputs["Geometry"], resample.inputs["Curve"])
+L.new(g_in.outputs["Thickness"], profile.inputs["Radius"])
+L.new(g_in.outputs["Sides"], profile.inputs["Resolution"])
+L.new(resample.outputs["Curve"], to_mesh.inputs["Curve"])
+L.new(profile.outputs["Curve"], to_mesh.inputs["Profile Curve"])
+L.new(to_mesh.outputs["Mesh"], g_out.inputs["Geometry"])
+
+mod = cable.modifiers.new("Cable", "NODES")
+mod.node_group = group
+inputs = mod.properties.inputs                     # Blender 5.3 modifier inputs
+
+def evaluated():
+    deps = bpy.context.evaluated_depsgraph_get()
+    ev = cable.evaluated_get(deps)
+    me = ev.to_mesh()
+    tris = sum(len(p.vertices) - 2 for p in me.polygons)
+    low = min(v.co.z for v in me.vertices)
+    ev.to_mesh_clear()
+    return tris, low
+
+for n_sides in (6, 8, 12):
+    getattr(inputs, sides.identifier).value = n_sides
+    cable.update_tag()
+    tris, low = evaluated()
+    print(f"{n_sides:2d} sides: {tris:4d} triangles, lowest point {low:.3f} m")
+
+# Ship it: convert to a real mesh, which is what the exporter needs to see.
+getattr(inputs, sides.identifier).value = 8
+bpy.ops.object.select_all(action="DESELECT")
+cable.select_set(True)
+bpy.context.view_layer.objects.active = cable
+bpy.ops.object.convert(target="MESH")
+print("converted:", cable.type, len(cable.data.polygons), "faces")
+```
+
+Output:
+
+```text
+ 6 sides:  284 triangles, lowest point 0.882 m
+ 8 sides:  380 triangles, lowest point 0.879 m
+12 sides:  572 triangles, lowest point 0.879 m
+converted: MESH 186 faces
+```
+
+<figure markdown="span">
+  ![The two Geometry Nodes examples, rendered: a cable swept along a sagging Bezier curve, and the armour plate with rivets scattered only on its upward face.](images/blender/fig_geonodes.png){ loading=lazy }
+  <figcaption>The two Geometry Nodes examples, rendered: a cable swept along a sagging Bezier curve, and the armour plate with rivets scattered only on its upward face.</figcaption>
+</figure>
+
+The cable's cost is easy to control from the modifier: 8 sides give 380 triangles, 6 give 284. The **Resample Curve** node fixes the number of rings along the cable regardless of how the curve's points are spaced, which keeps the density even. Converting to a mesh at the end is what you do before export, because the glTF exporter needs real geometry; with the modifier kept live in the `.blend`, you can still reshape the curve and convert again.
+
+## 16.8 Where to go next
+
+You now have the whole pipeline: model, detail, prepare, unwrap, texture, bake, rig, animate, render, export and automate. The last three chapters go further: sculpting organic high-poly sources and retopologising them (chapter 17), hand-painted detail, decals and trim sheets (chapter 18), and measuring and cutting what assets cost at run time (chapter 19). Beyond this book:
+
+1. **Rigify** for humanoid characters, and the engine's retargeting to share animations between them.
+2. **Geometry Nodes** for whole procedural props and environments, such as fences, cables and rock scatter.
+3. **Grease Pencil** for 2D animation and storyboards inside Blender.
+4. Taking the Walker into the *Browser 3D Games with three.js* or *Godot and GDScript* books, and giving it a brain with *Game AI*.
 
 ## Exercises
 
 1. **Expose more inputs.** Add a `Rivet Radius` float input to the node group and wire it to the Ico Sphere's Radius. Set it from Python through `modifier.properties.inputs` and print the evaluated bounding box height at two radii.
 2. **Rivets only on the edges.** Change the selection so rivets appear only within 5 cm of the plate's top edges. Which field nodes do you need?
 3. **Parallel batch.** Write a Python launcher that runs `batch_export.py` once per file in parallel, using `concurrent.futures` and `subprocess`, with at most four Blender processes at a time, and reports which files failed. Why is this more robust than one process for all files?
+4. **Cable slack.** Add a `Slack` input to the cable group that lowers the curve's middle point using a **Set Position** node with an offset scaled by a falloff from the curve's ends (use **Spline Parameter** for the falloff). Set it from Python and print the lowest point for three values.
+5. **Headless render farm.** Write a launcher that renders the walk cycle's 24 frames with four parallel `blender -b walker_render.blend -s START -e END -a` processes, each taking a quarter of the frames, and reports when all have finished.

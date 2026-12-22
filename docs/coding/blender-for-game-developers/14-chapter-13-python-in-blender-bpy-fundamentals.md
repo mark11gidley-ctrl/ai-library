@@ -138,8 +138,8 @@ Can enter Edit Mode now? True
 Can join with nothing selected? True
 Warning: Active object is not a selected mesh
 join() returns: {'CANCELLED'}
-with_ops : 300 cubes in  1784.6 ms
-with_data: 300 cubes in     3.4 ms
+with_ops : 300 cubes in  2695.2 ms
+with_data: 300 cubes in     4.7 ms
 Walker bounds min [-0.52  -0.375  0.   ] max [0.52 0.32 1.71]
 Walker asset_role: HERO | other objects: NONE
 ```
@@ -172,8 +172,91 @@ def report_frame(scene, depsgraph):
 bpy.app.handlers.frame_change_post.append(report_frame)
 ```
 
+## 13.8 mathutils: vectors, matrices and rotations
+
+`mathutils` is the maths library behind every transform in Blender. Game developers already know its ideas from engines; here they are in Blender's terms:
+
+```python
+# file: mathutils_tour.py
+"""Chapter 13: mathutils, the vector and matrix maths behind every transform."""
+import math
+import bpy
+from mathutils import Euler, Matrix, Quaternion, Vector
+from mathutils.bvhtree import BVHTree
+
+# 1. Vectors: arithmetic, length, dot and cross products.
+a, b = Vector((1, 0, 0)), Vector((0, 1, 0))
+print("a + b =", a + b, "| length", round((a + b).length, 4))
+print("dot", a.dot(b), "| cross", a.cross(b), "| angle", round(math.degrees(a.angle(b)), 1), "deg")
+
+# 2. Matrices: compose translation, rotation and scale; apply to a point.
+m = (Matrix.Translation((2, 0, 0)) @ Matrix.Rotation(math.radians(90), 4, "Z")
+     @ Matrix.Diagonal((2, 2, 2, 1)))
+p = Vector((1, 0, 0))
+print("M @ (1,0,0) =", tuple(round(c, 3) for c in m @ p))
+print("decompose ->", [tuple(round(c, 3) for c in part) for part in m.decompose()])
+
+# 3. Local and world space with a real object.
+bpy.ops.wm.open_mainfile(filepath="walker_anim.blend")
+rig = bpy.data.objects["WalkerRig"]
+bpy.context.scene.frame_set(19)
+ankle_local = rig.pose.bones["foot.L"].head                  # armature space
+ankle_world = rig.matrix_world @ ankle_local                   # world space
+back = rig.matrix_world.inverted() @ ankle_world               # and back again
+print("ankle armature->world->armature round trip ok:", (back - ankle_local).length < 1e-6)
+
+# 4. Rotations: Euler order matters; quaternions interpolate smoothly.
+e = Euler((math.radians(90), 0, math.radians(90)), "XYZ")
+e2 = Euler((math.radians(90), 0, math.radians(90)), "ZYX")
+print("same angles, XYZ vs ZYX give the same rotation:",
+      e.to_matrix() == e2.to_matrix())
+q1, q2 = Quaternion((0, 0, 1), 0), Quaternion((0, 0, 1), math.radians(120))
+half = q1.slerp(q2, 0.5)
+print("halfway between 0 and 120 deg about Z:",
+      round(math.degrees(half.to_euler().z), 1), "deg")
+
+# 5. Ray casts: is there ground under a point? (BVH tree from the Walker mesh)
+deps = bpy.context.evaluated_depsgraph_get()
+walker = bpy.data.objects["Walker"].evaluated_get(deps)
+tree = BVHTree.FromObject(walker, deps)
+hit, normal, index, dist = tree.ray_cast(Vector((0, -2, 1.32)), Vector((0, 1, 0)))
+print("ray from the front hits the Walker at y =", round(hit.y, 3),
+      "| face normal", tuple(round(c, 2) for c in normal), "| distance", round(dist, 3))
+```
+
+Output:
+
+```text
+a + b = <Vector (1.0000, 1.0000, 0.0000)> | length 1.4142
+dot 0.0 | cross <Vector (0.0000, 0.0000, 1.0000)> | angle 90.0 deg
+M @ (1,0,0) = (2.0, 2.0, 0.0)
+decompose -> [(2.0, 0.0, 0.0), (0.707, 0.0, 0.0, 0.707), (2.0, 2.0, 2.0)]
+ankle armature->world->armature round trip ok: True
+same angles, XYZ vs ZYX give the same rotation: False
+halfway between 0 and 120 deg about Z: 60.0 deg
+ray from the front hits the Walker at y = -0.26 | face normal (0.0, -1.0, 0.0) | distance 1.74
+```
+
+The lessons in those lines:
+
+1. **`@` multiplies matrices and vectors.** Matrices apply right to left: in `T @ R @ S`, the point is scaled first, then rotated, then translated. `decompose()` splits a matrix back into translation, rotation (a quaternion) and scale.
+2. **Spaces convert with matrices.** `matrix_world @ local` goes from an object's space to the world; `matrix_world.inverted() @ world` comes back. Pose bones are in armature space, so a bone's world position is the rig's `matrix_world` times the bone's head.
+3. **Euler order matters.** The same three angles in XYZ and ZYX order give different rotations. Blender objects default to XYZ; engines often use other orders, which is one reason exporters work in quaternions.
+4. **Quaternions interpolate smoothly.** `slerp` blends two rotations along the shortest arc, which is what animation blending in engines does.
+5. **BVH trees answer spatial questions fast**: ray casts, nearest points and overlaps against a mesh. They are how you would write a script that drops objects onto terrain or checks that a cockpit camera can see out of the window.
+
+## 13.9 Debugging scripts
+
+1. **Read the full traceback.** In the Text Editor, errors appear in the system console and in the Info editor. The last line names the error; the lines above show where.
+2. **Print generously while developing**, then remove the prints. `print(repr(x))` shows strings and paths unambiguously.
+3. **Use the Python Console to experiment** with the exact objects your script touches: `C.object` and `D.objects` are shortcuts there for `bpy.context.object` and `bpy.data.objects`.
+4. **Work in an external editor.** VS Code with the community *Blender Development* extension can start Blender, reload your add-on on save and attach a debugger. Fake `bpy` stub packages such as `fake-bpy-module` give autocompletion.
+5. **Test headless.** Run scripts with the `bpy` module or `blender -b` in a test file, as this book does, so a crash or exception fails loudly instead of leaving a half-changed scene.
+
 ## Exercises
 
 1. **Explore RNA.** Write a function `describe(struct)` that prints every property of a Blender type with its type, subtype and description, skipping read-only ones. Run it on `bpy.types.BevelModifier` and use the output to set a bevel's width, segments and limit method without looking at the interface.
 2. **Operator or data?** Rewrite this operator-based snippet using only the data API, and time both versions over 200 iterations: `bpy.ops.object.select_all(action="DESELECT")`, then select an object and call `bpy.ops.object.location_clear()`.
 3. **A save guard.** Write a `save_pre` handler that refuses to let you forget applied scale: before each save it prints a warning for every mesh object whose scale is not (1, 1, 1). Test it from a script by saving a file.
+4. **Local to world.** Write a function that returns the world-space position of every socket Empty parented anywhere under the Walker's rig at a given frame, and print them at frames 1 and 13.
+5. **Drop to the ground.** Using a BVH tree built from the terrain of chapter 14's heightmap script, place 50 crates at random X and Y positions so each sits exactly on the terrain surface, aligned to the surface normal.

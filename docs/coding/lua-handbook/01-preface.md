@@ -26,13 +26,13 @@ Where a listing shows output, that output is what the interpreter printed. Examp
 
 ## How to read it
 
-Chapters 1 to 6 are the language core. Read them in order if Lua is new to you. Chapters 7 to 11 cover the features that give Lua its power: metatables, objects, modules, error handling and coroutines. Chapters 12 and 13 cover the standard library and performance. Chapters 14 to 16 take Lua into the world: the C API, game engines, and tools and mods.
+Chapters 1 to 6 are the language core. Read them in order if Lua is new to you. Chapters 7 to 11 cover the features that give Lua its power: metatables, objects, modules, error handling and coroutines. Chapters 12 and 13 cover the standard library and performance. Chapters 14 to 16 take Lua into the world: the C API, game engines, and tools and mods. Chapters 17 and 18 are about building games: the data structures and algorithms games rely on (queues, heaps, A* pathfinding, spatial hashing, entity-component systems), then data-driven design with state machines, behaviour trees, tweens and small scripting languages.
 
 Each chapter ends with exercises. Full solutions are in Appendix A. Try each exercise before you look; the struggle is where the learning happens.
 
 ## The running project: Skirmish
 
-Through the book you build **Skirmish**, a small turn-based arena game. It starts as a few tables in Chapter 5 and grows a vector type, entity classes, modules, tests, coroutine-driven enemy scripts, save files, a C host, a LÖVE front end and finally a sandboxed mod loader. Each chapter adds one piece, using that chapter's ideas, so by the end you have built the skeleton of a real moddable game.
+Through the book you build **Skirmish**, a small turn-based arena game. It starts as a few tables in Chapter 5 and grows a vector type, entity classes, modules, tests, coroutine-driven enemy scripts, save files, a C host, a LÖVE front end, a sandboxed mod loader, pathfinding around walls and finally data-driven units with behaviour-tree AI. Each chapter adds one piece, using that chapter's ideas, so by the end you have built the skeleton of a real moddable game.
 
 ## Conventions
 

@@ -114,14 +114,14 @@ print(f"walker.fbx: {os.path.getsize('export/walker.fbx') / 1024:.0f} KB")
 Output:
 
 ```text
-walker.glb: glTF 2, 639 KB
+walker.glb: glTF 2, 618 KB
   meshes 1, primitives 2, triangles 1920
   joints 11: pelvis, thigh.L, shin.L, foot.L, thigh.R, shin.R, foot.R, torso, gun.L, gun.R, head
   materials: ['Walker_Paint', 'Walker_Glass']
   images: ['Walker_Normal', 'Walker_BaseColor', 'Walker_Metallic-Walker_Roughness']
   animation 'Idle': 33 channels, 2.00 s
   animation 'Walk': 33 channels, 1.00 s
-walker.fbx: 661 KB
+walker.fbx: 756 KB
 ```
 
 The output confirms everything the engine needs:
@@ -200,8 +200,96 @@ Before you send an asset to the engine:
 6. Every action has a clear name, a manual frame range and Fake User; loops close.
 7. Export, then check the file: re-import into Blender, or read it with a script like `read_glb`, or open it in the engine.
 
+## 12.7 Walkthrough: importing into each engine
+
+**Godot 4.**
+
+1. Copy `walker.glb` and nothing else into the project's folder; Godot embeds the textures.
+2. Double-click it in the FileSystem dock to open the **Advanced Import Settings** dialog. In the Animation section, set Walk and Idle to **Loop Mode: Linear**.
+3. For materials you want to edit in Godot, use **Actions > Extract Materials** to save them as resources.
+4. Click **Reimport**. Instance the scene into a level, or right-click it and choose **New Inherited Scene** to add scripts and collision while keeping the import live.
+5. Godot can also import `.blend` files directly when **Editor Settings > FileSystem > Import > Blender > Blender Path** points to a Blender install; it then runs Blender's glTF exporter in the background on every change.
+
+**Unity 6.**
+
+1. Drop `walker.fbx` into the Assets folder.
+2. **Model** tab: Scale Factor 1 with **Convert Units** on; tick **Bake Axis Conversion** if the root shows a −90 degree X rotation.
+3. **Rig** tab: Animation Type **Generic**, Root node `pelvis` if you use root motion.
+4. **Animation** tab: select each clip, tick **Loop Time**, and **Apply**.
+5. **Materials** tab: **Extract Textures** and **Extract Materials** to edit them, or remap to your own URP or HDRP materials.
+6. For glTF instead of FBX, install the glTFast package from the Package Manager and drop the `.glb` in.
+
+**Unreal Engine 5.**
+
+1. Drag `walker.glb` (or the FBX) into the Content Browser. The Interchange import dialog opens.
+2. Choose **Skeletal Mesh**, import animations, and leave the scale at 1; Unreal converts metres to its centimetres.
+3. Unreal creates a Skeletal Mesh, a Skeleton, a Physics Asset (with generated collision bodies), materials, textures and Animation Sequences.
+4. For collision on static meshes from FBX, export the `UCX_` meshes from chapter 5 with the render mesh.
+
+**three.js.** Section 12.5 shows the loader. For production, compress meshes with Draco or meshoptimizer and textures with KTX2 (Basis Universal), and add `DRACOLoader`, `MeshoptDecoder` and `KTX2Loader` to the `GLTFLoader`. The command-line tool `gltf-transform` (an npm package) applies those compressions to an exported `.glb` and can also resize textures, which keeps your Blender export simple.
+
+## 12.8 Checking an export by importing it back
+
+The quickest sanity check needs no engine: import the `.glb` back into an empty Blender scene and compare it with the source.
+
+```python
+# file: roundtrip_check.py
+"""Chapter 12: import the exported .glb back into an empty scene and compare."""
+import bpy
+
+bpy.ops.wm.open_mainfile(filepath="walker_anim.blend")
+src_mesh = bpy.data.objects["Walker"].data
+source = {"triangles": sum(len(p.vertices) - 2 for p in src_mesh.polygons),
+          "deform bones": sum(1 for b in bpy.data.armatures["WalkerRig"].bones if b.use_deform),
+          "actions": sorted(a.name for a in bpy.data.actions),
+          "materials": len(src_mesh.materials)}
+
+bpy.ops.wm.read_homefile(use_empty=True)          # a clean, empty scene
+bpy.ops.import_scene.gltf(filepath="export/walker.glb")
+# The importer also adds a small sphere used to draw bones; keep skinned meshes only.
+mesh_obs = [o for o in bpy.data.objects if o.type == "MESH" and o.find_armature()]
+print("imported objects:", sorted(o.name for o in bpy.data.objects))
+rig = next(o for o in bpy.data.objects if o.type == "ARMATURE")
+imported = {"triangles": sum(len(p.vertices) - 2 for o in mesh_obs for p in o.data.polygons),
+            "deform bones": len(rig.data.bones),
+            "actions": sorted(a.name for a in bpy.data.actions),
+            "materials": len({m for o in mesh_obs for m in o.data.materials})}
+for key in source:
+    ok = "same" if source[key] == imported[key] else "DIFFERENT"
+    print(f"{key:13s} source {str(source[key]):18s} imported {str(imported[key]):18s} {ok}")
+print("Imported rig orientation:", tuple(round(v, 3) for v in rig.rotation_euler),
+      "| Walker height:", round(max(o.dimensions.z for o in mesh_obs), 3), "m")
+```
+
+Output:
+
+```text
+imported objects: ['Icosphere', 'Walker', 'WalkerRig']
+triangles     source 1920               imported 1920               same
+deform bones  source 11                 imported 11                 same
+actions       source ['Idle', 'Walk']   imported ['Idle', 'Walk']   same
+materials     source 2                  imported 2                  same
+Imported rig orientation: (0.0, 0.0, 0.0) | Walker height: 1.71 m
+```
+
+Triangles, deforming bones, actions and materials all survived. The importer also created an object called `Icosphere`: Blender's glTF importer adds a small sphere that it uses as a custom shape to display the imported bones, which is why the script counts only meshes that have an armature. The Khronos **glTF Validator**, available as a web page and a command-line tool, checks a file against the specification and is worth running in a pipeline too.
+
+## 12.9 Common export mistakes
+
+| Mistake | Symptom in the engine | Fix |
+| --- | --- | --- |
+| Scale not applied | Character 100 times too big or small, or skinning breaks | Apply scale; FBX: Apply Scalings FBX All |
+| Exported everything | Cameras, lights, helpers and high-poly copies in the engine | Limit to Selected, or export a collection |
+| Animation not sampled | IK-driven legs do not move | Always Sample Animations on |
+| Wrong forward axis | Character faces backward | glTF: model faces −Y in Blender. FBX: Forward −Z, Up Y |
+| Textures missing | Pink or white materials | GLB embeds; FBX needs Path Mode Copy with Embed Textures |
+| Loop pops | One-frame hitch | Check frame ranges (chapter 10) and the engine's loop settings |
+| Every clip includes all bones' scale channels | Larger files | Optimise animation size (chapter 19) |
+
 ## Exercises
 
 1. **Custom properties.** Add custom properties `hit_points` (120) and `faction` ("scrap") to the Walker object, export with Custom Properties on, and print them from the `.glb`'s JSON. Where in the file do they appear?
 2. **Smaller files.** Export the Walker with `export_image_format="WEBP"` and compare file sizes with the PNG export. In which engines and browsers would you choose WebP, and when would you avoid it?
 3. **A pre-commit check.** Turn `read_glb` into a function `check(path, max_tris, expected_animations)` that returns a list of problems: too many triangles, missing or extra animations, and any exported node whose name contains `_ik` or `pole`. Run it on the Walker with the right rules and with stricter ones.
+4. **Round trip in FBX.** Import `walker.fbx` back into an empty scene and compare it with the source like the 12.8 script. What differs from the glTF round trip, and why?
+5. **gltf-transform.** If you have Node.js, run `npx @gltf-transform/cli optimize walker.glb walker_opt.glb --compress meshopt --texture-compress webp` and compare the file sizes. Load both in three.js and confirm the animation still plays.

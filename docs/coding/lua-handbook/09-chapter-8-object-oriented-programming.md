@@ -339,7 +339,98 @@ Pip[0/20]
 
 The goblins' bonus against a wounded target decided the fight. Behaviour now lives with the data it belongs to, and adding a new kind of fighter means writing one subclass.
 
-## 8.8 Summary
+## 8.8 Choosing an object model
+
+Lua gives you several ways to build objects, and real projects mix them. The right choice depends on how many objects you make, whether you need inheritance, and how much you care about privacy.
+
+| Model | How it works | Strengths | Costs | Use for |
+| --- | --- | --- | --- | --- |
+| Plain tables and functions | data tables passed to free functions | simplest, fastest, easy to save and load | no dispatch; behaviour is separate from data | game data, save files, entity-component systems |
+| Metatable classes (Sections 8.2 to 8.4) | methods in a shared table reached through `__index` | one copy of each method, cheap objects, inheritance | fields are public; `self` must be passed with `:` | most game objects |
+| Closure objects (Section 8.5) | methods are closures over private locals | true privacy, no `self` | every object carries its own copies of every method | a few long-lived objects, such as services |
+| Mixins and composition (Section 8.6) | copy or attach behaviour tables | avoids deep hierarchies | name clashes must be managed | cross-cutting features: events, serialisation |
+
+A rule of thumb from game code: if you will create thousands of something per second, such as bullets or particles, use plain tables or metatable classes and reuse them. If there is one of something, such as the audio manager, a closure object's privacy costs nothing.
+
+## 8.9 Properties: computed and validated fields
+
+Because `__index` and `__newindex` can be functions, a class can make a field run code when it is read or written, which other languages call a *property*. The trick is to keep the real values somewhere the metamethods do not intercept, such as a private table:
+
+```lua
+local Unit = {}
+local getters, setters = {}, {}
+
+function getters.alive(self) return self._data.hp > 0 end
+function setters.hp(self, v) self._data.hp = math.max(0, math.min(v, self._data.max_hp)) end
+
+Unit.__index = function(self, k)
+  local g = getters[k]
+  if g then return g(self) end
+  local v = rawget(self, "_data")[k]
+  if v ~= nil then return v end
+  return Unit[k]                             -- fall back to methods
+end
+Unit.__newindex = function(self, k, v)
+  local s = setters[k]
+  if s then s(self, v) else self._data[k] = v end
+end
+
+function Unit.new(name, max_hp)
+  return setmetatable({ _data = { name = name, hp = max_hp, max_hp = max_hp } }, Unit)
+end
+function Unit:hurt(n) self.hp = self.hp - n end
+
+local u = Unit.new("Grub", 10)
+u:hurt(4); print(u.hp, u.alive)
+u.hp = 50; print(u.hp)                      -- clamped to max_hp
+u:hurt(99); print(u.hp, u.alive)
+```
+
+Output:
+
+```text
+6	true
+10
+0	false
+```
+
+Properties are convenient, but each access now runs a function, which is noticeably slower than a plain field. Use them for values that are read occasionally, such as UI state, and keep hot fields such as positions as plain fields.
+
+## 8.10 Common mistakes with objects
+
+| Mistake | What you see | Fix |
+| --- | --- | --- |
+| Calling a method with `.` instead of `:` | `attempt to index a nil value (local 'self')` or a wrong argument | use `obj:method()`, or pass the object explicitly |
+| Defining a method with `.` but calling with `:` | every argument shifted by one | define with `function C:method()` |
+| Default table in the class shared by all objects | changing one object's list changes them all | create tables in `init`, not in the class |
+| Adding a metamethod to a parent after making a subclass | the subclass does not see it | the helper copies metamethods when the class is made; define them first |
+| Forgetting to call the parent `init` | missing fields in subclass objects | call `Parent.init(self, ...)` at the top of the child `init` |
+| Deep inheritance chains | slow lookups and fragile code | prefer composition beyond two or three levels |
+
+The first and third mistakes are the most common, so here is what each looks like:
+
+```lua
+local Counter = { items = {} }               -- shared by every object: a bug
+Counter.__index = Counter
+function Counter.new() return setmetatable({ n = 0 }, Counter) end
+function Counter:add(x) self.n = self.n + 1; self.items[#self.items + 1] = x end
+
+local a, b = Counter.new(), Counter.new()
+a:add("sword")
+print(a.n, b.n, #b.items)                    -- b sees a's item through the shared table
+
+local ok, err = pcall(Counter.add)           -- called with "." and no object
+print(ok, (err:gsub("^.-:%d+: ", "")))
+```
+
+Output:
+
+```text
+1	0	1
+false	attempt to index a nil value (local 'self')
+```
+
+## 8.11 Summary
 
 - `obj:m(x)` passes `obj` as `self`; `function T:m(x)` receives it.
 - A class is a table of methods that is also its instances' metatable, with `__index` pointing at itself.
@@ -354,3 +445,5 @@ The goblins' bonus against a wounded target decided the fight. Behaviour now liv
 3. Extend the `class` helper so `class.new` raises a clear error if a required field listed in `c.required` is missing after `init`.
 4. Rewrite `Account` as a closure-based object and compare its memory use with the metatable version using `collectgarbage("count")` for 10,000 instances.
 5. Implement an `Observable` mixin with `on(event, fn)` and `emit(event, ...)`, and include it in `Fighter` so the arena can listen for deaths.
+6. Write `is_a(obj, cls)` that works for objects made with plain metatables, not just the `class` helper, by following the chain of `__index` tables from the object's metatable.
+7. Fix the shared-table bug in `Counter` from Section 8.10 and add a `__tostring` that prints the count and the items.

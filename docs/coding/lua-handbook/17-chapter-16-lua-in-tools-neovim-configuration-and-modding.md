@@ -246,13 +246,143 @@ Each defence did its job:
 
 What remains for a production loader is mostly engineering: reading files from a mods folder, giving each mod a version and dependencies, a C-side memory limit, and an API surface designed so that no game object is ever handed to a mod directly.
 
-## 16.6 Closing thoughts
+## 16.6 Designing a mod API that lasts
 
-You have now seen Lua from both sides: as a language, small enough to learn completely, and as a tool, embedded in games, editors and servers. The ideas that make it powerful are few. Tables model all data. Functions are values, and closures carry state. Metatables let you redefine how values behave. Coroutines turn waiting into straight-line code. The C API lets a host program and Lua share work cleanly. Skirmish used every one of them, and grew from three tables into a tested, saved, embedded, drawn and moddable game.
+The Skirmish loader works, but a mod API is a promise: once players have written mods against it, every change can break their work. Most of the cost of modding support comes after release, so a few design decisions up front pay for themselves.
 
-The best next step is to build something. Write a small LÖVE game, script your editor, add a scripting layer to a program you already have, or open a game's mod folder and read what is there. Lua rewards reading other people's code, because there is so little language between you and the idea.
+| Decision | Good practice | Why |
+| --- | --- | --- |
+| Versioning | mods declare the API version they target, such as `api = 2`; the loader refuses or adapts mods for other versions | breaking changes become explicit instead of mysterious crashes |
+| Surface area | expose a small, deliberate set of functions; never pass internal tables directly | anything you expose, someone will depend on |
+| Data in, data out | give mods copies or read-only views of state, and accept plain tables back | a mod cannot corrupt the game's internal structures |
+| Events over polling | let mods subscribe to events such as `on_turn` or `on_death` | the game controls when mod code runs and can time-limit each call |
+| Capabilities | grant optional powers, such as file access or networking, per mod and visibly to the player | most mods need none, and a player should know which do |
+| Failure isolation | run each callback in its own protected call with an instruction limit, and disable a mod after repeated errors | one bad mod must not take the game down (Section 10.9) |
+| Load order and conflicts | load mods in a defined order and report when two mods register the same name | silent overrides are the hardest bugs to diagnose |
 
-## 16.7 Summary
+An event bus with per-handler error isolation is the heart of most mod APIs. Here is a compact one, with the version check and a conflict report:
+
+```lua
+local API_VERSION = 2
+local handlers, registry, log = {}, {}, {}
+
+local function make_api(mod_name)
+  return {
+    on = function(event, fn)
+      handlers[event] = handlers[event] or {}
+      table.insert(handlers[event], { mod = mod_name, fn = fn, errors = 0 })
+    end,
+    register = function(kind, name, def)
+      local key = kind .. ":" .. name
+      if registry[key] then
+        log[#log + 1] = ("conflict: %s from %s replaces the one from %s"):format(key, mod_name, registry[key].mod)
+      end
+      registry[key] = { mod = mod_name, def = def }
+    end,
+  }
+end
+
+local function emit(event, ...)
+  for _, h in ipairs(handlers[event] or {}) do
+    if h.errors < 3 then
+      local ok, err = pcall(h.fn, ...)
+      if not ok then
+        h.errors = h.errors + 1
+        log[#log + 1] = ("%s: error in %s (%d): %s"):format(h.mod, event, h.errors,
+          (tostring(err):gsub("^.-:%d+: ", "")))
+      end
+    end
+  end
+end
+
+local function load_mod(name, mod)
+  if mod.api ~= API_VERSION then
+    log[#log + 1] = ("%s: needs API %s, game provides %d; not loaded"):format(name, tostring(mod.api), API_VERSION)
+    return
+  end
+  mod.init(make_api(name))
+end
+
+load_mod("old_mod", { api = 1, init = function() end })
+load_mod("hats", { api = 2, init = function(api)
+  api.register("item", "hat", { armour = 1 })
+  api.on("turn", function(n) if n == 2 then error("hat fell off") end end)
+end })
+load_mod("better_hats", { api = 2, init = function(api)
+  api.register("item", "hat", { armour = 2 })
+end })
+
+for turn = 1, 3 do emit("turn", turn) end
+for _, line in ipairs(log) do print(line) end
+print("hat armour:", registry["item:hat"].def.armour)
+```
+
+Output:
+
+```text
+old_mod: needs API 1, game provides 2; not loaded
+conflict: item:hat from better_hats replaces the one from hats
+hats: error in turn (1): hat fell off
+hat armour:	2
+```
+
+In a real game, `make_api` would build the sandboxed environment of Section 16.5 and `emit` would run handlers under its instruction limit, but the shape stays the same.
+
+## 16.7 Validating configuration with a schema
+
+Configuration files written in Lua are pleasant to edit, but a typo in a key or a string where a number belongs should produce a clear message, not a crash ten minutes into play. A small *schema*, itself a Lua table, describes what is allowed, and one function checks a configuration against it and fills in defaults:
+
+```lua
+local schema = {
+  width      = { type = "number", default = 1280, min = 320 },
+  height     = { type = "number", default = 720,  min = 240 },
+  fullscreen = { type = "boolean", default = false },
+  difficulty = { type = "string", default = "normal", one_of = { easy = true, normal = true, hard = true } },
+}
+
+local function validate(cfg, schema)
+  local out, problems = {}, {}
+  for key, value in pairs(cfg) do
+    if not schema[key] then problems[#problems + 1] = ("unknown setting '%s'"):format(key) end
+  end
+  for key, rule in pairs(schema) do
+    local v = cfg[key]
+    if v == nil then
+      v = rule.default
+    elseif type(v) ~= rule.type then
+      problems[#problems + 1] = ("'%s' should be a %s, got %s"):format(key, rule.type, type(v))
+      v = rule.default
+    elseif rule.min and v < rule.min then
+      problems[#problems + 1] = ("'%s' must be at least %d"):format(key, rule.min)
+      v = rule.min
+    elseif rule.one_of and not rule.one_of[v] then
+      problems[#problems + 1] = ("'%s' cannot be '%s'"):format(key, v)
+      v = rule.default
+    end
+    out[key] = v
+  end
+  table.sort(problems)
+  return out, problems
+end
+
+local cfg, problems = validate({ width = 200, fullscren = true, difficulty = "insane", height = "720" }, schema)
+for _, p in ipairs(problems) do print(p) end
+print(cfg.width, cfg.height, cfg.fullscreen, cfg.difficulty)
+```
+
+Output:
+
+```text
+'difficulty' cannot be 'insane'
+'height' should be a number, got string
+'width' must be at least 320
+unknown setting 'fullscren'
+320	720	false	normal
+```
+
+Reporting every problem at once, sorted, and still producing a usable configuration is friendlier than stopping at the first mistake. The unknown-key check catches the most common error of all, a misspelt setting name, which would otherwise be silently ignored.
+
+## 16.8 Summary
 
 - Lua makes an excellent configuration language: run config files in an environment with no dangerous functions.
 - Neovim, OpenResty, Redis, Wireshark and many other tools are scripted in Lua, often 5.1 or LuaJIT.
@@ -266,3 +396,5 @@ The best next step is to build something. Write a small LÖVE game, script your 
 3. Add a `log(message)` function to the mod API that keeps at most 100 messages per mod and truncates each to 200 characters.
 4. Give mods read-only access to the arena state: write `readonly_view(t)` that returns a proxy which allows reading nested tables but raises an error on any write.
 5. Show that a mod which gets the real `getmetatable` can break the game: write a mod that changes `getmetatable("").__index`, demonstrate the effect, and explain why the Skirmish loader leaves `getmetatable` out.
+6. Add an `off(event, fn)` function to the mod API of Section 16.6 that removes a handler, and make `emit` skip handlers from mods that have been disabled after three errors, reporting the disabling once.
+7. Extend the schema validator of Section 16.7 with nested tables: a rule `{ type = "table", fields = { ... } }` validates a sub-table against its own schema, and problem messages name the full path, such as `'audio.volume'`.

@@ -301,7 +301,183 @@ round 6: retreat
 
 Every turn, the arena passes in the fresh state of the fighter and the world, and the script's `yield` receives it. Modders can write new behaviours like this one without touching the arena code, which is exactly how Chapter 16's mod loader will use them.
 
-## 11.8 Summary
+## 11.8 The life of a coroutine
+
+A coroutine is always in one of four states, and `coroutine.status` reports which:
+
+| State | Meaning | How it gets there | What you can do |
+| --- | --- | --- | --- |
+| `suspended` | created but not started, or paused at a `yield` | `coroutine.create`, or the body called `yield` | `resume` it, or `close` it |
+| `running` | it is the coroutine executing now | `resume` was called on it | `yield` from inside it |
+| `normal` | it resumed another coroutine and is waiting for it | its body called `resume` on a different coroutine | nothing until the inner one yields or ends |
+| `dead` | its body returned or raised an error | `return` from the body, an error, or `close` | nothing; `resume` returns `false, "cannot resume dead coroutine"` |
+
+The program below walks one coroutine through every state:
+
+```lua
+local outer
+local inner = coroutine.create(function()
+  print("inner sees outer as", coroutine.status(outer))
+  coroutine.yield()
+end)
+outer = coroutine.create(function()
+  print("outer is", coroutine.status(outer))
+  coroutine.resume(inner)
+  coroutine.yield()
+end)
+
+print(coroutine.status(outer))
+coroutine.resume(outer)
+print(coroutine.status(outer))
+coroutine.resume(outer)
+print(coroutine.status(outer), coroutine.resume(outer))
+print(coroutine.isyieldable(), select(2, coroutine.running()))
+```
+
+Output:
+
+```text
+suspended
+outer is	running
+inner sees outer as	normal
+suspended
+dead	false	cannot resume dead coroutine
+false	true
+```
+
+The last line shows two helpers: `coroutine.isyieldable()` is false in the main program, and `coroutine.running()` returns the running coroutine and `true` when that is the main thread.
+
+**Closing a suspended coroutine.** A game often abandons a script halfway, for example when the enemy running it dies. `coroutine.close` (Lua 5.4 and later) kills a suspended coroutine and runs the `__close` handlers of any to-be-closed variables it holds, so resources are released:
+
+```lua
+local function resource(name)
+  return setmetatable({}, { __close = function() print("released " .. name) end })
+end
+local script = coroutine.create(function()
+  local lock <close> = resource("path lock")
+  coroutine.yield("walking")
+  print("never printed")
+end)
+print(coroutine.resume(script))
+print(coroutine.close(script), coroutine.status(script))
+```
+
+Output:
+
+```text
+true	walking
+released path lock
+true	dead
+```
+
+## 11.9 Passing values in and out
+
+`resume` and `yield` exchange values in both directions, which is what makes coroutines more than generators. The arguments of the first `resume` become the body's parameters; each later `resume`'s arguments become the return values of the `yield` that paused the coroutine; and `yield`'s arguments become `resume`'s extra return values:
+
+| Call | Sends | Receives |
+| --- | --- | --- |
+| first `resume(co, a, b)` | `a, b` as the body's parameters | `true` plus the values of the first `yield` |
+| `yield(x)` inside the body | `x` to the caller of `resume` | the arguments of the next `resume` |
+| later `resume(co, c)` | `c` as the result of the pending `yield` | `true` plus the next yielded values, or the body's return values |
+
+A small "conversation" shows the exchange:
+
+```lua
+local co = coroutine.create(function(name)
+  local reply = coroutine.yield("Hello, " .. name .. ". Trade?")
+  if reply == "yes" then
+    local amount = coroutine.yield("How many potions?")
+    return ("Sold %d potions for %d gold"):format(amount, amount * 5)
+  end
+  return "Maybe next time."
+end)
+print(select(2, coroutine.resume(co, "Ada")))
+print(select(2, coroutine.resume(co, "yes")))
+print(select(2, coroutine.resume(co, 3)))
+```
+
+Output:
+
+```text
+Hello, Ada. Trade?
+How many potions?
+Sold 3 potions for 15 gold
+```
+
+## 11.10 From callbacks to straight-line code
+
+Many engines expose asynchronous operations through callbacks: "load this file, and call me when done", "wait 2 seconds, then call me". Chains of callbacks quickly become hard to read. A coroutine can turn them back into straight-line code: an `await` function starts the operation with a callback that resumes the coroutine, then yields until that happens.
+
+```lua
+-- A fake engine: a timer queue driven by the game loop.
+local timers, now = {}, 0
+local function after(seconds, callback) timers[#timers + 1] = { at = now + seconds, fn = callback } end
+local function advance(dt)
+  now = now + dt
+  for i = #timers, 1, -1 do
+    if timers[i].at <= now then local t = table.remove(timers, i); t.fn() end
+  end
+end
+
+-- The bridge: turn "call me later" into "wait here".
+local function wait(seconds)
+  local co = coroutine.running()
+  after(seconds, function() assert(coroutine.resume(co)) end)
+  coroutine.yield()
+end
+local function run(f) assert(coroutine.resume(coroutine.create(f))) end
+
+run(function()
+  print(("%.1f door creaks"):format(now))
+  wait(1.0)
+  print(("%.1f goblin appears"):format(now))
+  wait(0.5)
+  print(("%.1f goblin attacks"):format(now))
+end)
+for _ = 1, 4 do advance(0.5) end
+```
+
+Output:
+
+```text
+0.0 door creaks
+1.0 goblin appears
+1.5 goblin attacks
+```
+
+The script reads like a story, yet nothing blocks: each `wait` returns control to the game loop, and the timer's callback picks the script up later. The same bridge works for network requests, file loading and animations.
+
+## 11.11 Coroutine pitfalls
+
+| Pitfall | What you see | Fix |
+| --- | --- | --- |
+| Ignoring `resume`'s first result | errors inside the coroutine vanish silently | check `ok`, or wrap with `assert(coroutine.resume(co))` |
+| Yielding from inside a C function's callback, such as a `table.sort` comparator | `attempt to yield across a C-call boundary` | collect data first, sort outside the coroutine |
+| Resuming a coroutine that is already running or normal | `cannot resume non-suspended coroutine` | track which script owns which coroutine |
+| Creating a coroutine per entity per frame | garbage collection pressure | create once and resume each frame |
+| Forgetting that `coroutine.wrap` re-raises errors | an error in the script crashes the caller | use `create` and `resume` when failures must be contained |
+| Holding resources across a `yield` | resources stay locked while the script sleeps | release them before yielding, or use `<close>` and `coroutine.close` |
+
+The C-call boundary is the least obvious, so here it is:
+
+```lua
+local co = coroutine.create(function()
+  local t = { 3, 1, 2 }
+  table.sort(t, function(a, b) coroutine.yield(); return a < b end)
+end)
+local ok, err = coroutine.resume(co)
+print(ok, err)
+```
+
+Output:
+
+```text
+false	attempt to yield across a C-call boundary
+```
+
+Lua 5.4 and 5.5 allow yields from inside metamethods, `pcall` and iterators of the generic `for`, but not from inside functions such as `table.sort`, `string.gsub` with a function replacement, or `load`'s reader, which are implemented in C without support for yielding.
+
+## 11.12 Summary
 
 - `create`, `resume`, `yield` and `status` are the core; `wrap` gives a generator-style function.
 - Values flow both ways: into the coroutine through `resume`, out through `yield`.
@@ -316,3 +492,5 @@ Every turn, the arena passes in the fresh state of the fighter and the world, an
 3. Extend the scheduler with `Scheduler.wait_for(predicate)`, which suspends a task until a function returns true.
 4. Write a dialogue script for a shopkeeper as a coroutine that yields lines and receives the player's choice, and drive it with a fixed list of choices.
 5. Write a Skirmish script for an archer that keeps its distance: it retreats when the range is 1, attacks at range 2 or 3, and advances otherwise.
+6. Extend the fake engine of Section 11.10 with a per-frame queue and write `wait_frames(n)`, which resumes the script after `advance` has been called `n` times. Use `wait` and `wait_frames` in one script.
+7. Write `spawn_script(f)` that returns a handle with `step()` and `cancel()`. `cancel` must close the coroutine so that any `<close>` resources it holds are released. Demonstrate it with a script that holds a resource and is cancelled halfway.

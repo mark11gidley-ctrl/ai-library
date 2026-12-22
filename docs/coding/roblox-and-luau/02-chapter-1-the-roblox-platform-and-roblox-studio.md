@@ -24,7 +24,7 @@ Every Roblox game runs in at least two places:
 
 Roblox keeps the two in step by *replication*: changes the server makes to the world are copied to clients automatically. Changes a client makes stay on that client, with a few exceptions such as the player's own character, which the client simulates so movement feels instant.
 
-Hold on to one sentence from this chapter: **the server decides, the client asks.** Chapter 6 explains the machinery and Chapter 7 the reasons in depth.
+Hold on to one sentence from this chapter: **the server decides, the client asks.** Chapter 8 explains the machinery and Chapter 9 the reasons in depth.
 
 ## 1.3 Installing Studio and making a place
 
@@ -34,7 +34,7 @@ From Studio's start page, create a new experience from the **Baseplate** templat
 
 A tour of the windows you will use daily (all under the **View** menu if one is closed):
 
-- **Explorer** shows the *data model*, the tree of every object in the place. Workspace, Players, Lighting and the services under them are all here. Chapter 4 covers it properly.
+- **Explorer** shows the *data model*, the tree of every object in the place. Workspace, Players, Lighting and the services under them are all here. Chapter 5 covers it properly.
 - **Properties** shows the selected object's properties, such as a part's `Size`, `Color` and `Anchored`.
 - **Output** shows `print` output, warnings and errors, each with the script and line it came from. Keep it open always.
 - **Toolbox** holds free models, images and sounds made by others. Treat anything in it as untrusted code (section 1.6).
@@ -77,9 +77,9 @@ RunService.Heartbeat:Connect(function(deltaTime)
 end)
 ```
 
-`script` is a global that refers to the script object itself, so `script.Parent` is the part. `Heartbeat` fires once per frame after physics, passing the seconds since the last frame. Turning by 90 degrees times `deltaTime` gives a steady quarter turn per second whatever the frame rate. `CFrame` is Roblox's position-plus-rotation type; Chapter 8 explains it.
+`script` is a global that refers to the script object itself, so `script.Parent` is the part. `Heartbeat` fires once per frame after physics, passing the seconds since the last frame. Turning by 90 degrees times `deltaTime` gives a steady quarter turn per second whatever the frame rate. `CFrame` is Roblox's position-plus-rotation type; Chapter 10 explains it.
 
-Scripts inside parts work, but they do not scale: a hundred spinning parts means a hundred scripts. Chapter 5 shows the structure real games use instead.
+Scripts inside parts work, but they do not scale: a hundred spinning parts means a hundred scripts. Chapter 6 shows the structure real games use instead.
 
 ## 1.5 Testing modes
 
@@ -105,9 +105,9 @@ Studio warns about scripts in inserted models; read the warning rather than clic
 
 ## 1.7 Creator Hub and the shape of a project
 
-Studio is where you build; the **Creator Hub** at create.roblox.com is where you manage. There you set an experience's name, icon and thumbnails, create game passes and developer products, read analytics, manage collaborators and answer the Maturity & Compliance questionnaire. You will visit it in Chapters 13 and 16.
+Studio is where you build; the **Creator Hub** at create.roblox.com is where you manage. There you set an experience's name, icon and thumbnails, create game passes and developer products, read analytics, manage collaborators and answer the Maturity & Compliance questionnaire. You will visit it in Chapters 17 and 21.
 
-Your place file is saved to Roblox's cloud when you publish (**File ⟩ Publish to Roblox**) and can also be saved locally as an `.rbxl` file. Teams usually work in Team Create, where several people edit one cloud place at once, or keep scripts in Git as files and sync them into Studio with a tool such as Rojo (Chapter 15).
+Your place file is saved to Roblox's cloud when you publish (**File ⟩ Publish to Roblox**) and can also be saved locally as an `.rbxl` file. Teams usually work in Team Create, where several people edit one cloud place at once, or keep scripts in Git as files and sync them into Studio with a tool such as Rojo (Chapter 19).
 
 ## 1.8 Setting up Shard Rush
 
@@ -131,7 +131,35 @@ Workspace
   Shards            (Folder)   live shards go here
 ```
 
-Studio does not let you set a script's `RunContext` before you insert it; insert a Script into ReplicatedStorage, then set **RunContext** to **Client** in its Properties. Chapter 5 explains why one client Script in ReplicatedStorage beats many LocalScripts scattered through Starter folders.
+Studio does not let you set a script's `RunContext` before you insert it; insert a Script into ReplicatedStorage, then set **RunContext** to **Client** in its Properties. Chapter 6 explains why one client Script in ReplicatedStorage beats many LocalScripts scattered through Starter folders.
+
+## 1.9 Studio settings worth changing on day one
+
+A few minutes in **File ⟩ Studio Settings** (or the gear icon) saves hours later:
+
+- **Script Editor ⟩ Format on paste and Format on type** keep indentation consistent.
+- **Script Editor ⟩ Show whitespace** reveals mixed tabs and spaces, which confuse diffs.
+- **Studio ⟩ Auto-save** protects local files; published places also keep a version history you can restore in the Creator Hub.
+- **Beta Features** (File menu) lists features Roblox is testing. Try them in a throwaway place first; do not build a game on a beta that may change.
+- **Script Analysis** (View menu) lists every type error and warning in the place at once, not just in the open script. Keep it empty: a warning you ignore today hides the one that matters tomorrow.
+
+## 1.10 A first debugging habit
+
+When something does not work, check three things before anything else:
+
+1. **Is there an error in the Output?** Scroll up: the first error is usually the real one.
+2. **Did the script run at all?** Put a `print` on its first line. A script in the wrong container (Chapter 6) silently never starts.
+3. **Which side am I looking at?** Use the **Current: Client / Server** toggle. Something visible on the client but missing on the server (or the reverse) is a replication question, not a bug in the object.
+
+Chapter 7 covers the debugger, error messages and logging properly.
+
+## 1.11 Common mistakes
+
+- **Editing a live game's place file during a test.** Changes made while a test is running are lost when you stop. Stop the test, then edit.
+- **Using `game.Players` or `game.Workspace` instead of `GetService`.** It mostly works, until a service is not loaded yet or has been renamed.
+- **Scripts inside every part.** It works for one spinning part and becomes unmanageable for a hundred. Learn tags early (Chapter 5).
+- **Trusting free models.** Read every script inside before publishing.
+- **Testing only alone.** Many bugs need two players; use **Start** with two or more.
 
 ## Exercises
 
@@ -139,3 +167,5 @@ Studio does not let you set a script's `RunContext` before you insert it; insert
 2. Make the spinning part bob up and down as it spins, by one stud either side of its starting height, once every two seconds.
 3. Start a test with two players. In one client window, select a part in the Explorer and change its colour. Does the other client see the change? Does the server? Explain what you saw using section 1.2.
 4. List three things a Roblox game cannot do that a downloadable PC game can, and for each say which part of the platform makes up for it, if any.
+5. Turn on **Script Analysis** in a place that contains the two scripts from this chapter. Introduce a typo in a service name (`game:GetService("Playres")`). What does Script Analysis report, and what does the Output report when you run it?
+6. Write the list of folders and scripts you would create for a simple obstacle course ("obby") with checkpoints and a timer, following the skeleton in section 1.8. Which parts are server-side and which client-side?

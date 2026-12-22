@@ -199,8 +199,99 @@ The script stashes Idle on a muted NLA track and leaves Walk active. Chapter 12 
 
 **Shape keys** store alternative vertex positions for a mesh, such as a blink or a dented panel, and blend between them with a value from 0 to 1. They export to glTF as **morph targets** and to FBX as blend shapes. Game uses include facial expressions, corrective shapes for elbows and damage states. Add them in **Object Data > Shape Keys**: the first is the **Basis**, and each new key is edited in Edit Mode while it is selected. Animate the key's value like any other property. Keep their number low; every morph target costs memory and GPU time in the engine.
 
+## 10.8 Walkthrough: the Graph Editor
+
+The Graph Editor is where animation goes from "moving" to "feeling right".
+
+1. Select the rig, enter Pose Mode, select `foot_ik.L`, and open a **Graph Editor** (in the Animation workspace, change the Dope Sheet to it, or Ctrl+Tab in the Dope Sheet).
+2. In the channel list on the left, click the `Z Location` channel only. **Home** frames its curve.
+3. Select a key and press **V** for the handle type menu (Auto Clamped, Vector, Aligned, Free) or **T** for interpolation.
+4. With **Shift+E** add a cyclic extrapolation, the same as the Cycles modifier the script adds.
+5. Use the **View > Only Selected Keyframes Handles** option to reduce clutter, and **N** for the sidebar, which shows the exact frame and value of the active key and its F-curve modifiers.
+
+The **Dope Sheet** is the right place for timing: **G** moves keys, **S** scales their timing around the current frame, and **Shift+D** duplicates them. The Graph Editor is the right place for spacing and easing.
+
+<figure markdown="span">
+  ![The walk cycle's four key poses, rendered from the side by the script in 10.9: contact, passing, contact and passing (frames 1, 7, 13 and 19). The near leg is the left one; the pelvis is lowest at the contacts.](images/blender/fig_walk_sheet.png){ loading=lazy }
+  <figcaption>The walk cycle's four key poses, rendered from the side by the script in 10.9: contact, passing, contact and passing (frames 1, 7, 13 and 19). The near leg is the left one; the pelvis is lowest at the contacts.</figcaption>
+</figure>
+
+## 10.9 A contact sheet from Python
+
+A **contact sheet** puts key poses side by side so you can review timing and silhouettes at a glance, and share them with a team. This script renders the walk's four key frames from the side and tiles them into one image with NumPy:
+
+```python
+# file: contact_sheet.py
+"""Chapter 10: render the walk's key poses and tile them into one contact sheet."""
+import os
+import numpy as np
+import bpy
+
+bpy.ops.wm.open_mainfile(filepath="walker_render.blend")
+scene = bpy.context.scene
+scene.render.resolution_x, scene.render.resolution_y = 320, 360
+scene.render.resolution_percentage = 100
+scene.cycles.samples = 16
+cam = scene.camera
+cam.location = (3.4, 0.0, 1.0)                   # side view: the stride reads best
+os.makedirs("renders", exist_ok=True)
+
+FRAMES = (1, 7, 13, 19)                          # contact, passing, contact, passing
+tiles = []
+for frame in FRAMES:
+    scene.frame_set(frame)
+    path = os.path.abspath(f"renders/walk_{frame:02d}.png")
+    scene.render.filepath = path
+    bpy.ops.render.render(write_still=True)
+    img = bpy.data.images.load(path)
+    px = np.empty(img.size[0] * img.size[1] * 4, dtype=np.float32)
+    img.pixels.foreach_get(px)
+    tiles.append(px.reshape(img.size[1], img.size[0], 4))
+
+sheet = np.concatenate(tiles, axis=1)            # side by side, left to right
+h, w = sheet.shape[:2]
+out = bpy.data.images.new("WalkSheet", w, h)
+out.pixels.foreach_set(sheet.ravel())
+out.filepath_raw = "renders/walk_contact_sheet.png"
+out.file_format = "PNG"
+out.save()
+print(f"Contact sheet {w}x{h} from frames {FRAMES}")
+```
+
+Output:
+
+```text
+Contact sheet 1280x360 from frames (1, 7, 13, 19)
+```
+
+## 10.10 Animation principles for game characters
+
+The classic principles of animation apply to games, with a twist: game animation must respond instantly to input and loop or blend cleanly.
+
+| Principle | In the Walker's walk | In games generally |
+| --- | --- | --- |
+| Weight | The pelvis drops at each contact | Heavier characters drop further and recover slower |
+| Timing | One second per cycle | Faster cycles read as lighter, smaller or more energetic |
+| Overlap and follow-through | The guns could lag the torso by a frame or two | Antennas, cables and cloth add life cheaply |
+| Anticipation | None in a loop | Keep it short in attacks so input still feels responsive |
+| Arcs | Feet lift in an arc during the swing | Arcs read as natural; straight lines read as mechanical (which may suit a mech) |
+
+Keep game clips short, start and end in poses that blend well with neighbours, and match the movement speed in code to the stride, as section 10.4 explains.
+
+## 10.11 Common animation mistakes
+
+| Mistake | Symptom | Fix |
+| --- | --- | --- |
+| Loop's last key differs from the first | A pop every cycle | Add a closing key one cycle later equal to the first |
+| Both first and last frame exported in a loop | A one-frame hitch | Set the action's frame range to end one frame before the closing key, as the Walker does (1 to 24 with the closing key at 25) |
+| IK target out of reach | Foot lifts or slides | Lower the pelvis or shorten the stride |
+| Keys on control bones only, export without sampling | Legs do not move in the engine | Export with sampling on, or bake the action |
+| Different speed in game and animation | Foot skating | Match the game speed to stride ÷ stance time |
+
 ## Exercises
 
 1. **A run from the walk.** Write a script that copies the Walk action as Run and squeezes its keys into a 16-frame cycle by scaling the frame of every key and handle around frame 1. Sample the left ankle at frames 1, 5, 9, 13 and 17 to check that the loop still closes. What else would make it read as a run rather than a fast walk?
 2. **Root motion.** Change the walk so the `root` bone moves forward 0.8 m over the 24 frames and the planted feet stay still in world space. What must the game do differently with a root-motion clip compared with an in-place one?
 3. **Gun recoil layer.** Make a 6-frame action `Fire` that kicks `gun.L` back 5 cm and returns, and add it on an NLA track above Walk with **Add** blending. Play both together. How would you play the same thing in an engine?
+4. **Overlap on the guns.** Add a follow-through to the Walk: key `gun.L` and `gun.R` rotating 2 degrees on X, one frame after each pelvis drop. Render a new contact sheet and describe the difference.
+5. **Graph Editor drill.** In the Graph Editor, change the swing foot's lift so it rises quickly and lowers slowly, using handles only. Then do the same in Python by setting `handle_left` and `handle_right` on the swing key of the `Z Location` F-curve.

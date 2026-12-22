@@ -7,7 +7,7 @@ hide:
 
 <p class="lead">Practitioner books on programming, from writing your first programs to designing clean software, working with developer tools and understanding the machine underneath, then building games in Python, the browser, Unity, Godot and Roblox, with Lua and Blender alongside.</p>
 
-<div class="stats"><span><b>13</b> books</span><span><b>261</b> chapters and appendices</span><span>Edition of <b>December 2026</b></span></div>
+<div class="stats"><span><b>13</b> books</span><span><b>272</b> chapters and appendices</span><span>Edition of <b>December 2026</b></span></div>
 
 ## General programming
 
@@ -109,24 +109,24 @@ hide:
 
     ---
 
-    Lua from first steps to tables, metatables, coroutines and the C API, then Lua in games with LÖVE, Defold and Roblox, and in tools such as Neovim.
+    Lua from first steps to tables, metatables, coroutines and the C API, then Lua in games with LÖVE, Defold and Roblox, in tools such as Neovim, and data-driven game design.
 
-    <small>20 chapters and appendices</small>
+    <small>23 chapters and appendices</small>
 
 -   **[Building Roblox Games with Luau](../coding/roblox-and-luau/index.md)**
 
     ---
 
-    Luau and its type system, client-server replication and security, physics, UI, DataStores, monetization, performance and running a live Roblox game.
+    Luau and its type system, client-server replication and security, physics, NPCs and pathfinding, UI, DataStores, teleports, monetization, performance and running a live game.
 
-    <small>20 chapters and appendices</small>
+    <small>25 chapters and appendices</small>
 
 -   **[Blender for Game Developers](../coding/blender-for-game-developers/index.md)**
 
     ---
 
-    Game-ready modeling, UVs, materials, baking, rigging and animation, exporting to engines and the web, and automating Blender with Python and Geometry Nodes.
+    Game-ready modeling, sculpting and retopology, UVs, materials, baking, texture painting, rigging and animation, exporting, optimization, and automating Blender with Python.
 
-    <small>21 chapters and appendices</small>
+    <small>24 chapters and appendices</small>
 
 </div>

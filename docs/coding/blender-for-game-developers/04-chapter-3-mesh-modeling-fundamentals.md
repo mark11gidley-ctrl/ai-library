@@ -193,8 +193,49 @@ The script follows a pattern you will reuse: small helpers that each make one ki
 | Faces flicker in the viewport | Two faces in the same place (z-fighting) | Delete the duplicate; Merge by Distance |
 | Holes when the mesh is exported | Non-manifold edges or missing faces | **Select > Select All by Trait > Non Manifold** |
 
+## 3.7 Walkthrough: modeling the torso by hand
+
+This walkthrough builds the torso exactly as the script does, so you can compare results. Every number is typed, not dragged.
+
+1. **Shift+A > Mesh > Cube.** In the Adjust Last Operation panel set **Size** to 1 m.
+2. **N** for the sidebar; in **Item > Dimensions** type 0.7, 0.6 and 0.5. Set **Location** to (0, 0, 1.32).
+3. **Ctrl+A > Scale** so the dimensions move into the mesh and scale reads 1.
+4. **Tab** into Edit Mode, **3** for face select, **Numpad 1** for the front view, and click the face facing you (it faces −Y).
+5. **I**, type **0.08**, **Enter**: an inset leaves a frame 8 cm wide.
+6. **G Y 0.04 Enter** pushes the window in by 4 cm. (Typing Y after G locks to the global Y axis; positive Y is *away* from the front view, so the face moves inward.)
+7. **Tab** back. In the Outliner, double-click and rename the object to `Torso`.
+
+Check the result: Overlays > Statistics should show 12 vertices and 10 faces for the torso, matching the script's output.
+
+## 3.8 Hard-surface modeling: two schools
+
+Hard-surface means machines, weapons, vehicles and buildings: flat panels and crisp edges. There are two ways to make the edges look right.
+
+**Support loops** are extra edge loops placed close to a hard edge, so that a Subdivision Surface modifier keeps that edge tight instead of rounding it into a blob. This is the classic film and high-poly workflow. It gives perfect, smooth results for baking sources, but it multiplies the polygon count and makes the mesh harder to edit.
+
+**Bevel plus weighted normals**, which this book uses for the game mesh, keeps the model low-poly: a narrow bevel of one to three segments on hard edges, then a Weighted Normal modifier to fix the shading. It is what most modern game studios use for mid-poly hard-surface props, because it needs no high-poly bake for the edge highlight at all.
+
+Many teams combine them: a support-loop or bevelled high-poly mesh for baking a normal map, and a low-poly game mesh that receives it (chapter 8). Choose per asset: small background props get bevel plus weighted normals alone; hero assets that the camera sees close up often get both.
+
+## 3.9 Proportional editing, spin and screw
+
+**Proportional editing** (**O**, or the circle icon) makes a transform affect nearby vertices too, fading with distance. Scroll while transforming to change the radius. It is how you bend a cable, dent a panel or shape terrain without moving vertices one at a time. The falloff menu offers smooth, sharp, linear, constant and random curves.
+
+**Spin** (in Edit Mode, the toolbar's Spin tool) sweeps the selected profile around the 3D cursor, like a lathe: draw half the outline of a barrel, a wheel hub or a bottle and spin it 360 degrees. **Screw** (a modifier, and a tool) spins and moves along the axis at the same time, for springs, threads and spiral stairs. Both produce clean quad rings that unwrap easily.
+
+## 3.10 Pro tips for modeling
+
+1. **Work in orthographic views for alignment** (Numpad 5) and switch back to perspective to judge the shape.
+2. **Toggle X-ray (Alt+Z) before box selecting** if you want back faces too.
+3. **Use Alt+M (Split) and P (Separate)** to break off a part you want to model separately, and Ctrl+J to join it back later.
+4. **Merge by Distance after every boolean or mirror apply** (M > By Distance) to weld duplicated vertices.
+5. **Check normals often** with Face Orientation. Red faces will render dark or vanish with back-face culling in the engine.
+6. **Save iterations** (`walker_003.blend`): the `+` button beside the file name in the Save As dialog increments the number for you.
+
 ## Exercises
 
 1. **Recessed vents.** On a 1 m cube, make three horizontal vent slots on one side using only inset, extrude and loop cut. Keep the final mesh under 60 faces. Describe the order of operations you used.
 2. **A bmesh barrel.** Write a function `barrel(radius, height, segments, bands)` that builds a cylinder with `bands` raised hoops around it, using `bmesh.ops.create_cone`, `bmesh.ops.inset_region` and translation along face normals. Print the face count for 12 segments and 2 bands.
 3. **Find by normal.** Extend `face_facing` into `faces_facing(bm, direction, tolerance)` that returns every face within `tolerance` of the direction. Use it to select the whole top of the Walker's foot after the toe bevel, and explain why the single-face version would miss some of it.
+4. **Torso by hand.** Follow the walkthrough in 3.7, then compare your torso with the script's by checking the vertex positions in the sidebar. Where would a dragged, untyped move have left you off by a few millimetres, and why would that matter for snapping later parts to it?
+5. **Spin a wheel hub.** In the front view, draw the half-profile of a wheel hub with about eight vertices (a rim, a dish and a centre boss) and spin it 360 degrees with 16 steps around the Y axis. Remove the doubled vertices along the seam. How many faces does the hub have?

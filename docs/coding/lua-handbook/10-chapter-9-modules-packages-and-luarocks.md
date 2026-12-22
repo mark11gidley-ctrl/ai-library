@@ -255,7 +255,94 @@ hero	3
 
 `init.lua` makes the folder a package, so `require("skirmish")` gives one table with everything, while individual modules can still be required on their own. Wren, an archer with range 3, gets a first shot while Pip closes in.
 
-## 9.8 Summary
+## 9.8 Organising a larger project
+
+Once a game has more than a dozen modules, a consistent layout saves time. The layout below works for LÖVE games, for embedded scripting and for plain command-line tools:
+
+| Path | Contents |
+| --- | --- |
+| `main.lua` | the entry point: sets `package.path`, requires the game, starts it |
+| `game/init.lua` | the package's front door; `require("game")` loads it |
+| `game/world.lua`, `game/ui.lua` | modules, required as `game.world`, `game.ui` |
+| `lib/` | third-party modules you vendor (copy into the project) |
+| `data/` | data files: levels, item tables, dialogue |
+| `spec/` or `tests/` | test files, one per module |
+
+Two rules make the layout work. First, the package path must contain `?/init.lua` so that `require("game")` finds `game/init.lua`; the default path of the reference interpreter already does, but embedded hosts often do not, so set it yourself. Second, modules require each other by their full dotted name, never by a relative path, so they work whatever the current directory is.
+
+```lua
+-- file: game/init.lua
+local game = {}
+game.world = require("game.world")
+function game.start() return "starting " .. game.world.name() end
+return game
+```
+
+```lua
+-- file: game/world.lua
+local world = {}
+function world.name() return "Skirmish Valley" end
+return world
+```
+
+```lua
+package.path = "./?.lua;./?/init.lua;" .. package.path
+local game = require("game")
+print(game.start())
+print(package.loaded["game.world"] == game.world)
+```
+
+Output:
+
+```text
+starting Skirmish Valley
+true
+```
+
+`package.loaded` is the cache behind `require`: each module runs once, and every later `require` of the same name returns the same table. That makes a module a natural home for shared state such as settings, but also means a module that changes its own table at run time changes it for everyone.
+
+## 9.9 Module pitfalls
+
+| Pitfall | Symptom | Fix |
+| --- | --- | --- |
+| Forgetting `local` inside a module | a "private" helper becomes a global and clashes with another module | declare everything `local`; use strict mode (below) to catch slips |
+| Module returns nothing | `require` returns `true`, then `attempt to index a boolean value` | end the file with `return M` |
+| Two names for one file | the file runs twice, as `"util"` and `"lib.util"`, with two separate states | always require a module by one name |
+| Circular `require` | one module receives a partly built table, or `true` | move the shared part into a third module, or require lazily inside a function |
+| Requiring at the top of a hot function | a table lookup in `package.loaded` on every call | require once at the top of the file and keep a local |
+| Changing `package.path` after the first `require` | modules already loaded stay loaded from the old path | set the path first thing in `main.lua` |
+
+**Strict mode** catches accidental globals at run time on Lua 5.4, where 5.5's `global` declarations are not available. It installs a metatable on `_G` that rejects reads and writes of undeclared names:
+
+```lua
+local declared = {}
+local function global(name, value) declared[name] = true; rawset(_G, name, value) end
+setmetatable(_G, {
+  __newindex = function(_, k) error("assignment to undeclared global '" .. k .. "'", 2) end,
+  __index = function(_, k)
+    if not declared[k] then error("read of undeclared global '" .. k .. "'", 2) end
+  end,
+})
+
+global("VERSION", "1.0")
+print(VERSION)
+print((pcall(function() helpr = 1 end)))
+local ok, err = pcall(function() return pirnt end)
+print(ok, (err:gsub("^.-:%d+: ", "")))
+setmetatable(_G, nil)                      -- switch strict mode off again
+```
+
+Output:
+
+```text
+1.0
+false
+false	read of undeclared global 'pirnt'
+```
+
+Strict mode only sees globals when the code runs, so a misspelling in a branch that never executes goes unnoticed. Lua 5.5's `global` declarations (Section 2.8) catch the same mistakes when the file is compiled, which is better; use strict mode when you must support 5.4 or LuaJIT.
+
+## 9.10 Summary
 
 - A module is a file that returns a table; `require` loads it once and caches it in `package.loaded`.
 - `package.path` templates map dotted module names to files; `init.lua` makes a folder a package.
@@ -270,3 +357,5 @@ hero	3
 3. Write a hot-reload function that keeps the old module table and copies the new functions into it, and show that an existing reference sees the new code.
 4. Create two modules that require each other, observe the problem, then fix it with a lazy `require` inside a function.
 5. Add a `skirmish/log.lua` module that collects log lines and can print them with round numbers, and use it from `Arena`.
+6. Package the strict-mode code from Section 9.9 as a module `strict` with `strict.on()`, `strict.off()` and `strict.declare(name, value)`, and make `strict.off()` restore any metatable `_G` had before.
+7. Give a module a `VERSION` field such as `"2.1"` and write `require_version(name, major)` that requires the module and raises a clear error if its major version is different.

@@ -118,16 +118,17 @@ CODING_BOOKS = [
     ("11-lua.md", "lua-handbook",
      "The Lua Handbook",
      "Lua from first steps to tables, metatables, coroutines and the C API, then Lua in games "
-     "with LÖVE, Defold and Roblox, and in tools such as Neovim.", "Scripting and tools"),
+     "with LÖVE, Defold and Roblox, in tools such as Neovim, and data-driven game design.",
+     "Scripting and tools"),
     ("13-roblox-and-luau.md", "roblox-and-luau",
      "Building Roblox Games with Luau",
-     "Luau and its type system, client-server replication and security, physics, UI, "
-     "DataStores, monetization, performance and running a live Roblox game.",
+     "Luau and its type system, client-server replication and security, physics, NPCs and "
+     "pathfinding, UI, DataStores, teleports, monetization, performance and running a live game.",
      "Scripting and tools"),
     ("12-blender-for-game-developers.md", "blender-for-game-developers",
      "Blender for Game Developers",
-     "Game-ready modeling, UVs, materials, baking, rigging and animation, exporting to engines "
-     "and the web, and automating Blender with Python and Geometry Nodes.",
+     "Game-ready modeling, sculpting and retopology, UVs, materials, baking, texture painting, "
+     "rigging and animation, exporting, optimization, and automating Blender with Python.",
      "Scripting and tools"),
 ]
 CODING_GROUPS = ["General programming", "Game development", "Scripting and tools"]

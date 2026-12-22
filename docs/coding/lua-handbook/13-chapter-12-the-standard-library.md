@@ -282,7 +282,122 @@ nil	[string "savefile"]:1: attempt to index a nil value (global 'os')
 
 Sorting the keys makes saves deterministic, so they diff cleanly in version control. The serializer does not handle cycles or shared references; for those, keep a table of already-written tables and emit references, or switch to a format such as JSON with a library.
 
-## 12.9 Summary
+## 12.9 Math recipes for games
+
+The `math` library is small on purpose. Games need a handful of extra helpers again and again; here they are in one place, each written to behave the same on integers and floats:
+
+```lua
+local M = {}
+function M.clamp(x, lo, hi) return math.max(lo, math.min(hi, x)) end
+function M.lerp(a, b, t) return a + (b - a) * t end
+function M.inverse_lerp(a, b, x) return (x - a) / (b - a) end
+function M.sign(x) return x > 0 and 1 or x < 0 and -1 or 0 end
+function M.round(x) return math.floor(x + 0.5) end
+function M.dist(x1, y1, x2, y2) local dx, dy = x2 - x1, y2 - y1; return math.sqrt(dx * dx + dy * dy) end
+function M.angle(x1, y1, x2, y2) return math.atan(y2 - y1, x2 - x1) end
+function M.approach(x, target, step)          -- move toward target without overshooting
+  if x < target then return math.min(x + step, target) else return math.max(x - step, target) end
+end
+function M.wrap(x, lo, hi) return lo + (x - lo) % (hi - lo) end
+
+print(M.clamp(15, 0, 10), M.lerp(0, 100, 0.25), M.inverse_lerp(0, 200, 50))
+print(M.sign(-3), M.round(2.5), M.round(-2.5), M.dist(0, 0, 3, 4))
+print(("%.4f"):format(M.angle(0, 0, 0, 1)), ("%.4f"):format(math.pi / 2))
+print(M.approach(9, 10, 3), M.approach(5, 0, 2), M.wrap(370, 0, 360), M.wrap(-10, 0, 360))
+```
+
+Output:
+
+```text
+10	25.0	0.25
+-1	3	-2	5.0
+1.5708	1.5708
+10	3	10	350
+```
+
+Notes on the recipes:
+
+- `math.atan(y, x)` with two arguments is the two-argument arctangent that other languages call `atan2`; it gives the correct angle in all four quadrants. Lua 5.3 removed the separate `math.atan2`.
+- `M.round` rounds halves up, toward positive infinity, so `-2.5` becomes `-2`. If you need halves rounded away from zero, use `x >= 0 and math.floor(x + 0.5) or math.ceil(x - 0.5)`.
+- `%` in Lua always takes the sign of the divisor, which is exactly what `wrap` needs: `-10 % 360` is `350`, not `-10` as in C.
+- `math.floor` and `math.ceil` return integers when the result fits, which keeps tile coordinates as integers.
+
+**Random numbers.** `math.random()` gives a float in [0, 1), `math.random(n)` an integer from 1 to n, and `math.random(m, n)` an integer from m to n. Lua 5.4 and later seed the generator randomly at startup; call `math.randomseed(x)` with a fixed number for a repeatable sequence while testing. The exact sequence for a given seed is not promised to be the same across Lua versions or builds, so a game that must replay identically everywhere, such as one with network lockstep or seed-based level generation, should carry its own generator (Exercise 12.3).
+
+```lua
+math.randomseed(1234)
+local a = { math.random(6), math.random(6), math.random(6) }
+math.randomseed(1234)
+local b = { math.random(6), math.random(6), math.random(6) }
+print(table.concat(a, ",") == table.concat(b, ","), math.random(5, 5))
+```
+
+Output:
+
+```text
+true	5
+```
+
+## 12.10 Dates and times
+
+Three functions cover nearly every need:
+
+| Function | Returns | Use for |
+| --- | --- | --- |
+| `os.time()` | seconds since the epoch, an integer | timestamps in save files, simple elapsed times in seconds |
+| `os.time{year=..., month=..., day=..., hour=...}` | the timestamp for that local date and time | computing dates, comparing days |
+| `os.date(fmt, t)` | a formatted string, or a table with `"*t"` | showing dates; `"!"` at the start of `fmt` gives UTC |
+| `os.clock()` | processor time used by the program, in seconds | measuring code, not wall-clock time |
+
+```lua
+local t = os.time{ year = 2026, month = 12, day = 31, hour = 12 }
+local next_day = t + 24 * 60 * 60
+print(os.date("%Y-%m-%d", t), os.date("%Y-%m-%d", next_day))
+local d = os.date("*t", next_day)
+print(d.year, d.month, d.day, d.yday)
+print(os.difftime(next_day, t) == 86400)
+```
+
+Output:
+
+```text
+2026-12-31	2027-01-01
+2027	1	1	1
+true
+```
+
+For a frame timer inside a game, use the engine's clock (for example `love.timer.getTime()`) rather than `os.time`, which only has one-second resolution, or `os.clock`, which measures processor time and stops while the program waits.
+
+## 12.11 Standard library pitfalls
+
+| Pitfall | What goes wrong | Fix |
+| --- | --- | --- |
+| `io.open` without checking the result | `attempt to index a nil value` on the next line | `local f, err = io.open(path)`; handle `nil, err` |
+| Forgetting to close files | data not written, handle leaks | `local f <close> = assert(io.open(path, "w"))` |
+| Text mode on Windows | `\r\n` line endings change binary data | open binary files with `"rb"` and `"wb"` |
+| `os.exit()` inside an embedded host | the whole application quits | embedded code should return or raise an error instead |
+| `os.execute`, `io.popen` in mods | security holes | remove them from any sandbox (Chapter 16) |
+| `tostring` for saving floats | 5.4 writes 14 significant digits and can lose precision | save with `string.format("%.17g", x)`; 5.5's `tostring` already reads back exactly |
+| `table.unpack` on huge arrays | `too many results to unpack` | process in chunks, or loop |
+
+The float row deserves a demonstration, because it silently corrupts saved games on Lua 5.4:
+
+```lua
+local x = 0.1 + 0.2
+print(tonumber(string.format("%.17g", x)) == x)
+print(tonumber(string.format("%.14g", x)) == x)
+```
+
+Output:
+
+```text
+true
+false
+```
+
+`%.14g` is what Lua 5.4's `tostring` uses, so a value written with `tostring` and read back with `tonumber` can come back slightly different. Seventeen significant digits are always enough to round-trip a double.
+
+## 12.12 Summary
 
 - The standard library is small; hosts may remove `io`, `os` and `debug`.
 - `table`, `math`, `io` and `os` cover arrays, numbers, files and time.
@@ -297,3 +412,5 @@ Sorting the keys makes saves deterministic, so they diff cleanly in version cont
 3. Implement a small deterministic random number generator (for example xorshift32) in pure Lua and show that it gives the same sequence on 5.4 and 5.5.
 4. Extend the Skirmish serializer to support shared references and cycles.
 5. Write a binary save format for Skirmish fighters with `string.pack`, and compare its size with the text format.
+6. Write `smooth_damp(current, target, speed, dt)` that moves a value toward a target exponentially, using `target + (current - target) * math.exp(-speed * dt)`, and show that two steps of `dt = 0.5` give the same result as one step of `dt = 1.0`.
+7. Write `days_between(y1, m1, d1, y2, m2, d2)` using `os.time` at noon on each day, and use it to count the days from 1 January to 1 March in 2027 and in 2028.

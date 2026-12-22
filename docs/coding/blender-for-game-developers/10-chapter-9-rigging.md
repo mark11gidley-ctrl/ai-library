@@ -179,8 +179,52 @@ Two API details:
 1. **Bones are created in Edit Mode** as `edit_bones`. Pose-mode data (`pose.bones`) and constraints exist only after leaving Edit Mode. Edit bones are invalid outside Edit Mode, so never keep references to them.
 2. **`pose_bone.location` is in the bone's own axes**, relative to its rest position, not in world axes. The foot control points forward and down, so moving it "up" means a mix of its local Y and Z. The script sets `pose_bone.matrix`, which is in armature space, to move it in plain terms. Chapter 10 converts offsets to bone space for keyframing instead.
 
+## 9.6 Walkthrough: weight painting
+
+Weight painting matters as soon as a mesh must bend smoothly: a character's elbow, a hose or a tail. The workflow:
+
+1. Select the armature, then the mesh (so the mesh is active and the armature selected), and switch to **Weight Paint** mode (Ctrl+Tab cycles modes).
+2. **Ctrl+click** a bone to make its vertex group active. The mesh shows that group's weights: red is 1, blue is 0.
+3. Paint with the **Draw** brush. In the Tool settings set **Weight**, **Radius** (F) and **Strength** (Shift+F). **Ctrl** while painting subtracts.
+4. Use the **Blur** brush to smooth transitions and the **Gradient** tool in the toolbar for long, even falloffs.
+5. Pose the bone in Pose Mode while painting (with the armature selected you can rotate bones directly) and check the deformation as you go.
+6. Finish with **Weights > Normalize All** and **Weights > Limit Total** (4) so the mesh meets engine limits.
+
+Turn on **Auto Normalize** in the Options so painting one group adjusts the others to keep each vertex's sum at 1. Turn on **X Mirror** for symmetric characters so the `.L` and `.R` groups get painted together.
+
+## 9.7 Bone collections, roll and naming for engines
+
+Since Blender 4.0, bones are organised in **bone collections** instead of the old 32 layers. Use them to show and hide groups of bones while animating: `Deform`, `Controls`, `IK`. In the Armature properties, bone collections can be hidden, made unselectable or shown only in certain modes.
+
+**Bone roll** is the rotation of a bone around its own length. It decides which way "rotate on X" bends a joint. Keep roll consistent, for example all leg bones rolled so their X axis points sideways, so that knees and elbows bend around the same local axis. **Armature > Bone Roll > Recalculate** (Shift+N in Edit Mode) sets roll from a chosen axis.
+
+Engines with humanoid retargeting map your bones to their own skeleton. Unity's Humanoid avatar and Unreal's IK Retargeter can usually guess the mapping from common names such as `hips`, `spine`, `upper_arm.L`, `thigh.L`; Rigify's deform bones (prefixed `DEF-`) map with a little manual help. Keep names simple and consistent, and you save that work for every character.
+
+## 9.8 Rigify in practice
+
+For a humanoid, Rigify saves days:
+
+1. Enable **Rigify** in Preferences > Add-ons (it is bundled).
+2. **Shift+A > Armature > Human (Meta-Rig)**. Scale it to your character's size and, in Edit Mode, move the meta-rig's joints to match the character's shoulders, elbows, knees and so on.
+3. In the Armature properties, Rigify panel, click **Generate Rig**. Rigify builds a full control rig with FK/IK switches, foot rolls and widgets, plus a separate set of `DEF-` deform bones.
+4. Bind the mesh to the generated rig with automatic weights and fix the weights by painting.
+5. For export, export only the deform bones. Many studios use a small add-on or script to create a clean game skeleton from the `DEF-` bones.
+
+## 9.9 Common rigging mistakes
+
+| Mistake | Symptom | Fix |
+| --- | --- | --- |
+| Unapplied scale on the armature or mesh | Mesh explodes or shrinks when posed in the engine | Apply scale to both before binding |
+| Wrong pole angle | Knee twists sideways at rest | Measure drift; adjust the pole angle |
+| Straight IK chain | IK bends the wrong way or flips | Pre-bend the rest pose slightly |
+| Control bones exported | Extra bones in the engine | Turn off Deform; export deform bones only |
+| More than four influences | Engine drops weights, mesh jitters | Limit Total, Normalize All |
+| Mesh not parented, only modifier | Mesh stays behind when the rig object moves | Parent the mesh to the armature too |
+
 ## Exercises
 
 1. **Automatic weights on a soft mesh.** Make a cylinder 2 m tall with 20 loop cuts, add a three-bone chain inside it, and bind it with automatic weights. Bend the middle bone 60 degrees and inspect the deformation. Then bind the Walker the same way and describe why automatic weights are wrong for it.
 2. **Find the pole angle by script.** Write a function that tries pole angles of −180° to 180° in steps of 15°, measures the rest-pose drift for each, and returns the best. Run it on a copy of the Walker rig with the knee_pole moved to the side, at (0.9, 0, 0.52).
 3. **A head that aims.** Add a control bone `look_target` 2 m in front of the Walker at head height, and a **Damped Track** constraint on the `head` bone so the sensor always points at it. Move the target and check that the export in chapter 12 still contains only the eleven deforming bones.
+4. **A soft hose.** Model a 1 m tube with 16 segments, rig it with four bones in a chain, bind it with automatic weights, and smooth the weights with the Blur brush so it bends evenly. Compare a bend of 90 degrees before and after smoothing.
+5. **Bone collections in Python.** Write a script that creates bone collections `Deform` and `Controls` on the Walker rig and assigns each bone to one of them according to `use_deform`. Then hide `Controls` and confirm only the eleven deforming bones are visible.

@@ -332,7 +332,200 @@ stack size at end: 0
 
 The rogue's double damage against a weakened target came from the Lua rule, not the C code. A designer can change `rules.lua` and rerun the game with no compiler involved. (The core does not yet stop a unit at 0 hp from attacking; that is Exercise 5.)
 
-## 14.9 Summary
+## 14.9 Stack discipline
+
+Almost every C API bug is a stack bug: a value left behind, a value popped twice, or an index that pointed at the wrong slot after a push. The reference manual documents the stack effect of every function in brackets, for example `lua_setfield` is `[-1, +0, e]`: it pops one value, pushes nothing, and may raise an error. Reading those annotations is the quickest way to reason about a binding.
+
+| Function | Stack effect | What it does |
+| --- | --- | --- |
+| `lua_pushinteger`, `lua_pushstring`, `lua_newtable` | `[-0, +1]` | push one value |
+| `lua_getfield(L, i, k)` | `[-0, +1]` | push `t[k]` for the table at index `i` |
+| `lua_setfield(L, i, k)` | `[-1, +0]` | `t[k] = top`, then pop the top |
+| `lua_pop(L, n)` | `[-n, +0]` | discard `n` values |
+| `lua_insert(L, i)` | `[-1, +1]` | move the top value down to index `i` |
+| `lua_settop(L, i)` | `[-?, +?]` | set the stack height; `0` empties it |
+| `lua_call(L, nargs, nres)` | `[-(nargs+1), +nres]` | call the function below the arguments |
+| `luaL_tolstring(L, i, NULL)` | `[-0, +1]` | push a printable string for any value |
+
+Negative indices count from the top (`-1` is the top), positive ones from the bottom. A negative index silently changes meaning after every push, so convert it with `lua_absindex` before pushing more values if you need it later.
+
+A stack-dump helper and a `lua_pcall` with a message handler belong in every binding project. This program shows both:
+
+```c
+#include <stdio.h>
+#include <lua.h>
+#include <lauxlib.h>
+#include <lualib.h>
+
+static void dump_stack(lua_State *L, const char *label) {
+  int top = lua_gettop(L);
+  printf("%s (%d):", label, top);
+  for (int i = 1; i <= top; i++) {
+    printf(" [%d]%s", i, luaL_tolstring(L, i, NULL));  /* pushes a string */
+    lua_pop(L, 1);                                       /* ...so pop it */
+  }
+  printf("\n");
+}
+
+static int traceback(lua_State *L) {           /* message handler for lua_pcall */
+  luaL_traceback(L, L, lua_tostring(L, 1), 1);
+  return 1;
+}
+
+int main(void) {
+  lua_State *L = luaL_newstate();
+  luaL_openlibs(L);
+  lua_pushinteger(L, 42);
+  lua_pushstring(L, "hp");
+  lua_newtable(L);
+  dump_stack(L, "after pushes");
+  lua_insert(L, 1);                    /* move the table to the bottom */
+  dump_stack(L, "after insert");
+  lua_setfield(L, 1, "name");          /* t.name = "hp"; pops the value */
+  dump_stack(L, "after setfield");
+  lua_settop(L, 0);
+
+  int base = lua_gettop(L);
+  lua_pushcfunction(L, traceback);
+  luaL_loadstring(L, "local t = nil\nreturn t.x");
+  int status = lua_pcall(L, 0, 1, base + 1);
+  const char *msg = lua_tostring(L, -1);
+  const char *nl = msg; while (*nl && *nl != '\n') nl++;
+  printf("status %s, first line: %.*s\n", status == LUA_ERRRUN ? "LUA_ERRRUN" : "other",
+         (int)(nl - msg), msg);
+  printf("has traceback: %s\n", *nl ? "yes" : "no");
+  lua_pop(L, 2);                       /* the message and the handler */
+  printf("stack balanced: %s\n", lua_gettop(L) == base ? "yes" : "no");
+  lua_close(L);
+  return 0;
+}
+```
+
+Output (the table's address differs from run to run):
+
+```text
+after pushes (3): [1]42 [2]hp [3]table: 0x564792842a00
+after insert (3): [1]table: 0x564792842a00 [2]42 [3]hp
+after setfield (2): [1]table: 0x564792842a00 [2]42
+status LUA_ERRRUN, first line: [string "local t = nil..."]:2: attempt to index a nil value (local 't')
+has traceback: yes
+stack balanced: yes
+```
+
+`lua_pcall` returns a status code: `LUA_OK` (0) on success, `LUA_ERRRUN` for a runtime error, `LUA_ERRMEM` for out of memory, and `LUA_ERRERR` for an error inside the message handler. The handler runs before the stack unwinds, which is why it can add a traceback; without one, the C side only ever sees the message.
+
+The mistakes that cause most crashes and leaks:
+
+| Mistake | Effect | Fix |
+| --- | --- | --- |
+| Forgetting to pop a pushed value | the stack grows a little on every call until it overflows | check `lua_gettop` before and after in a debug build |
+| Using a negative index after pushing | reads or writes the wrong slot | `lua_absindex`, or use positive indices |
+| Keeping a `const char *` from `lua_tostring` after popping the string | dangling pointer once the string is collected | copy it, or keep the string on the stack |
+| Calling Lua with `lua_call` from C code that holds resources | a Lua error `longjmp`s past your cleanup | use `lua_pcall`, or release resources first |
+| Pushing many values in a loop | stack overflow beyond `LUA_MINSTACK` (20) | `luaL_checkstack(L, n, "message")` |
+| Trusting argument types | crashes on bad input from scripts | `luaL_check*` and `luaL_opt*` for every argument |
+
+## 14.10 A complete userdata type: Vec2 in C
+
+Section 14.4 built a counter userdata. Real bindings usually need a little more: fields readable from Lua, methods, operators and a type check that rejects impostors. This module implements a Skirmish `Vec2` in C. The metatable is stored in the registry under a unique name, `luaL_checkudata` verifies that an argument really is a `Vec2`, and `__index` serves the fields `x` and `y` before falling back to a table of methods:
+
+```c
+#include <lua.h>
+#include <lauxlib.h>
+#include <math.h>
+
+#define VEC2 "skirmish.Vec2"
+
+typedef struct { double x, y; } Vec2;
+
+static Vec2 *push_vec2(lua_State *L, double x, double y) {
+  Vec2 *v = (Vec2 *)lua_newuserdatauv(L, sizeof(Vec2), 0);
+  v->x = x; v->y = y;
+  luaL_setmetatable(L, VEC2);          /* attach the shared metatable */
+  return v;
+}
+
+static Vec2 *check_vec2(lua_State *L, int i) {
+  return (Vec2 *)luaL_checkudata(L, i, VEC2);   /* raises a clear error otherwise */
+}
+
+static int vec2_new(lua_State *L) {
+  push_vec2(L, luaL_optnumber(L, 1, 0), luaL_optnumber(L, 2, 0));
+  return 1;
+}
+
+static int vec2_add(lua_State *L) {
+  Vec2 *a = check_vec2(L, 1), *b = check_vec2(L, 2);
+  push_vec2(L, a->x + b->x, a->y + b->y);
+  return 1;
+}
+
+static int vec2_length(lua_State *L) {
+  Vec2 *v = check_vec2(L, 1);
+  lua_pushnumber(L, l_mathop(sqrt)(v->x * v->x + v->y * v->y));
+  return 1;
+}
+
+static int vec2_index(lua_State *L) {      /* v.x, v.y, then methods */
+  Vec2 *v = check_vec2(L, 1);
+  const char *k = luaL_checkstring(L, 2);
+  if (k[0] == 'x' && k[1] == '\0') { lua_pushnumber(L, v->x); return 1; }
+  if (k[0] == 'y' && k[1] == '\0') { lua_pushnumber(L, v->y); return 1; }
+  luaL_getmetatable(L, VEC2);
+  lua_getfield(L, -1, "methods");
+  lua_getfield(L, -1, k);              /* nil if there is no such method */
+  return 1;
+}
+
+static int vec2_tostring(lua_State *L) {
+  Vec2 *v = check_vec2(L, 1);
+  lua_pushfstring(L, "Vec2(%f, %f)", v->x, v->y);
+  return 1;
+}
+
+static const luaL_Reg meta[] = {
+  { "__add", vec2_add }, { "__index", vec2_index }, { "__tostring", vec2_tostring },
+  { NULL, NULL }
+};
+static const luaL_Reg methods[] = { { "length", vec2_length }, { NULL, NULL } };
+
+int luaopen_vec2(lua_State *L) {
+  luaL_newmetatable(L, VEC2);          /* registry[VEC2] = new table */
+  luaL_setfuncs(L, meta, 0);
+  luaL_newlib(L, methods);
+  lua_setfield(L, -2, "methods");      /* metatable.methods = { length = ... } */
+  lua_pop(L, 1);
+  lua_pushcfunction(L, vec2_new);      /* the module itself is the constructor */
+  return 1;
+}
+```
+
+```lua
+-- needs the compiled module: run with lua5.4 (not run under 5.5)
+package.cpath = "./?.so;" .. package.cpath
+local Vec2 = require("vec2")
+local a, b = Vec2(3, 4), Vec2(1, 1)
+local c = a + b
+print(a.x, a.y, a:length())
+print(tostring(c), c:length() > 6)
+print(pcall(a.length, {}))
+print(a.z, type(a.length))
+```
+
+Built with `gcc -O2 -Wall -shared -fPIC -I/usr/include/lua5.4 vec2.c -o vec2.so -lm` and run with `lua5.4`:
+
+```text
+3.0	4.0	5.0
+Vec2(4.0, 5.0)	true
+false	bad argument #1 to '?' (skirmish.Vec2 expected, got table)
+nil	function
+```
+
+`luaL_checkudata` produced the third line's message: a plain table is not accepted as a `Vec2`, even though Lua code could give it `x` and `y` fields. The function name shows as `'?'` because the method was called through `pcall`, so Lua could not tell what name it was called by. `lua_pushfstring` supports only a few format codes, and its `%f` prints numbers the way Lua does, which is why the output shows `4.0` rather than C's `4.000000`.
+
+Two design choices are worth copying. The module returns the constructor itself, so scripts write `Vec2(3, 4)`. And the methods live in a separate table inside the metatable, so adding a method never changes how `x` and `y` are found. A C `Vec2` is faster than a Lua table only when the work done per call is substantial; for tiny operations the cost of crossing between Lua and C dominates, which is why many games keep vectors in Lua and move whole algorithms, such as pathfinding over a large map, to C instead.
+
+## 14.11 Summary
 
 - C and Lua exchange values through a virtual stack; keep it balanced.
 - Embed with `luaL_newstate`, `luaL_openlibs` and `lua_pcall`; extend with `int f(lua_State *L)` functions.
@@ -347,3 +540,5 @@ The rogue's double damage against a weakened target came from the Lua rule, not 
 3. Write a C function `sum(t)` that takes a Lua array and returns the sum of its numbers, raising an error for non-numbers.
 4. Make the Skirmish host call an optional Lua function `on_death(unit)` stored in the registry when a unit's hp reaches 0.
 5. Fix the Skirmish host so units at 0 hp or less no longer attack, and let `rules.lua` decide the turn order by returning a list of unit names.
+6. Add `__eq` and a scalar `__mul` to the C `Vec2` of Section 14.10, so that both `v * 3` and `3 * v` work.
+7. Write a C function `range(n)` that returns the integers 1 to `n` as separate results, using `luaL_checkstack` so that it works for `n = 100`, and rejecting negative counts with `luaL_argcheck`.
