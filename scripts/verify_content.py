@@ -52,7 +52,7 @@ for shelf, fname, slug in ALL_BOOKS:
     missing = []
     for line in src[1:]:
         s = line.strip()
-        if not s or s.startswith(("```", "~~~")) or s in b.DIAGRAMS:
+        if not s or s.startswith(("```", "~~~")) or s in b.DIAGRAMS or b.LOCAL_IMAGE_RE.match(s):
             continue
         s = norm_line(b.clean_byline(s))
         if s not in gen_lines:
@@ -79,6 +79,7 @@ for shelf, fname, slug in ALL_BOOKS:
     src_text = "\n".join(src_lines)
     src_text = re.sub(r"(```|~~~)[A-Za-z0-9_+-]+", "```", src_text)
     src_text = src_text.replace("~~~", "")
+    src_text = "\n".join(b.LOCAL_IMAGE_RE.sub(lambda m: m.group(1), l) for l in src_text.split("\n"))
     src_text = re.sub(r"\]\(<[^>]+>\)|\]\((https?://[^)]+)\)", "]", src_text)  # link targets are not visible text
     src_text = src_text.replace("@Mark Gidley", "Mark Gidley").replace("```latex", "").replace("```", "")
     for cap in b.DIAGRAMS:

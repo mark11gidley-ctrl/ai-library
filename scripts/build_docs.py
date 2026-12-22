@@ -115,8 +115,22 @@ CODING_BOOKS = [
      "Steering, A* and navigation meshes, state machines, behavior trees, utility AI, planning, "
      "perception, crowds, procedural generation and machine learning in games.",
      "Game development"),
+    ("11-lua.md", "lua-handbook",
+     "The Lua Handbook",
+     "Lua from first steps to tables, metatables, coroutines and the C API, then Lua in games "
+     "with LÖVE, Defold and Roblox, and in tools such as Neovim.", "Scripting and tools"),
+    ("13-roblox-and-luau.md", "roblox-and-luau",
+     "Building Roblox Games with Luau",
+     "Luau and its type system, client-server replication and security, physics, UI, "
+     "DataStores, monetization, performance and running a live Roblox game.",
+     "Scripting and tools"),
+    ("12-blender-for-game-developers.md", "blender-for-game-developers",
+     "Blender for Game Developers",
+     "Game-ready modeling, UVs, materials, baking, rigging and animation, exporting to engines "
+     "and the web, and automating Blender with Python and Geometry Nodes.",
+     "Scripting and tools"),
 ]
-CODING_GROUPS = ["General programming", "Game development"]
+CODING_GROUPS = ["General programming", "Game development", "Scripting and tools"]
 
 # Kept for older scripts that read the AI list under its first name.
 BOOKS = AI_BOOKS
@@ -138,11 +152,11 @@ SHELVES = [
         "title": "Coding books",
         "lead": "Practitioner books on programming, from writing your first programs to "
                 "designing clean software, working with developer tools and understanding "
-                "the machine underneath, then building games in Python, the browser, Unity "
-                "and Godot.",
+                "the machine underneath, then building games in Python, the browser, Unity, "
+                "Godot and Roblox, with Lua and Blender alongside.",
         "card": "Programming from first principles: Python, algorithms, software design, "
                 "developer tools and how computers work, plus game development from the "
-                "game loop to game AI.",
+                "game loop to game AI, and Lua, Roblox and Blender.",
         "guide": False,
     },
 ]
@@ -222,6 +236,21 @@ def escape_angles(line):
     return "".join(p if p.startswith("`") else ANGLE_RE.sub(fix, p) for p in parts)
 
 
+# A picture on a line of its own, stored beside the book (for example images/blender/x.png).
+# Its alt text doubles as the caption, so it is shown under the picture.
+LOCAL_IMAGE_RE = re.compile(r"^!\[([^\]]+)\]\(((?:images|img|assets)/[^)\s]+)\)$")
+
+
+def copy_book_images(src_file, text, bdir):
+    """Copy the local pictures a book refers to into its output folder, keeping their paths."""
+    for rel in sorted(set(re.findall(r"!\[[^\]]*\]\(((?:images|img|assets)/[^)\s]+)\)", text))):
+        src = src_file.parent / rel
+        assert src.is_file(), f"{src_file.name}: missing picture {rel}"
+        dest = bdir / rel
+        dest.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copyfile(src, dest)
+
+
 def convert_lines(lines, demote):
     """Fence-aware rewrite: latex fences to $$, headings demoted by `demote` levels."""
     out = []
@@ -252,6 +281,14 @@ def convert_lines(lines, demote):
                 out.append(f'<figure markdown="span">')
                 out.append(f'  ![{alt}](../../assets/diagrams/{img}){{ loading=lazy }}')
                 out.append(f'  <figcaption>{caption}</figcaption>')
+                out.append("</figure>")
+                continue
+            fig = LOCAL_IMAGE_RE.match(stripped)
+            if fig:
+                alt, src = fig.group(1), fig.group(2)
+                out.append('<figure markdown="span">')
+                out.append(f'  ![{alt}]({src}){{ loading=lazy }}')
+                out.append(f'  <figcaption>{escape_angles(escape_braces(alt))}</figcaption>')
                 out.append("</figure>")
                 continue
             m = re.match(r"^(#{2,6}) (.*)$", stripped)
@@ -293,6 +330,7 @@ def build_book(src_file, bdir):
     text = src_file.read_text(encoding="utf-8")
     title, front, sections = split_book(text)
     bdir.mkdir(parents=True)
+    copy_book_images(src_file, text, bdir)
     pages = []
     used = set()
     for i, (heading, body) in enumerate(sections, 1):
