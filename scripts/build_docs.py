@@ -120,15 +120,30 @@ CODING_BOOKS = [
      "Lua from first steps to tables, metatables, coroutines and the C API, then Lua in games "
      "with LÖVE, Defold and Roblox, in tools such as Neovim, and data-driven game design.",
      "Scripting and tools"),
+    ("15-advanced-lua.md", "advanced-lua",
+     "Advanced Lua",
+     "Lua's internals and performance: values, tables and closures under the hood, bytecode, "
+     "the garbage collector, LuaJIT and its FFI, the C API, embedding, sandboxing and DSLs.",
+     "Scripting and tools"),
     ("13-roblox-and-luau.md", "roblox-and-luau",
      "Building Roblox Games with Luau",
      "Luau and its type system, client-server replication and security, physics, NPCs and "
      "pathfinding, UI, DataStores, teleports, monetization, performance and running a live game.",
      "Scripting and tools"),
+    ("14-advanced-roblox-luau.md", "advanced-roblox-luau",
+     "Advanced Roblox Development with Luau",
+     "Strict Luau, large codebases, Rojo and testing, ECS, networking and anti-exploit design, "
+     "client prediction, data at scale, Parallel Luau, live operations and a capstone game.",
+     "Scripting and tools"),
     ("12-blender-for-game-developers.md", "blender-for-game-developers",
      "Blender for Game Developers",
      "Game-ready modeling, sculpting and retopology, UVs, materials, baking, texture painting, "
      "rigging and animation, exporting, optimization, and automating Blender with Python.",
+     "Scripting and tools"),
+    ("16-advanced-blender-for-game-developers.md", "advanced-blender-for-game-developers",
+     "Advanced Blender for Game Developers",
+     "Geometry Nodes in depth, procedural assets, characters and production rigs, baking, "
+     "environments, simulation and VFX, add-ons, and studio pipelines, ending in a full level.",
      "Scripting and tools"),
 ]
 CODING_GROUPS = ["General programming", "Game development", "Scripting and tools"]
@@ -157,7 +172,7 @@ SHELVES = [
                 "Godot and Roblox, with Lua and Blender alongside.",
         "card": "Programming from first principles: Python, algorithms, software design, "
                 "developer tools and how computers work, plus game development from the "
-                "game loop to game AI, and Lua, Roblox and Blender.",
+                "game loop to game AI, and Lua, Roblox and Blender from first steps to advanced.",
         "guide": False,
     },
 ]

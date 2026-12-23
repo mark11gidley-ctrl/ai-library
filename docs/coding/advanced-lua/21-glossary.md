@@ -1,0 +1,59 @@
+# Glossary
+
+
+Terms are defined as this book uses them. The chapter or section where a term is explained in full is given in brackets.
+
+- **Allocation sinking.** A LuaJIT optimization that removes the allocation of a table or `cdata` object that never escapes a compiled trace, keeping its fields in registers instead (7.6, 17.5).
+- **Allocator (`lua_Alloc`).** The single C function through which a Lua state gets, resizes and frees all of its memory. A host can replace it to count, limit or tag memory (10.6, 11.7).
+- **Array part.** The section of a table that stores values for integer keys 1 to *n* in a plain vector, without storing the keys (2.1, 2.3).
+- **Binary chunk.** Precompiled bytecode produced by `string.dump` or `luac`. Loading one bypasses the compiler's checks, which is why sandboxes load text only (4.8, 11.3).
+- **Border.** An index *n* in a table such that `t[n]` is not `nil` and `t[n+1]` is `nil` (or *n* is 0 and `t[1]` is `nil`). The length operator returns some border, which is unique only for a sequence (2.7).
+- **Brent's variation.** The collision rule in Lua's hash part: when a new key's main position is taken by a key that is not in its own main position, the intruder is moved, so every key in its main position heads its own chain (2.2).
+- **Budget (instruction or memory).** A per-script limit enforced by a count hook (instructions) or by the allocator (memory), after which the host stops or disables the script (10.6, 11.4, 18.2).
+- **C boundary.** A point where a call passes from Lua into C or back. Errors unwind across it with `longjmp` (or C++ exceptions), and a coroutine cannot yield across it unless the C function uses a continuation (9.2, 14.4).
+- **`cdata`.** A value of a C type created through LuaJIT's FFI: a struct, array, pointer or 64-bit integer (8.2).
+- **Closure.** A function value: a prototype plus the upvalues it captured (3.1).
+- **Continuation (`lua_KFunction`).** The C function that `lua_callk`, `lua_pcallk` or `lua_yieldk` resumes after a yield, so that C code can take part in coroutines (9.7, 14.6).
+- **Count hook.** A debug hook that runs every *n* VM instructions, used for instruction budgets and sampling profilers. Code compiled by LuaJIT does not run count hooks (6.3, 11.6).
+- **DSL (domain-specific language).** A small language for one job, here usually written as Lua code with a custom environment, so that Lua's parser does the work (13).
+- **`_ENV`.** The upvalue through which a chunk reaches its global variables. Every free name `x` means `_ENV.x`, so changing `_ENV` changes what "global" means (3.4, 11.2).
+- **Ephemeron table.** A table with weak keys and strong values, in which a value does not keep its own key alive: the entry goes once the key can be reached only through values in the table (5.5).
+- **External string.** A Lua 5.5 string whose bytes stay in memory owned by the host, created with `lua_pushexternalstring` (9.8).
+- **FFI (foreign function interface).** LuaJIT's `ffi` library, which declares C types and functions in C syntax and calls them directly from Lua (8).
+- **Finalizer.** A `__gc` metamethod, run by the collector before an object's memory is reclaimed. An object is marked for finalization only if its metatable has `__gc` when `setmetatable` is called (5.6).
+- **Generational mode.** A collector mode that collects young objects often (minor collections) and the whole heap rarely (major collections). Standalone Lua 5.4 and 5.5 start in it (5.4).
+- **Guard.** A check inside a compiled LuaJIT trace that the assumptions the trace was recorded under still hold. A failing guard exits the trace (7.2).
+- **Hash part.** The section of a table that stores all keys not in the array part, in a power-of-two array of nodes with chaining (2.2).
+- **Hot reload.** Loading a new version of a script while the program runs, keeping state that lives outside the module (10.5, 18.2).
+- **Incremental mode.** A collector mode that interleaves marking and sweeping with the program in small steps, paced by the pause and step multiplier (5.2, 5.3).
+- **Interning.** Keeping one copy of each short string, so that equal short strings are the same object and compare by pointer (1.5).
+- **Light userdata.** A bare C pointer stored in a Lua value, with no metatable of its own and no memory managed by Lua (1.7).
+- **Main position.** The node of the hash part where a key's hash says it belongs (2.2).
+- **Message handler.** The function given to `xpcall` or `lua_pcall` that runs at the point of the error, before the stack unwinds, and can therefore add a traceback (9.6, 15.2).
+- **Metamethod.** A function stored under a key such as `__index` or `__add` in a metatable, which Lua calls for that operation (2.10, 12).
+- **Metatype.** A LuaJIT FFI struct type with a metatable attached by `ffi.metatype`, which gives `cdata` objects methods and operators (8.3).
+- **NYI (not yet implemented).** A bytecode or library function that LuaJIT's trace compiler cannot compile, which aborts the trace and leaves the code in the interpreter (7.5).
+- **Pause.** The collector parameter that decides when a new incremental cycle starts: when the heap reaches this percentage of the memory that survived the last collection, so 200 means twice the live data. The default is 200 in 5.4 and LuaJIT and 250 in 5.5 (5.3, 17.5).
+- **Prototype.** The compiled form of a function: its bytecode, constants and nested prototypes, shared by every closure made from it (3.1).
+- **Proxy.** An empty table whose metamethods forward or intercept every access to another table, used for read-only views, change tracking and validation (12.3).
+- **Register.** A slot in a function's stack frame. Lua's VM is a register machine: instructions name their operands by register number (4.1).
+- **Registry.** A table that only C code can reach, where the C API keeps references to Lua values (9.5).
+- **Rehash.** The operation that recomputes the sizes of a table's array and hash parts when the hash part is full (2.4).
+- **Rockspec.** The file that tells LuaRocks how to build and install a package (16.5).
+- **Sandbox.** A restricted environment, with resource limits, in which untrusted code runs without being able to reach anything the host did not give it (11).
+- **Sequence.** A table whose positive integer keys are exactly 1 to *n*. Only for a sequence is the length operator well defined (2.7).
+- **Side trace.** A LuaJIT trace that starts at a frequently failing guard of another trace and continues from there (7.2).
+- **Step multiplier.** The collector parameter that sets how much collection work is done for each unit of memory allocated (5.3).
+- **Tagged value.** Lua's representation of a value as a payload and a type tag, so that any value fits in one fixed-size slot (1.2).
+- **Tail call.** A call in the form `return f(args)`, which reuses the caller's stack frame, so that tail recursion runs in constant stack space (3.7).
+- **To-be-closed variable.** A local declared with `<close>`, whose value's `__close` metamethod runs when the variable goes out of scope, however the block exits (15.4).
+- **Token (wait token).** A number recorded with each wait in this book's schedulers, so that a stale wake-up (from a cancelled or already woken wait) can be recognized and skipped (14, Appendix A).
+- **Trace.** A straight-line path through the program, recorded by LuaJIT as it runs a hot loop or function and compiled to machine code (7.2).
+- **Tri-colour invariant.** The rule of incremental marking that no black (fully marked) object points to a white (unvisited) object; write barriers maintain it while the program runs (5.2).
+- **Upvalue.** A local variable of an enclosing function captured by a closure. It is open while that variable is still on the stack, and closed (copied into the upvalue) when the variable goes out of scope (3.2).
+- **Userdata (full).** A block of memory allocated and collected by Lua, with an optional metatable and user values, used to give C data a Lua identity (1.7, 9.4).
+- **Vararg.** The `...` expression. It expands to all its values only as the last item of a list; anywhere else it is cut to one value (3.6).
+- **Warning.** A message sent with `warn`, or by Lua itself when a finalizer fails, to the warning function, which hosts can replace (15.6).
+- **Weak table.** A table whose `__mode` makes its keys, values or both not count as references for the collector (5.5).
+- **Write barrier.** The code that runs when a black object is made to point to a white one, restoring the tri-colour invariant (5.2).
+- **Yield across a C call.** An attempt to yield from inside a C function that called back into Lua without a continuation, which fails with "attempt to yield across a C-call boundary" (14.4).

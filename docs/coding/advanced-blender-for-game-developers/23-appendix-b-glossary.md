@@ -1,0 +1,270 @@
+# Appendix B: Glossary
+
+
+- **A-pose**: a rest pose with the arms 45 to 60 degrees below horizontal, which keeps shoulder loops near the middle of their range.
+- **Action slot**: The part of an action that says which data-block an animation is for; an ID uses an action plus a slot.
+- **Adaptive sampling**: Cycles stops sampling a pixel once its estimated noise falls below the noise threshold, so easy pixels finish early and hard ones get the remaining samples.
+- **Additive animation**: A clip that stores differences from a reference pose and is added on top of another clip.
+- **Additive blending**: Adding a sprite's color to the screen; black contributes nothing, so no alpha or sorting is needed.
+- **AgX**: Blender's default view transform since 4.0; compresses highlights and desaturates them toward white instead of clipping each channel.
+- **Alpha blend**: Smooth transparency mixed with what is behind it, exported as `alphaMode: BLEND`; sorted per object and costly in every engine.
+- **Alpha mask (cutout)**: Transparency where each pixel is fully opaque or fully transparent, exported to glTF as `alphaMode: MASK` and rendered with alpha clipping or scissor.
+- **Alpha test (cutout)**: Drawing each pixel fully or not at all, by comparing alpha with a threshold; glTF calls it MASK mode.
+- **Animation sampling**: Evaluating animation at regular frames during export and writing the results as keys, so constraints and drivers are captured.
+- **Animation set**: The named list of clips a game character needs (idle, walk, run, jump and so on), agreed with gameplay code.
+- **Anonymous attribute**: an attribute with no user-visible name, created by Capture Attribute or by outputs like Extrude Mesh's Top; propagated while something downstream uses it and removed afterwards.
+- **App handler**: A function in a list under `bpy.app.handlers` (such as `load_post` or `save_pre`) that Blender calls on an event; it needs `@persistent` to survive loading a file.
+- **Application template**: a folder with its own `startup.blend`, optional `userpref.blend` and `__init__.py` that appears under File > New; used to give a team one shared starting file.
+- **Apply Base**: A Multires operation that moves the base mesh so that a Subdivision modifier added later reproduces the sculpt; correct for assets that will be subdivided again.
+- **Asset bundle**: a `.blend` file of marked assets saved inside an asset library folder so other files can link or append them.
+- **Asset catalog**: a named folder in an asset library, defined in `blender_assets.cats.txt` by a UUID and a path.
+- **Asset library**: A folder of `.blend` files registered in the preferences; Blender lists every data-block marked as an asset in them.
+- **Atlas tile**: One frame's cell in a flipbook atlas; frame 0 is conventionally the top-left tile, read row by row.
+- **Avoid area**: A region, such as a path or building pad, kept free of scattered objects by testing each candidate's distance to it.
+- **Bake**: Converting constraint-driven or procedural motion into plain keys on the bones that export.
+- **Bake (simulation)**: writing a simulation's frames to packed or on-disk data so Blender reads them instead of simulating.
+- **Bake everything vs ship layers**: The choice between freezing a material into one unique texture set and shipping tiling layers plus per-asset masks that an engine shader blends at runtime.
+- **Bake to keyframes**: Recording a simulation's per-frame transforms as ordinary keyframes so that it plays back without the solver.
+- **Batching**: An engine drawing several copies of the same mesh and material together, so repeats cost less than one draw call each.
+- **BC7**: A GPU block compression format storing 16 bytes per 4 by 4 pixel block, 1 byte per pixel, used here to estimate texture memory.
+- **Bisect plane**: a bmesh operation that cuts the given faces along an infinite plane, adding a vertex wherever an edge crosses it; with limited geometry it adds a loop to one limb only.
+- **Bisector plane**: The plane halfway between two seeds, perpendicular to the line joining them; cutting by it separates two Voronoi cells.
+- **bl_parent_id**: The class attribute that makes a panel a sub-panel of another, collapsible on its own.
+- **Blend-relative path**: A path starting with `//`, resolved relative to the `.blend` file, so a project folder can be moved as a whole.
+- **BLENDER_SYSTEM_SCRIPTS**: an environment variable naming extra script folders (add-ons, startup scripts, app templates) that Blender loads like its bundled ones.
+- **Blendshape**: A sculpted target shape blended by weight; Blender calls it a shape key, glTF a morph target, FBX a blend shape.
+- **Bone collection**: A named group of bones in an armature, used to show, hide and organize layers of a rig.
+- **Bounds encoding**: Storing values as (value - min) / (max - min) in an unsigned normalized format, with the bounds kept as parameters.
+- **Box projection (triplanar mapping)**: Projecting a texture along the three object or world axes and blending by the surface normal, so a surface needs no UVs and shows no UV seams.
+- **Branch point**: a skeleton vertex with three or more edges in the Skin modifier's input graph, where the output has to join several tubes and creates poles.
+- **Bundle**: a Geometry Nodes value holding several named values of mixed types in one socket.
+- **BVH**: BioVision Hierarchy, a plain-text motion capture format with a joint hierarchy and one line of channel values per frame.
+- **Byte-identical export**: an export whose file bytes are unchanged when the inputs are unchanged, which lets build systems detect real changes by comparing digests.
+- **Cage**: A copy of the low poly with identical topology, pushed outward, from which bake rays are fired toward the low poly.
+- **Candy-wrapper artefact**: The pinching of a limb that twists along its length under linear blend skinning; fixed with twist bones.
+- **Capture Attribute**: a node that evaluates fields on its input geometry and keeps the values attached to the geometry through later changes.
+- **Catalog definition file**: `blender_assets.cats.txt` at the library root, one `UUID:path:simple name` line per catalog after a `VERSION 1` line.
+- **Catalog UUID**: The identifier an asset stores to find its catalog; renaming or moving a catalog keeps the UUID, so assets follow without editing any `.blend` file.
+- **Channelbag**: The container of F-curves and channel groups for one slot inside a keyframe strip.
+- **Clamping**: A cap on the brightness a single light path sample may contribute; indirect clamping removes fireflies at the cost of a little energy in bright highlights.
+- **Clay render**: A render with one neutral gray material on every object, used to judge form and silhouette without textures.
+- **Closure**: a piece of node graph passed as a value into a group and run there by Evaluate Closure.
+- **COG control**: The center-of-gravity control (`torso`), which carries the hips and upper body together while the feet stay planted.
+- **Collection exporter**: export settings and a file path stored on a collection, so one master file can write several engine files.
+- **Collection instance**: An empty that draws a whole collection at its transform; Blender's prefab, which can nest.
+- **Collision proxy**: a cheap convex shape (here an oriented box per piece) placed with the same transforms as the render geometry.
+- **Combination corrective**: A corrective driven by the product of two other shapes' values, so it appears only when both are active.
+- **Combine (NLA)**: The NLA blend mode that adds locations and multiplies quaternion rotations; the correct mode for additive bone animation.
+- **Compositor effect**: In Blender 5.3, one entry of the scene's compositor stack; a node group whose Group Input receives the previous effect's image.
+- **Compression fold**: A zigzag fold formed where fabric is pushed together along a tube, such as the inside of an elbow.
+- **Conform Base**: A Multires operation that moves base vertices exactly onto the sculpted surface; the right choice when the base mesh is the game mesh.
+- **Contamination**: Detail from a neighboring part baked into a texture by rays that started inside or reached that part.
+- **Control bone**: A non-deforming bone the animator selects and keys, such as an IK foot, a pole or the COG; it is never exported.
+- **Convex hull (collision shape)**: The smallest convex shape that contains all of a mesh's vertices; cheap and stable for rigid body and engine collision.
+- **Corner post**: A small piece placed on a grid intersection to fill the notch where two straddling walls end.
+- **Corrective shape key**: A shape key that restores volume or shape at a pose where skinning fails, driven by a joint angle.
+- **Cryptomatte**: A set of render passes that store object, material or asset IDs with coverage per pixel, from which anti-aliased masks can be picked after rendering.
+- **Curvature map**: A mask that is bright on convex edges and dark in concave ones, used for edge wear and dirt; baked in Blender from Pointiness or the Bevel node.
+- **Custom shape**: An object drawn in place of a bone in Pose Mode, giving controls readable shapes such as circles and rings.
+- **Cyclorama**: A backdrop whose floor curves smoothly into the back wall, so no horizon line appears behind the subject.
+- **Data version**: A number stored with an add-on's data in each file, recording which layout the data uses so migrations know what to upgrade.
+- **Deform bone**: A bone with Deform enabled whose transforms move skinned vertices; the only kind an engine skeleton needs.
+- **Domain**: the kind of element an attribute stores one value per: point, edge, face, face corner, spline, instance or layer.
+- **Draw call**: One request from the CPU to the GPU to draw a mesh with one material; the budget line that usually fills first in a modular level.
+- **Draw handler**: A callback added with `SpaceView3D.draw_handler_add()` that draws with the `gpu` module in the viewport after or over the scene.
+- **Edge blend**: A soft transparent strip along an intersection, such as wall and floor, that hides the hard line where kit pieces meet.
+- **Edge loop**: a ring of edges connected end to end through 4-edge vertices; on a limb, a loop runs around the limb across the bone.
+- **Evaluate on Domain**: a node (Python `GeometryNodeFieldOnDomain`) that evaluates a field on a chosen domain and interpolates the result to the current context.
+- **Exit code contract**: The agreed meaning of a tool's exit status (0 passed, 1 invalid, 2 usage error, 3 crash) that CI uses to tell failures apart.
+- **Exploded bake**: Moving each part's low- and high-poly pair apart before baking so rays from one part cannot hit a neighbor, then moving them back.
+- **Export manifest**: A JSON record of every exported file with its source hash, file hash, size, triangle count, textures and collision names.
+- **Export profile**: A named set of exporter settings and naming conventions for one engine or target, kept in one reviewed place.
+- **EXT_mesh_gpu_instancing**: a glTF extension that stores per-instance translation, rotation and scale arrays on a mesh node so an engine can draw all copies in one instanced call.
+- **Extrusion (cage extrusion)**: The distance the low poly is inflated along its vertex normals to find the start point of each bake ray.
+- **Face set**: A sculpt-mode region of faces, stored in the `.sculpt_face_set` attribute, used to hide, isolate, mask and smooth by region.
+- **Face-capture shape names**: The 52 ARKit blend shape names (`jawOpen`, `eyeBlinkLeft` and so on) used as a de facto standard for capture data.
+- **Fake user**: A flag that keeps a data-block saved even with no real users; a common source of hidden file bloat.
+- **Field**: a function evaluated per element by the geometry node that consumes it; it has no value until evaluated.
+- **Field context**: the geometry and domain a field is evaluated against, supplied by the consuming node.
+- **File subversion**: the third number of `bpy.data.version`, an internal file-format counter, not the patch release.
+- **Finding**: One problem reported by a rule on one item, stored as data (item, rule, severity, message, details) so tools can sort and chart it.
+- **Firefly**: An isolated very bright pixel caused by a rare, high-energy light path that too few samples have averaged out.
+- **Flipbook**: A texture atlas holding the frames of a pre-rendered effect in a grid, played by picking a tile per frame.
+- **FLOAT2 corner attribute**: a two-component float attribute on the face-corner domain; in Blender 5.x a UV map is exactly this.
+- **Foliage card**: A few textured quads that stand in for a plant, drawn with an alpha test.
+- **Foot roll**: A chain of pivot bones (heel, ball, toe tip) driven by one control so the foot peels off the floor naturally as it rolls.
+- **For Each Geometry Element zone**: a zone that runs once per element of a chosen domain, with the element as its own geometry; generated results are joined, main results become attributes.
+- **Frame blending (crossfade)**: Mixing the current and next flipbook frames by the fractional frame index to hide stepping.
+- **Freestyle**: Blender's line renderer, which draws selected edges (silhouettes, creases, borders) as strokes after rendering.
+- **Gameplay metrics**: Character and camera dimensions (capsule size, step height, jump height) from which door, ceiling and stair sizes are derived.
+- **Generator contract**: the set of promises a procedural asset tool keeps: deterministic output, bounded inputs, budgets per LOD, collision, engine-ready data and import naming.
+- **GeometrySet**: the Python view of an evaluated geometry with all its components (mesh, point cloud, curves, instances, volume), returned by `evaluated_geometry()`.
+- **Git LFS pointer**: The small text file Git stores in place of a large file tracked by LFS: spec version, SHA-256 and size.
+- **Gizmo node**: a node (Linear, Dial or Transform) that draws a viewport handle controlling the value linked to it, in both directions.
+- **glTF Material Output**: A custom node group the Blender exporter looks for, whose inputs (Occlusion, Thickness and others) mark textures and values for export; it has no effect on rendering.
+- **Godot collision suffix**: A name suffix such as `-convcolonly` that Godot's scene importer turns into a collision shape on import.
+- **Group interface**: The named, ranged input and output sockets of a node group; scripts and other materials depend on these names, so they work like an API.
+- **Hair card**: A strip of a few triangles with a texture of many strands, the game representation of hair and grass.
+- **Half float**: A 16-bit floating-point number with a 10-bit mantissa; its precision is relative to the value's magnitude.
+- **Half-texel offset**: The half-pixel shift between UV coordinates, which address pixel edges, and the pixel centers where a heightmap's values belong.
+- **Hard rule and soft weight**: In scattering, a hard rule decides per face whether points may appear at all (Selection); a soft weight scales density smoothly (Density Factor).
+- **Headroom**: The part of a budget not yet used, kept on purpose for later art passes, gameplay props and effects.
+- **Height blend**: Blending two layers by comparing a mask with a texture (here a vertex color plus noise against a threshold), giving a sharp, natural edge from a coarse mask.
+- **Heightfield**: A terrain stored as one height per point of a regular grid; it cannot hold overhangs or caves.
+- **Heightmap**: An image whose pixels are the heights of a heightfield, scaled between a known minimum and maximum; exported at 16 bits or as floating point.
+- **Helper bone**: An extra deform bone that slides or rotates with a joint to preserve volume, used instead of a corrective shape.
+- **Hero render**: The single best image of a piece of work, made for a review or a portfolio from the same data that ships.
+- **Hidden-surface removal (modeling)**: deleting or masking body faces covered by clothing or gear, to save triangles and prevent poke-through.
+- **Idempotent migration**: A data upgrade step that changes nothing when run a second time, so it is safe to run on every load and save.
+- **IK/FK snapping**: Matching one chain's pose to the other before switching, so the limb does not jump when the switch flips.
+- **IK/FK switch**: A custom property that blends a limb between an IK mechanism chain and an FK control chain.
+- **Implicit domain interpolation**: the automatic averaging (or Boolean any/all rule) Blender applies when a value moves between domains.
+- **Import method**: What using an asset does: Link, Append, Append (Reuse Data) or Pack, set per library and optionally per asset.
+- **Impostor**: A camera-facing card textured with pre-rendered views of an object, used in place of the object at a distance.
+- **In-place clip**: A clip whose body stays over the origin, with gameplay code moving the character instead.
+- **Incremental export**: Exporting only the assets whose source hash differs from the manifest's.
+- **Influence (skinning)**: One bone's weight on a vertex; real-time skinning usually reads at most four per vertex.
+- **Instance**: a reference to shared geometry plus a transform; costs about 80 bytes each in Blender 5.3.
+- **Instance Offset**: The point of a collection that lands on the instancing empty; in effect the prefab's pivot.
+- **Instancer attribute**: An attribute stored on an instance rather than on the mesh, read in a shader with the Attribute node's Type set to Instancer.
+- **Joint loops**: extra edge loops placed close to a hinge's pivot, usually one on each side of a loop on the pivot itself, so the bend folds over several loops.
+- **Kabsch method**: A least-squares fit of the rotation and translation that best map one point set onto another, used here to fit bones to cloth patches.
+- **Keyed culling**: dropping elements for a lower LOD with a random test keyed by a stable ID, so each LOD removes the same pieces on every rebuild and LODs stay nested.
+- **Khronos PBR Neutral**: a view transform that leaves base colors nearly unchanged up to about 0.8 and only rolls off highlights; suited to showing PBR assets.
+- **Kinematic body**: A rigid body moved by animation rather than by the solver, which still pushes simulated bodies it touches. In Blender, a body with **Animated** enabled.
+- **Layer (material layer)**: A node group that outputs a full set of surface channels (here Color, Roughness and Metallic) for one substance, such as paint or rust.
+- **Layered action**: Blender's action format since 4.4: action, one layer, one keyframe strip, one channelbag per slot.
+- **Level budget**: The agreed limits for one playable area (triangles, materials, textures, texture memory, draw calls, bones, file size), written before building and checked by script.
+- **Library override**: A local data-block that references linked data and stores only the properties changed in the current file; unchanged properties keep following the library.
+- **Light linking**: Restricting which objects a light illuminates, through a receiver collection with include and exclude entries.
+- **Limit Radius**: a Fillet Curve option that shrinks a fillet's radius so neighboring fillets cannot overlap on short segments.
+- **Linear blend skinning**: the standard skinning method in Blender's Armature modifier and in game engines; each vertex moves by a weighted average of bone transforms, which shrinks joints as they bend.
+- **List**: a Geometry Nodes value holding an ordered sequence of one type, including geometries.
+- **Lockable file**: A file pattern marked `lockable` in `.gitattributes`; Git LFS checks it out read-only until the user takes a lock.
+- **Loop token**: In Godot's scene importer, `loop` or `cycle` at the start or end of a clip's name, which sets the imported animation's loop flag.
+- **Manifold**: a surface in which every edge has exactly two faces with consistent normals; boundary edges, three-face edges and flipped neighbors break it.
+- **Mantaflow**: Blender's voxel-based smoke, fire and liquid solver.
+- **Mask**: A value from 0 to 1 per shading point that decides where one layer covers another; built from attributes, geometry, height, occlusion or textures.
+- **Material extension**: A named addition to glTF's core material, such as `KHR_materials_transmission`, written by the exporter only for specific node setups and ignored by importers that do not support it.
+- **Material ID map**: A texture with one flat color per source material, used as a selection mask in texturing tools.
+- **Material library**: A set of shared node groups with stable interfaces from which every material in a project is assembled, so one edit updates every surface that uses it.
+- **Material override**: A view layer setting that replaces every material on that layer at render time, leaving the scene's materials untouched.
+- **Max Ray Distance**: The longest distance a bake ray may travel when no cage is used; zero means no limit.
+- **Mechanism bone**: A non-deforming helper bone (prefixed `MCH-` here) that exists for constraints to compute with, such as an IK chain copy or a foot-roll pivot.
+- **Menu Switch**: a switch node whose choices are named entries shown as a dropdown; it hides inputs that only feed inactive entries.
+- **Merge base**: The commit where a branch split from its target; `git diff base...head` compares against it.
+- **Mesh decal**: A small textured quad floating just off a surface (here 2 mm) to add detail without unique textures.
+- **Mesh particle**: A particle drawn as a small instanced mesh rather than a camera-facing sprite.
+- **Mesh Sequence Cache**: The modifier that plays back vertex positions from an Alembic or USD cache file.
+- **Meta-rig**: Rigify's template armature that describes a character's proportions; Generate turns it into a full control rig.
+- **MikkTSpace**: The tangent-basis algorithm by Morten Mikkelsen that Blender bakes with and that glTF and most engines use, so that tangent-space normal maps match.
+- **Mirror partner**: the vertex at a vertex's position reflected across the symmetry plane; symmetric topology means every vertex has one within a small tolerance.
+- **Mirrored UVs**: Left and right halves of a mesh sharing the same UV space, doubling density at the cost of symmetric texturing and a tangent seam on the mirror line.
+- **Mixed inputs**: Blending the channel values of two layers by a mask and feeding one Principled BSDF, as opposed to mixing two complete shaders with a Mix Shader node.
+- **Modal operator**: An operator that keeps running after `invoke()`, receiving events in `modal()` until it returns FINISHED or CANCELLED.
+- **Modular kit**: A set of meshes built on a shared grid, pivot convention and material, assembled into levels like construction pieces.
+- **Module**: The largest repeating unit of a kit, here 2 m: the length of a wall piece and the side of a floor tile.
+- **Morph normals**: Per-vertex normal deltas stored with a morph target, so shading follows the shape; they often cost more than the positions.
+- **Motion vectors (flipbook)**: A second texture storing per-pixel screen motion between frames, used to shift samples before blending.
+- **Multilayer EXR**: An OpenEXR file holding many render passes; Blender 5.x writes it as a multi-part file with one header per part.
+- **Name suffix import hint**: a convention such as Godot's `-colonly` or Unreal's `UCX_` prefix that tells an engine's importer what an object is for.
+- **Node tool**: a geometry node group with Tool usage, run once as an operator from the viewport menus in the modes and object types it declares.
+- **Octahedral encoding**: Mapping a unit vector to two numbers by projecting onto an octahedron and folding the lower half.
+- **OpenGL / DirectX normal maps (Y+ / Y-)**: The two conventions for the green channel of a tangent-space normal map; converting between them means inverting green.
+- **Opt-in fix**: An automatic repair that changes the art, such as resizing a texture or a placeholder unwrap; it runs only when a person names it.
+- **ORM**: A packed texture with occlusion in red, roughness in green and metallic in blue, read directly by Godot's ORMMaterial3D and compatible with glTF's metallicRoughness layout.
+- **Outer kink**: the sharpest angle between consecutive vertices along the outside of a bent joint, a numeric stand-in for how pointed the silhouette looks.
+- **Overdraw**: Drawing the same screen pixel several times per frame, the main cost of layered transparent particles.
+- **Override resync**: Rebuilding overrides to match a changed library hierarchy, done automatically on load when needed.
+- **Parallax mapping**: An engine technique that offsets texture lookups along the view direction using a height map, giving an illusion of depth without moving vertices.
+- **Persistent timer**: A function registered with `bpy.app.timers.register(..., persistent=True)`, which is not removed when a new file is loaded.
+- **Pin group**: The vertex group whose weights hold cloth vertices to their animated positions.
+- **Pinning**: fixing a project to one Blender minor version for every machine, script and build server.
+- **Pivot**: The rest position a rigid piece rotates about; it must be known to the shader per vertex or per piece.
+- **Pivot convention**: The documented rule for where every piece's origin sits (a corner on the grid line, bottom center, the walking surface), checked by validation.
+- **Placement**: An object in a level that reuses a kit piece's mesh with its own location and rotation; here prefixed `LV_`.
+- **Point cache**: Blender's per-frame storage for cloth, soft body and rigid body results, in memory or as `.bphys` files when baked.
+- **Poisson disk distribution**: Random points that keep a minimum distance from each other, so scattered objects never overlap or clump.
+- **Pole**: a vertex on a quad mesh with a number of edges other than four; 3-edge poles are N-poles, 5-edge poles are E-poles, 6 or more are stars.
+- **Pole angle**: The IK constraint's angle between the chain's X axis and the direction to the pole; it depends on the bones' roll.
+- **Pole target**: A bone or object that sets the plane an IK chain bends in, which keeps a knee or elbow pointing the right way.
+- **poll_message_set**: An operator class method that sets the tooltip explaining why `poll()` returned False.
+- **Portable install**: an unzipped Blender with a `portable` folder next to the executable, which then holds its preferences, startup file and extensions.
+- **Pose marker**: A marker that belongs to an action rather than the scene timeline, used here for gameplay events such as footsteps.
+- **Project policy**: Project-specific exceptions and additions to a studio's validation rules (an extra prefix, a budget, a skipped check), kept next to the project's budget instead of in the shared rule file.
+- **Quaternion sign flip**: The ambiguity that q and -q are the same rotation; keys must be kept on the same side so interpolation takes the short path.
+- **Read-back**: Parsing an exported file to measure what it really contains, instead of trusting the exporter's settings or return value.
+- **Realize Instances**: converts instances into real, independent geometry, multiplying memory by the instance count.
+- **register_classes_factory**: A `bpy.utils` function that returns a register and unregister pair for a tuple of classes, registering in order and unregistering in reverse.
+- **Relative key**: The shape key (usually Basis) that another key's deltas are measured from.
+- **Relative path**: a path stored in a `.blend` starting with `//`, meaning the folder of the `.blend` itself; survives copying the project to another machine.
+- **Repeat zone**: a zone that runs its nodes a set number of times in one evaluation, passing its items from each iteration to the next.
+- **Report**: A message from an operator (`self.report`) shown in the status bar and info log; in background mode an ERROR report raises RuntimeError.
+- **Reshape**: A Multires operation that copies vertex positions from another object with the same topology into the Multires levels.
+- **Resolution divisions**: The number of voxels along a fluid domain's longest axis; memory grows with its cube.
+- **Retargeting**: Transferring motion between skeletons with different names, proportions or bone orientations.
+- **Retopology overlay**: A viewport overlay that draws the edited mesh in front of the target with a small offset, for retopology over a sculpt.
+- **Rigid VAT**: A VAT with one column per rigid piece, storing position and rotation, plus a pivot per piece.
+- **Root motion**: Character travel stored on a root bone, which the engine reads each frame and applies to the character.
+- **Safe fix**: An automatic repair that cannot change how an asset looks, such as applying scale or deleting loose vertices; it runs with `--fix`.
+- **Salt**: a fixed number added to a shared seed so that several random draws stay independent of each other yet all change when the seed changes.
+- **Sculpt mask**: Per-vertex protection from brushes, stored in the `.sculpt_mask` attribute; 1 means fully protected.
+- **Seed point**: One of the points that defines a Voronoi cell; seed density controls where pieces are small or large.
+- **Selected to Active**: A bake mode that casts rays from the active (low-poly) object toward the selected (high-poly) objects and records what they hit.
+- **Semantic key**: an ID for a random draw built from what an element means (wall side and slot) rather than from its index, so unrelated edits do not reshuffle results.
+- **Severity**: How serious a finding is: ERROR fails the build, WARNING is reported (and fails only in strict mode), INFO is for the record.
+- **Shadow linking**: Restricting which objects block (cast shadows from) a light, through a blocker collection.
+- **Signed Angle (Edge Angle)**: the angle between an edge's two faces, positive for convex edges and negative for concave ones.
+- **Simple expression**: A driver expression Blender evaluates natively without Python, from a fixed subset of operators and functions; much faster than a full Python expression.
+- **Simulation zone**: a zone whose state carries from one frame to the next and is cached as the timeline plays; only available in the modifier context.
+- **Skewing**: Details baked at a slant and shifted because rays leave the low poly along averaged, tilted vertex normals.
+- **Skin root**: the vertex the Skin modifier starts from when orienting connected limbs; one per connected piece of the input graph.
+- **Slide to zero**: The glTF export option **Set All glTF Animation Starting at 0**, which shifts each clip so its first key is at 0 s.
+- **Slope hull**: A convex collision wedge under a staircase, so character controllers walk a smooth ramp instead of individual steps.
+- **Snap (grid snap)**: The smallest step a piece may be moved by when placed, here 0.5 m; every bound and placement lies on it.
+- **Socket identifier**: the unique, stable key of a node socket or interface item (for example `Value_001`, `Socket_1`), as opposed to its display name.
+- **Soft VAT**: A VAT with one column per vertex, for deforming meshes such as cloth.
+- **Source asset**: The single object that defines a kit piece or prop; validation runs on sources, not on their placements.
+- **Source hash**: A hash of every input that changes an exported file, used to skip exports whose inputs have not changed.
+- **Sparse accessor**: A glTF accessor that stores only changed elements plus their indices, used for morph targets that move few vertices.
+- **Splatmap**: A texture whose channels hold the blend weights of terrain layers; Unity calls it the control texture and Unreal stores one weightmap per layer.
+- **Standard (view transform)**: the plain sRGB display curve with no tone mapping; values above 1.0 clip.
+- **Startup file**: the `.blend` loaded at launch and by File > New > General, stored as `config/startup.blend` in the user directory.
+- **State item**: a value (geometry, float and so on) that a simulation zone carries between frames; anonymous attributes are not carried unless stored.
+- **Store Named Attribute**: the node that writes a field to a named attribute on a chosen domain and data type.
+- **Straddling wall**: A wall centered on its grid line, half its thickness on either side, so one piece serves both sides of a room.
+- **Stretchy IK**: An IK chain that scales its bones to reach a target beyond its length; engines dislike the scale it puts on deform bones.
+- **Support loops**: Edge loops placed close to a hard-surface edge so vertex normals stay straight across the faces on either side.
+- **Swing and twist**: A decomposition of a rotation into a swing that aims an axis and a twist around that axis; the swing angle drives correctives without reacting to twist.
+- **System override**: An override created only to keep the hierarchy valid; present but not user-editable until made editable.
+- **Take**: An animation clip stored in an FBX file; Blender's exporter writes one per action or one for the whole scene.
+- **Talus angle**: The steepest slope loose material can rest at; thermal erosion relaxes anything steeper.
+- **Texel density priority**: Deliberately giving some regions (face, hands) more pixels per meter than others within one texture.
+- **Texture set**: The group of textures (base color, normal, packed masks) that drives one material on one mesh.
+- **Thermal erosion**: A terrain operation that moves material from a point to its lower neighbors wherever the drop between them exceeds the talus angle.
+- **Thickness map**: A mask of how thin the mesh is under each texel, baked from inward-cast ambient occlusion and inverted.
+- **Trail (ribbon)**: A strip of quads built along a particle's recent positions, textured with U along its length.
+- **Triangles from domain sizes**: triangles = face corners - 2 x faces, true for any mix of polygons, which a tree can compute with Attribute Domain Size.
+- **Trim strip period**: The distance after which a trim pattern repeats along U; it must divide the module, or pieces placed side by side show seams.
+- **Turntable**: A loop of renders or a video in which the subject rotates 360 degrees under fixed lights, showing every side.
+- **UCX hull**: A convex collision mesh named `UCX_<RenderMeshName>_##` that Unreal's FBX importer turns into collision for the render mesh of that exact name.
+- **UIList**: A class that draws one row per item of a collection property in `template_list()`, with optional custom filtering and sorting.
+- **Undo step**: The state Blender stores after an operator with the UNDO option finishes; read-only operators should not create one.
+- **UsdPreviewSurface**: USD's simple standard material, the target of Blender's Principled BSDF conversion on export.
+- **User directory**: the per-version folder holding preferences, startup file, extensions and user scripts.
+- **UV swimming**: The artifact of too strong a parallax effect, where textures appear to slide across a surface as the camera moves.
+- **Validation rule**: One check in an asset validator, with an id, a severity, the kind of data it applies to and an optional fix.
+- **Value noise**: Noise made by interpolating random values placed on a grid; wrapping the grid's edges makes it tile.
+- **Vertex animation texture (VAT)**: A texture whose texels hold per-vertex (or per-piece) animation data, read by the vertex shader.
+- **Vertex mass**: Blender's per-vertex cloth mass; total cloth mass is this value times the vertex count.
+- **Vertex spacing**: The distance between neighboring grid vertices of a terrain; it decides how much shape the ground can hold and how many triangles it costs.
+- **View transform**: the mapping from linear scene values to display values; it affects what you see and what renders write, never stored texture values.
+- **Visibility range**: Godot's per-node distance band (Begin, End and margins) in which a node is drawn, used for manual and hierarchical LOD.
+- **Visual keying**: Keying the final, constrained transform of a bone rather than its own channel values.
+- **Volume loss**: the closed mesh's rest volume minus its posed volume; here also expressed as centimeters of limb by dividing by the rest cross-section at the pivot.
+- **Voronoi fracture**: Splitting a solid into cells, one per seed point, where each cell is the region closer to its seed than to any other.
+- **Warning node**: a node that shows a custom Info, Warning or Error message on the modifier when its Show input is true; readable from Python through `modifier.node_warnings`.
+- **Weight transfer**: Copying vertex group weights from a template mesh to another mesh with the Data Transfer modifier, followed by a cleanup pass.
+- **Weightmap**: A single-channel image holding one terrain layer's weight per texel.
+- **Wrinkle map**: A second normal map blended in by the engine as a joint bends, used for folds that only exist in certain poses.
+- **Zone**: a pair of input and output nodes with a region between them whose nodes run under special rules (repeat, simulation, for-each, closure); links may enter the region but not leave it except through the output node.

@@ -8,7 +8,7 @@ hide:
 
 <p class="lead">Practitioner books on artificial intelligence and programming, from the mathematics underneath every model and the code underneath every program to building, evaluating and governing real systems. Free to read, searchable, and written for students, engineers and researchers.</p>
 
-<div class="stats"><span><b>24</b> books</span><span><b>2</b> shelves</span><span><b>464</b> chapters and appendices</span><span>Edition of <b>December 2026</b></span></div>
+<div class="stats"><span><b>27</b> books</span><span><b>2</b> shelves</span><span><b>532</b> chapters and appendices</span><span>Edition of <b>December 2026</b></span></div>
 
 ## Shelves
 
@@ -51,9 +51,9 @@ hide:
 
     ---
 
-    Programming from first principles: Python, algorithms, software design, developer tools and how computers work, plus game development from the game loop to game AI, and Lua, Roblox and Blender.
+    Programming from first principles: Python, algorithms, software design, developer tools and how computers work, plus game development from the game loop to game AI, and Lua, Roblox and Blender from first steps to advanced.
 
-    <small>13 books · 272 chapters and appendices</small>
+    <small>16 books · 340 chapters and appendices</small>
 
     **General programming**
 
@@ -74,8 +74,11 @@ hide:
     **Scripting and tools**
 
     - [The Lua Handbook](coding/lua-handbook/index.md)
+    - [Advanced Lua](coding/advanced-lua/index.md)
     - [Building Roblox Games with Luau](coding/roblox-and-luau/index.md)
+    - [Advanced Roblox Development with Luau](coding/advanced-roblox-luau/index.md)
     - [Blender for Game Developers](coding/blender-for-game-developers/index.md)
+    - [Advanced Blender for Game Developers](coding/advanced-blender-for-game-developers/index.md)
 
     [Browse the Coding books :material-arrow-right:](coding/index.md)
 

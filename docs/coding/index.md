@@ -7,7 +7,7 @@ hide:
 
 <p class="lead">Practitioner books on programming, from writing your first programs to designing clean software, working with developer tools and understanding the machine underneath, then building games in Python, the browser, Unity, Godot and Roblox, with Lua and Blender alongside.</p>
 
-<div class="stats"><span><b>13</b> books</span><span><b>272</b> chapters and appendices</span><span>Edition of <b>December 2026</b></span></div>
+<div class="stats"><span><b>16</b> books</span><span><b>340</b> chapters and appendices</span><span>Edition of <b>December 2026</b></span></div>
 
 ## General programming
 
@@ -113,6 +113,14 @@ hide:
 
     <small>23 chapters and appendices</small>
 
+-   **[Advanced Lua: Internals, Performance and Embedding](../coding/advanced-lua/index.md)**
+
+    ---
+
+    Lua's internals and performance: values, tables and closures under the hood, bytecode, the garbage collector, LuaJIT and its FFI, the C API, embedding, sandboxing and DSLs.
+
+    <small>22 chapters and appendices</small>
+
 -   **[Building Roblox Games with Luau](../coding/roblox-and-luau/index.md)**
 
     ---
@@ -121,6 +129,14 @@ hide:
 
     <small>25 chapters and appendices</small>
 
+-   **[Advanced Roblox Development with Luau](../coding/advanced-roblox-luau/index.md)**
+
+    ---
+
+    Strict Luau, large codebases, Rojo and testing, ECS, networking and anti-exploit design, client prediction, data at scale, Parallel Luau, live operations and a capstone game.
+
+    <small>21 chapters and appendices</small>
+
 -   **[Blender for Game Developers](../coding/blender-for-game-developers/index.md)**
 
     ---
@@ -128,5 +144,13 @@ hide:
     Game-ready modeling, sculpting and retopology, UVs, materials, baking, texture painting, rigging and animation, exporting, optimization, and automating Blender with Python.
 
     <small>24 chapters and appendices</small>
+
+-   **[Advanced Blender for Game Developers](../coding/advanced-blender-for-game-developers/index.md)**
+
+    ---
+
+    Geometry Nodes in depth, procedural assets, characters and production rigs, baking, environments, simulation and VFX, add-ons, and studio pipelines, ending in a full level.
+
+    <small>25 chapters and appendices</small>
 
 </div>

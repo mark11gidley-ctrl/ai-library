@@ -557,6 +557,30 @@ nav:
         - "Appendix A: Exercise Solutions": coding/lua-handbook/21-appendix-a-exercise-solutions.md
         - "Appendix B: Glossary": coding/lua-handbook/22-appendix-b-glossary.md
         - "Appendix C: References": coding/lua-handbook/23-appendix-c-references.md
+      - "Advanced Lua":
+        - "Overview": coding/advanced-lua/index.md
+        - "Preface": coding/advanced-lua/01-preface.md
+        - "Chapter 1: The Value Model Under the Hood": coding/advanced-lua/02-chapter-1-the-value-model-under-the-hood.md
+        - "Chapter 2: Tables Inside Out": coding/advanced-lua/03-chapter-2-tables-inside-out.md
+        - "Chapter 3: Functions, Closures and Upvalues": coding/advanced-lua/04-chapter-3-functions-closures-and-upvalues.md
+        - "Chapter 4: The Register Machine and Its Bytecode": coding/advanced-lua/05-chapter-4-the-register-machine-and-its-bytecode.md
+        - "Chapter 5: The Garbage Collector": coding/advanced-lua/06-chapter-5-the-garbage-collector.md
+        - "Chapter 6: Performance Engineering and Profiling": coding/advanced-lua/07-chapter-6-performance-engineering-and-profiling.md
+        - "Chapter 7: LuaJIT and the Tracing Compiler": coding/advanced-lua/08-chapter-7-luajit-and-the-tracing-compiler.md
+        - "Chapter 8: The LuaJIT FFI": coding/advanced-lua/09-chapter-8-the-luajit-ffi.md
+        - "Chapter 9: The C API in Depth": coding/advanced-lua/10-chapter-9-the-c-api-in-depth.md
+        - "Chapter 10: Embedding Lua in a Real Host": coding/advanced-lua/11-chapter-10-embedding-lua-in-a-real-host.md
+        - "Chapter 11: Sandboxing and Security": coding/advanced-lua/12-chapter-11-sandboxing-and-security.md
+        - "Chapter 12: Advanced Metaprogramming": coding/advanced-lua/13-chapter-12-advanced-metaprogramming.md
+        - "Chapter 13: Domain-Specific Languages": coding/advanced-lua/14-chapter-13-domain-specific-languages.md
+        - "Chapter 14: Coroutines for Concurrency": coding/advanced-lua/15-chapter-14-coroutines-for-concurrency.md
+        - "Chapter 15: Errors and Resource Management": coding/advanced-lua/16-chapter-15-errors-and-resource-management.md
+        - "Chapter 16: Large Codebases": coding/advanced-lua/17-chapter-16-large-codebases.md
+        - "Chapter 17: Versions and Portability": coding/advanced-lua/18-chapter-17-versions-and-portability.md
+        - "Chapter 18: Capstone: Assembling Lantern": coding/advanced-lua/19-chapter-18-capstone-assembling-lantern.md
+        - "Appendix A: Solutions to the Exercises": coding/advanced-lua/20-appendix-a-solutions-to-the-exercises.md
+        - "Glossary": coding/advanced-lua/21-glossary.md
+        - "References": coding/advanced-lua/22-references.md
       - "Building Roblox Games with Luau":
         - "Overview": coding/roblox-and-luau/index.md
         - "Preface": coding/roblox-and-luau/01-preface.md
@@ -584,6 +608,29 @@ nav:
         - "Appendix A: Exercise solutions": coding/roblox-and-luau/23-appendix-a-exercise-solutions.md
         - "Appendix B: Glossary": coding/roblox-and-luau/24-appendix-b-glossary.md
         - "Appendix C: References": coding/roblox-and-luau/25-appendix-c-references.md
+      - "Advanced Roblox Development with Luau":
+        - "Overview": coding/advanced-roblox-luau/index.md
+        - "Preface": coding/advanced-roblox-luau/01-preface.md
+        - "Chapter 1: Strict Luau: the type system in depth": coding/advanced-roblox-luau/02-chapter-1-strict-luau-the-type-system-in-depth.md
+        - "Chapter 2: Architecting a large Roblox codebase": coding/advanced-roblox-luau/03-chapter-2-architecting-a-large-roblox-codebase.md
+        - "Chapter 3: The professional toolchain: Rojo, Wally, Git and CI": coding/advanced-roblox-luau/04-chapter-3-the-professional-toolchain-rojo-wally-git-and-ci.md
+        - "Chapter 4: Testing Luau code": coding/advanced-roblox-luau/05-chapter-4-testing-luau-code.md
+        - "Chapter 5: Entity component systems and data-oriented design": coding/advanced-roblox-luau/06-chapter-5-entity-component-systems-and-data-oriented-design.md
+        - "Chapter 6: Networking deep dive: replication, remotes and bandwidth": coding/advanced-roblox-luau/07-chapter-6-networking-deep-dive-replication-remotes-and-bandw.md
+        - "Chapter 7: Server authority and anti-exploit design": coding/advanced-roblox-luau/08-chapter-7-server-authority-and-anti-exploit-design.md
+        - "Chapter 8: Client prediction, interpolation and lag compensation": coding/advanced-roblox-luau/09-chapter-8-client-prediction-interpolation-and-lag-compensati.md
+        - "Chapter 9: Data at scale: session locking, schemas and trades that never duplicate": coding/advanced-roblox-luau/10-chapter-9-data-at-scale-session-locking-schemas-and-trades-t.md
+        - "Chapter 10: Cross-server systems: matchmaking, parties and shared state": coding/advanced-roblox-luau/11-chapter-10-cross-server-systems-matchmaking-parties-and-shar.md
+        - "Chapter 11: Performance and the MicroProfiler": coding/advanced-roblox-luau/12-chapter-11-performance-and-the-microprofiler.md
+        - "Chapter 12: Parallel Luau and Actors": coding/advanced-roblox-luau/13-chapter-12-parallel-luau-and-actors.md
+        - "Chapter 13: Advanced UI with declarative frameworks": coding/advanced-roblox-luau/14-chapter-13-advanced-ui-with-declarative-frameworks.md
+        - "Chapter 14: Procedural generation": coding/advanced-roblox-luau/15-chapter-14-procedural-generation.md
+        - "Chapter 15: Live operations": coding/advanced-roblox-luau/16-chapter-15-live-operations.md
+        - "Chapter 16: Analytics, economy and monetization": coding/advanced-roblox-luau/17-chapter-16-analytics-economy-and-monetization.md
+        - "Chapter 17: Capstone: shipping Rift Raiders": coding/advanced-roblox-luau/18-chapter-17-capstone-shipping-rift-raiders.md
+        - "Appendix A: Exercise solutions": coding/advanced-roblox-luau/19-appendix-a-exercise-solutions.md
+        - "Appendix B: Glossary": coding/advanced-roblox-luau/20-appendix-b-glossary.md
+        - "Appendix C: References and how the examples were checked": coding/advanced-roblox-luau/21-appendix-c-references-and-how-the-examples-were-checked.md
       - "Blender for Game Developers":
         - "Overview": coding/blender-for-game-developers/index.md
         - "Preface": coding/blender-for-game-developers/01-preface.md
@@ -610,3 +657,30 @@ nav:
         - "Appendix B: Shortcut reference": coding/blender-for-game-developers/22-appendix-b-shortcut-reference.md
         - "Appendix C: Glossary": coding/blender-for-game-developers/23-appendix-c-glossary.md
         - "Appendix D: References": coding/blender-for-game-developers/24-appendix-d-references.md
+      - "Advanced Blender for Game Developers":
+        - "Overview": coding/advanced-blender-for-game-developers/index.md
+        - "Preface": coding/advanced-blender-for-game-developers/01-preface.md
+        - "Chapter 1: A production setup for Blender 5.3": coding/advanced-blender-for-game-developers/02-chapter-1-a-production-setup-for-blender-5-3.md
+        - "Chapter 2: Geometry Nodes in depth: fields, domains and data flow": coding/advanced-blender-for-game-developers/03-chapter-2-geometry-nodes-in-depth-fields-domains-and-data-fl.md
+        - "Chapter 3: Advanced Geometry Nodes: zones, lists and node tools": coding/advanced-blender-for-game-developers/04-chapter-3-advanced-geometry-nodes-zones-lists-and-node-tools.md
+        - "Chapter 4: Procedural assets for engines": coding/advanced-blender-for-game-developers/05-chapter-4-procedural-assets-for-engines.md
+        - "Chapter 5: Character modeling and topology for deformation": coding/advanced-blender-for-game-developers/06-chapter-5-character-modeling-and-topology-for-deformation.md
+        - "Chapter 6: Character sculpting and retopology at production quality": coding/advanced-blender-for-game-developers/07-chapter-6-character-sculpting-and-retopology-at-production-q.md
+        - "Chapter 7: Baking mastery": coding/advanced-blender-for-game-developers/08-chapter-7-baking-mastery.md
+        - "Chapter 8: Advanced materials and shader nodes": coding/advanced-blender-for-game-developers/09-chapter-8-advanced-materials-and-shader-nodes.md
+        - "Chapter 9: Environment art and modular kits": coding/advanced-blender-for-game-developers/10-chapter-9-environment-art-and-modular-kits.md
+        - "Chapter 10: Terrain, scattering and foliage": coding/advanced-blender-for-game-developers/11-chapter-10-terrain-scattering-and-foliage.md
+        - "Chapter 11: Production rigging I: control rigs": coding/advanced-blender-for-game-developers/12-chapter-11-production-rigging-i-control-rigs.md
+        - "Chapter 12: Production rigging II: faces, shape keys and correctives": coding/advanced-blender-for-game-developers/13-chapter-12-production-rigging-ii-faces-shape-keys-and-correc.md
+        - "Chapter 13: Animation pipelines": coding/advanced-blender-for-game-developers/14-chapter-13-animation-pipelines.md
+        - "Chapter 14: Simulation for games": coding/advanced-blender-for-game-developers/15-chapter-14-simulation-for-games.md
+        - "Chapter 15: Real-time VFX assets": coding/advanced-blender-for-game-developers/16-chapter-15-real-time-vfx-assets.md
+        - "Chapter 16: Lighting and rendering portfolio shots": coding/advanced-blender-for-game-developers/17-chapter-16-lighting-and-rendering-portfolio-shots.md
+        - "Chapter 17: Production-quality Python add-ons": coding/advanced-blender-for-game-developers/18-chapter-17-production-quality-python-add-ons.md
+        - "Chapter 18: Pipeline automation: validation and export": coding/advanced-blender-for-game-developers/19-chapter-18-pipeline-automation-validation-and-export.md
+        - "Chapter 19: Studio pipelines: asset libraries, linking, USD and version control": coding/advanced-blender-for-game-developers/20-chapter-19-studio-pipelines-asset-libraries-linking-usd-and.md
+        - "Chapter 20: Capstone: building Scrapyard Outpost end to end": coding/advanced-blender-for-game-developers/21-chapter-20-capstone-building-scrapyard-outpost-end-to-end.md
+        - "Appendix A: Exercise solutions": coding/advanced-blender-for-game-developers/22-appendix-a-exercise-solutions.md
+        - "Appendix B: Glossary": coding/advanced-blender-for-game-developers/23-appendix-b-glossary.md
+        - "Appendix C: References": coding/advanced-blender-for-game-developers/24-appendix-c-references.md
+        - "Appendix D: The adv_common helper module": coding/advanced-blender-for-game-developers/25-appendix-d-the-adv-common-helper-module.md

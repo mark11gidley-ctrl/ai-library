@@ -28,6 +28,10 @@ def words(text):
     # highlighter into an escape and a word, so drop the escape on both sides.
     text = text.replace("\\\\", " ")
     text = re.sub(r"\\u[0-9A-Fa-f]{4}|\\[A-Za-z]", " ", text)
+    # Highlighters split number literals such as 0xFFULL or 1000LL into pieces; drop the
+    # hex digits and type suffixes on both sides.
+    text = re.sub(r"\b0[xX][0-9A-Fa-f]+", " ", text)
+    text = re.sub(r"(\d)[uUlLfF]+\b", r"\1 ", text)
     # Numbers and letters count separately: a highlighter splits CSS "24px" into "24" and "px".
     return re.findall(r"[a-z]+|[0-9]+", text.lower())
 
