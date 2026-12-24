@@ -7,7 +7,7 @@ hide:
 
 <p class="lead">Practitioner books on artificial intelligence, from the mathematics underneath every model to building, evaluating and governing real systems.</p>
 
-<div class="stats"><span><b>11</b> books</span><span><b>192</b> chapters and appendices</span><span>Edition of <b>December 2026</b></span></div>
+<div class="stats"><span><b>12</b> books</span><span><b>214</b> chapters and appendices</span><span>Edition of <b>December 2026</b></span></div>
 
 [New here? Start with the library guide](../guide.md){ .md-button }
 
@@ -90,6 +90,14 @@ hide:
     A practical engineering guide to shipping AI products: architecture, retrieval, evaluation, cost, reliability and security.
 
     <small>18 chapters and appendices</small>
+
+-   **[Prompting AI Well: A Practical Handbook](../books/prompting-ai-well/index.md)**
+
+    ---
+
+    Writing prompts that get reliable results: clear instructions, examples, system prompts, structured output, reasoning, retrieval, tools and agents, code, evaluation and prompt injection.
+
+    <small>22 chapters and appendices</small>
 
 -   **[Data for AI: A Practitioner’s Guide](../books/data-for-ai/index.md)**
 

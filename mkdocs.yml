@@ -246,6 +246,30 @@ nav:
       - "Appendix B: About the code": books/building-ai-systems/16-appendix-b-about-the-code.md
       - "Appendix C: Where to go next in this series": books/building-ai-systems/17-appendix-c-where-to-go-next-in-this-series.md
       - "References": books/building-ai-systems/18-references.md
+    - "Prompting AI Well: A Practical Handbook":
+      - "Overview": books/prompting-ai-well/index.md
+      - "Preface": books/prompting-ai-well/01-preface.md
+      - "Part I: Foundations": books/prompting-ai-well/02-part-i-foundations.md
+      - "Chapter 1: How language models read a prompt": books/prompting-ai-well/03-chapter-1-how-language-models-read-a-prompt.md
+      - "Chapter 2: Clear instructions and the right context": books/prompting-ai-well/04-chapter-2-clear-instructions-and-the-right-context.md
+      - "Chapter 3: Examples and formatting": books/prompting-ai-well/05-chapter-3-examples-and-formatting.md
+      - "Chapter 4: Roles and system prompts": books/prompting-ai-well/06-chapter-4-roles-and-system-prompts.md
+      - "Part II: Task patterns": books/prompting-ai-well/07-part-ii-task-patterns.md
+      - "Chapter 5: Structured output": books/prompting-ai-well/08-chapter-5-structured-output.md
+      - "Chapter 6: Reasoning and multi-step tasks": books/prompting-ai-well/09-chapter-6-reasoning-and-multi-step-tasks.md
+      - "Chapter 7: Long documents and retrieval (RAG)": books/prompting-ai-well/10-chapter-7-long-documents-and-retrieval-rag.md
+      - "Chapter 8: Tool use and agents": books/prompting-ai-well/11-chapter-8-tool-use-and-agents.md
+      - "Chapter 9: Prompting for code": books/prompting-ai-well/12-chapter-9-prompting-for-code.md
+      - "Chapter 10: Images, audio and other modalities": books/prompting-ai-well/13-chapter-10-images-audio-and-other-modalities.md
+      - "Part III: Practice": books/prompting-ai-well/14-part-iii-practice.md
+      - "Chapter 11: Evaluating and iterating on prompts": books/prompting-ai-well/15-chapter-11-evaluating-and-iterating-on-prompts.md
+      - "Chapter 12: Prompt templates and libraries": books/prompting-ai-well/16-chapter-12-prompt-templates-and-libraries.md
+      - "Chapter 13: Common failure modes and fixes": books/prompting-ai-well/17-chapter-13-common-failure-modes-and-fixes.md
+      - "Chapter 14: Safety and prompt injection": books/prompting-ai-well/18-chapter-14-safety-and-prompt-injection.md
+      - "Appendix A: Pattern catalogue": books/prompting-ai-well/19-appendix-a-pattern-catalogue.md
+      - "Appendix B: Exercise solutions": books/prompting-ai-well/20-appendix-b-exercise-solutions.md
+      - "Appendix C: Glossary": books/prompting-ai-well/21-appendix-c-glossary.md
+      - "Appendix D: Sources and further reading": books/prompting-ai-well/22-appendix-d-sources-and-further-reading.md
     - "Data for AI":
       - "Overview": books/data-for-ai/index.md
       - "Preface": books/data-for-ai/01-preface.md
@@ -531,6 +555,28 @@ nav:
         - "Appendix B: Glossary": coding/game-ai/18-appendix-b-glossary.md
         - "Appendix C: References and further reading": coding/game-ai/19-appendix-c-references-and-further-reading.md
         - "Appendix D: How the code was tested": coding/game-ai/20-appendix-d-how-the-code-was-tested.md
+      - "Modding Games":
+        - "Overview": coding/modding-games/index.md
+        - "Preface": coding/modding-games/01-preface.md
+        - "Chapter 1: What Modding Is": coding/modding-games/02-chapter-1-what-modding-is.md
+        - "Chapter 2: Legal and Ethical Ground Rules": coding/modding-games/03-chapter-2-legal-and-ethical-ground-rules.md
+        - "Chapter 3: Setting Up a Modding Workbench": coding/modding-games/04-chapter-3-setting-up-a-modding-workbench.md
+        - "Chapter 4: Game Files and Assets": coding/modding-games/05-chapter-4-game-files-and-assets.md
+        - "Chapter 5: Replacing Textures, Models and Audio": coding/modding-games/06-chapter-5-replacing-textures-models-and-audio.md
+        - "Chapter 6: Data-Driven Mods": coding/modding-games/07-chapter-6-data-driven-mods.md
+        - "Chapter 7: Scripting Mods": coding/modding-games/08-chapter-7-scripting-mods.md
+        - "Chapter 8: Mod Loaders, Frameworks and Patching": coding/modding-games/09-chapter-8-mod-loaders-frameworks-and-patching.md
+        - "Chapter 9: Modding the Big Games": coding/modding-games/10-chapter-9-modding-the-big-games.md
+        - "Chapter 10: A Complete Mod, Start to Finish": coding/modding-games/11-chapter-10-a-complete-mod-start-to-finish.md
+        - "Chapter 11: Testing, Debugging and Compatibility": coding/modding-games/12-chapter-11-testing-debugging-and-compatibility.md
+        - "Chapter 12: Packaging and Publishing": coding/modding-games/13-chapter-12-packaging-and-publishing.md
+        - "Chapter 13: Version Control and Maintenance": coding/modding-games/14-chapter-13-version-control-and-maintenance.md
+        - "Chapter 14: Building a Modding Community": coding/modding-games/15-chapter-14-building-a-modding-community.md
+        - "Appendix A: Exercise Solutions": coding/modding-games/16-appendix-a-exercise-solutions.md
+        - "Appendix B: Glossary": coding/modding-games/17-appendix-b-glossary.md
+        - "Appendix C: Checklists": coding/modding-games/18-appendix-c-checklists.md
+        - "Appendix D: Tinkerton Full Listing": coding/modding-games/19-appendix-d-tinkerton-full-listing.md
+        - "Appendix E: Resources": coding/modding-games/20-appendix-e-resources.md
     - "Scripting and tools":
       - "The Lua Handbook":
         - "Overview": coding/lua-handbook/index.md

@@ -7,7 +7,7 @@ hide:
 
 <p class="lead">Practitioner books on programming, from writing your first programs to designing clean software, working with developer tools and understanding the machine underneath, then building games in Python, the browser, Unity, Godot and Roblox, with Lua and Blender alongside.</p>
 
-<div class="stats"><span><b>16</b> books</span><span><b>340</b> chapters and appendices</span><span>Edition of <b>December 2026</b></span></div>
+<div class="stats"><span><b>17</b> books</span><span><b>360</b> chapters and appendices</span><span>Edition of <b>December 2026</b></span></div>
 
 ## General programming
 
@@ -96,6 +96,14 @@ hide:
     ---
 
     Steering, A* and navigation meshes, state machines, behavior trees, utility AI, planning, perception, crowds, procedural generation and machine learning in games.
+
+    <small>20 chapters and appendices</small>
+
+-   **[Modding Games: A Practical Guide from First Texture Swap to Published Mod](../coding/modding-games/index.md)**
+
+    ---
+
+    From a first texture swap to a published mod: game files and assets, data-driven and scripted mods, mod loaders, testing, packaging, publishing and the legal ground rules.
 
     <small>20 chapters and appendices</small>
 

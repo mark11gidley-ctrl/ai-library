@@ -55,6 +55,10 @@ AI_BOOKS = [
     ("03-systems.md", "building-ai-systems", "Building AI Systems",
      "A practical engineering guide to shipping AI products: architecture, retrieval, "
      "evaluation, cost, reliability and security.", "Engineering"),
+    ("12-prompting.md", "prompting-ai-well", "Prompting AI Well: A Practical Handbook",
+     "Writing prompts that get reliable results: clear instructions, examples, system prompts, "
+     "structured output, reasoning, retrieval, tools and agents, code, evaluation and prompt injection.",
+     "Engineering"),
     ("09-data.md", "data-for-ai", "Data for AI",
      "Collecting, cleaning, labeling, filtering, governing and evaluating the data "
      "that models are trained and tested on.", "Engineering"),
@@ -114,6 +118,11 @@ CODING_BOOKS = [
      "Game AI",
      "Steering, A* and navigation meshes, state machines, behavior trees, utility AI, planning, "
      "perception, crowds, procedural generation and machine learning in games.",
+     "Game development"),
+    ("17-modding-games.md", "modding-games",
+     "Modding Games",
+     "From a first texture swap to a published mod: game files and assets, data-driven and scripted "
+     "mods, mod loaders, testing, packaging, publishing and the legal ground rules.",
      "Game development"),
     ("11-lua.md", "lua-handbook",
      "The Lua Handbook",

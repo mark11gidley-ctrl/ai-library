@@ -8,7 +8,7 @@ hide:
 
 <p class="lead">Practitioner books on artificial intelligence, programming and security, from the mathematics underneath every model and the code underneath every program to building, evaluating, securing and governing real systems. Free to read, searchable, and written for students, engineers and researchers.</p>
 
-<div class="stats"><span><b>31</b> books</span><span><b>3</b> shelves</span><span><b>624</b> chapters and appendices</span><span>Edition of <b>December 2026</b></span></div>
+<div class="stats"><span><b>33</b> books</span><span><b>3</b> shelves</span><span><b>666</b> chapters and appendices</span><span>Edition of <b>December 2026</b></span></div>
 
 ## Shelves
 
@@ -20,7 +20,7 @@ hide:
 
     Artificial intelligence from the mathematics up: models, data, hardware, agents, research and safety.
 
-    <small>11 books · 192 chapters and appendices</small>
+    <small>12 books · 214 chapters and appendices</small>
 
     **Foundations**
 
@@ -38,6 +38,7 @@ hide:
     **Engineering**
 
     - [Building AI Systems](books/building-ai-systems/index.md)
+    - [Prompting AI Well: A Practical Handbook](books/prompting-ai-well/index.md)
     - [Data for AI](books/data-for-ai/index.md)
     - [AI Hardware and Efficient On-Device AI](books/ai-hardware-on-device/index.md)
 
@@ -53,7 +54,7 @@ hide:
 
     Programming from first principles: Python, algorithms, software design, developer tools and how computers work, plus game development from the game loop to game AI, and Lua, Roblox and Blender from first steps to advanced.
 
-    <small>16 books · 340 chapters and appendices</small>
+    <small>17 books · 360 chapters and appendices</small>
 
     **General programming**
 
@@ -70,6 +71,7 @@ hide:
     - [Unity and C# for Game Development](coding/unity-and-csharp/index.md)
     - [Godot 4 and GDScript](coding/godot-and-gdscript/index.md)
     - [Game AI](coding/game-ai/index.md)
+    - [Modding Games](coding/modding-games/index.md)
 
     **Scripting and tools**
 
