@@ -124,6 +124,11 @@ CODING_BOOKS = [
      "From a first texture swap to a published mod: game files and assets, data-driven and scripted "
      "mods, mod loaders, testing, packaging, publishing and the legal ground rules.",
      "Game development"),
+    ("18-3d-animation.md", "3d-animation",
+     "3D Animation",
+     "From first keyframe to demo reel in Blender: animation principles, timing, rigging, walk "
+     "cycles, acting and lip sync, motion capture, game animation and exporting to game engines.",
+     "Game development"),
     ("11-lua.md", "lua-handbook",
      "The Lua Handbook",
      "Lua from first steps to tables, metatables, coroutines and the C API, then Lua in games "

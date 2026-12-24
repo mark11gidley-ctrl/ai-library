@@ -577,6 +577,30 @@ nav:
         - "Appendix C: Checklists": coding/modding-games/18-appendix-c-checklists.md
         - "Appendix D: Tinkerton Full Listing": coding/modding-games/19-appendix-d-tinkerton-full-listing.md
         - "Appendix E: Resources": coding/modding-games/20-appendix-e-resources.md
+      - "3D Animation":
+        - "Overview": coding/3d-animation/index.md
+        - "Preface": coding/3d-animation/01-preface.md
+        - "Chapter 1. The twelve principles in 3D": coding/3d-animation/02-chapter-1-the-twelve-principles-in-3d.md
+        - "Chapter 2. Keyframes, interpolation and the Graph Editor": coding/3d-animation/03-chapter-2-keyframes-interpolation-and-the-graph-editor.md
+        - "Chapter 3. Timing and spacing": coding/3d-animation/04-chapter-3-timing-and-spacing.md
+        - "Chapter 4. The professional workflow: reference, blocking, splining, polish": coding/3d-animation/05-chapter-4-the-professional-workflow-reference-blocking-splin.md
+        - "Chapter 5. Rigging I: armatures, bones and skinning": coding/3d-animation/06-chapter-5-rigging-i-armatures-bones-and-skinning.md
+        - "Chapter 6. Rigging II: constraints, IK/FK and control rigs": coding/3d-animation/07-chapter-6-rigging-ii-constraints-ik-fk-and-control-rigs.md
+        - "Chapter 7. Shape keys, drivers and facial rigs": coding/3d-animation/08-chapter-7-shape-keys-drivers-and-facial-rigs.md
+        - "Chapter 8. Body mechanics I: walk and run cycles": coding/3d-animation/09-chapter-8-body-mechanics-i-walk-and-run-cycles.md
+        - "Chapter 9. Body mechanics II: weight, jumps, lifts and overlap": coding/3d-animation/10-chapter-9-body-mechanics-ii-weight-jumps-lifts-and-overlap.md
+        - "Chapter 10. Acting, facial animation and lip sync": coding/3d-animation/11-chapter-10-acting-facial-animation-and-lip-sync.md
+        - "Chapter 11. Cameras and cinematography": coding/3d-animation/12-chapter-11-cameras-and-cinematography.md
+        - "Chapter 12. Motion capture, retargeting and cleanup": coding/3d-animation/13-chapter-12-motion-capture-retargeting-and-cleanup.md
+        - "Chapter 13. Procedural and scripted animation with Blender Python": coding/3d-animation/14-chapter-13-procedural-and-scripted-animation-with-blender-py.md
+        - "Chapter 14. Game animation: loops, root motion, state machines and blending": coding/3d-animation/15-chapter-14-game-animation-loops-root-motion-state-machines-a.md
+        - "Chapter 15. Exporting animation to Unity, Godot and three.js": coding/3d-animation/16-chapter-15-exporting-animation-to-unity-godot-and-three-js.md
+        - "Chapter 16. Rendering and compositing animation": coding/3d-animation/17-chapter-16-rendering-and-compositing-animation.md
+        - "Chapter 17. Building a demo reel and a career": coding/3d-animation/18-chapter-17-building-a-demo-reel-and-a-career.md
+        - "Appendix A. Exercise solutions": coding/3d-animation/19-appendix-a-exercise-solutions.md
+        - "Appendix B. Translating between Blender, Maya and other programs": coding/3d-animation/20-appendix-b-translating-between-blender-maya-and-other-progra.md
+        - "Appendix C. Glossary": coding/3d-animation/21-appendix-c-glossary.md
+        - "Appendix D. Sources and further reading": coding/3d-animation/22-appendix-d-sources-and-further-reading.md
     - "Scripting and tools":
       - "The Lua Handbook":
         - "Overview": coding/lua-handbook/index.md

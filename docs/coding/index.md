@@ -7,7 +7,7 @@ hide:
 
 <p class="lead">Practitioner books on programming, from writing your first programs to designing clean software, working with developer tools and understanding the machine underneath, then building games in Python, the browser, Unity, Godot and Roblox, with Lua and Blender alongside.</p>
 
-<div class="stats"><span><b>17</b> books</span><span><b>360</b> chapters and appendices</span><span>Edition of <b>December 2026</b></span></div>
+<div class="stats"><span><b>18</b> books</span><span><b>382</b> chapters and appendices</span><span>Edition of <b>December 2026</b></span></div>
 
 ## General programming
 
@@ -106,6 +106,14 @@ hide:
     From a first texture swap to a published mod: game files and assets, data-driven and scripted mods, mod loaders, testing, packaging, publishing and the legal ground rules.
 
     <small>20 chapters and appendices</small>
+
+-   **[3D Animation: From First Keyframe to Demo Reel](../coding/3d-animation/index.md)**
+
+    ---
+
+    From first keyframe to demo reel in Blender: animation principles, timing, rigging, walk cycles, acting and lip sync, motion capture, game animation and exporting to game engines.
+
+    <small>22 chapters and appendices</small>
 
 </div>
 
