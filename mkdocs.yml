@@ -1,5 +1,5 @@
 site_name: The AI Library
-site_description: Practitioner books on artificial intelligence and programming, free to read and searchable.
+site_description: Practitioner books on artificial intelligence, programming and security, free to read and searchable.
 site_author: Mark Gidley
 site_url: https://mark11gidley-ctrl.github.io/ai-library/
 repo_url: https://github.com/mark11gidley-ctrl/ai-library
@@ -684,3 +684,107 @@ nav:
         - "Appendix B: Glossary": coding/advanced-blender-for-game-developers/23-appendix-b-glossary.md
         - "Appendix C: References": coding/advanced-blender-for-game-developers/24-appendix-c-references.md
         - "Appendix D: The adv_common helper module": coding/advanced-blender-for-game-developers/25-appendix-d-the-adv-common-helper-module.md
+  - "Security books":
+    - security/index.md
+    - "Cybersecurity":
+      - "Cybersecurity Foundations":
+        - "Overview": security/cybersecurity-foundations/index.md
+        - "Preface": security/cybersecurity-foundations/01-preface.md
+        - "Chapter 1: What cybersecurity is and the threat landscape": security/cybersecurity-foundations/02-chapter-1-what-cybersecurity-is-and-the-threat-landscape.md
+        - "Chapter 2: Core principles and threat modelling": security/cybersecurity-foundations/03-chapter-2-core-principles-and-threat-modelling.md
+        - "Chapter 3: Networking for security": security/cybersecurity-foundations/04-chapter-3-networking-for-security.md
+        - "Chapter 4: Cryptography in practice": security/cybersecurity-foundations/05-chapter-4-cryptography-in-practice.md
+        - "Chapter 5: Identity and access management": security/cybersecurity-foundations/06-chapter-5-identity-and-access-management.md
+        - "Chapter 6: Operating system and endpoint security": security/cybersecurity-foundations/07-chapter-6-operating-system-and-endpoint-security.md
+        - "Chapter 7: Web application security": security/cybersecurity-foundations/08-chapter-7-web-application-security.md
+        - "Chapter 8: Cloud and container security basics": security/cybersecurity-foundations/09-chapter-8-cloud-and-container-security-basics.md
+        - "Chapter 9: How attacks unfold: the kill chain and ATT&CK": security/cybersecurity-foundations/10-chapter-9-how-attacks-unfold-the-kill-chain-and-att-ck.md
+        - "Chapter 10: Common attack types explained": security/cybersecurity-foundations/11-chapter-10-common-attack-types-explained.md
+        - "Chapter 11: Risk, frameworks and compliance": security/cybersecurity-foundations/12-chapter-11-risk-frameworks-and-compliance.md
+        - "Chapter 12: Security operations at a glance": security/cybersecurity-foundations/13-chapter-12-security-operations-at-a-glance.md
+        - "Chapter 13: Security for individuals and small teams": security/cybersecurity-foundations/14-chapter-13-security-for-individuals-and-small-teams.md
+        - "Chapter 14: Careers, certifications, law and ethics": security/cybersecurity-foundations/15-chapter-14-careers-certifications-law-and-ethics.md
+        - "Appendix A: Solutions to the exercises": security/cybersecurity-foundations/16-appendix-a-solutions-to-the-exercises.md
+        - "Appendix B: Glossary": security/cybersecurity-foundations/17-appendix-b-glossary.md
+        - "Appendix C: Building a safe practice lab": security/cybersecurity-foundations/18-appendix-c-building-a-safe-practice-lab.md
+        - "Appendix D: References and further reading": security/cybersecurity-foundations/19-appendix-d-references-and-further-reading.md
+        - "Appendix E: Testing record": security/cybersecurity-foundations/20-appendix-e-testing-record.md
+      - "Defensive Security and Incident Response":
+        - "Overview": security/defensive-security-incident-response/index.md
+        - "Preface": security/defensive-security-incident-response/01-preface.md
+        - "Chapter 1. The Defender's Job": security/defensive-security-incident-response/02-chapter-1-the-defender-s-job.md
+        - "Chapter 2. Hardening Linux Hosts": security/defensive-security-incident-response/03-chapter-2-hardening-linux-hosts.md
+        - "Chapter 3. Hardening Windows and Identity": security/defensive-security-incident-response/04-chapter-3-hardening-windows-and-identity.md
+        - "Chapter 4. Network Defense and Segmentation": security/defensive-security-incident-response/05-chapter-4-network-defense-and-segmentation.md
+        - "Chapter 5. Logging and Telemetry": security/defensive-security-incident-response/06-chapter-5-logging-and-telemetry.md
+        - "Chapter 6. SIEM and Detection Engineering": security/defensive-security-incident-response/07-chapter-6-siem-and-detection-engineering.md
+        - "Chapter 7. Network Security Monitoring": security/defensive-security-incident-response/08-chapter-7-network-security-monitoring.md
+        - "Chapter 8. Threat Hunting and Threat Intelligence": security/defensive-security-incident-response/09-chapter-8-threat-hunting-and-threat-intelligence.md
+        - "Chapter 9. Vulnerability Management": security/defensive-security-incident-response/10-chapter-9-vulnerability-management.md
+        - "Chapter 10. Secure Software Development": security/defensive-security-incident-response/11-chapter-10-secure-software-development.md
+        - "Chapter 11. Cloud and Container Defense": security/defensive-security-incident-response/12-chapter-11-cloud-and-container-defense.md
+        - "Chapter 12. Incident Response: Preparation, Detection and Analysis": security/defensive-security-incident-response/13-chapter-12-incident-response-preparation-detection-and-analy.md
+        - "Chapter 13. Containment, Eradication, Recovery and Lessons Learned": security/defensive-security-incident-response/14-chapter-13-containment-eradication-recovery-and-lessons-lear.md
+        - "Chapter 14. Digital Forensics Basics": security/defensive-security-incident-response/15-chapter-14-digital-forensics-basics.md
+        - "Chapter 15. Building a Home Blue-Team Lab": security/defensive-security-incident-response/16-chapter-15-building-a-home-blue-team-lab.md
+        - "Chapter 16. Running a Defensive Program": security/defensive-security-incident-response/17-chapter-16-running-a-defensive-program.md
+        - "Appendix A. Solutions to the Exercises": security/defensive-security-incident-response/18-appendix-a-solutions-to-the-exercises.md
+        - "Appendix B. Glossary": security/defensive-security-incident-response/19-appendix-b-glossary.md
+        - "Appendix C. References and Further Reading": security/defensive-security-incident-response/20-appendix-c-references-and-further-reading.md
+        - "Appendix D. How the Examples Were Tested": security/defensive-security-incident-response/21-appendix-d-how-the-examples-were-tested.md
+    - "Ethical hacking":
+      - "Web Application Hacking and Bug Bounties":
+        - "Overview": security/web-application-hacking/index.md
+        - "Preface": security/web-application-hacking/01-preface.md
+        - "Part I: Foundations": security/web-application-hacking/02-part-i-foundations.md
+        - "Chapter 1: The law and ethics of web hacking": security/web-application-hacking/03-chapter-1-the-law-and-ethics-of-web-hacking.md
+        - "Chapter 2: How web applications work": security/web-application-hacking/04-chapter-2-how-web-applications-work.md
+        - "Chapter 3: Building your lab": security/web-application-hacking/05-chapter-3-building-your-lab.md
+        - "Chapter 4: Burp Suite workflows": security/web-application-hacking/06-chapter-4-burp-suite-workflows.md
+        - "Chapter 5: Methodology and reconnaissance": security/web-application-hacking/07-chapter-5-methodology-and-reconnaissance.md
+        - "Part II: Finding and fixing flaws": security/web-application-hacking/08-part-ii-finding-and-fixing-flaws.md
+        - "Chapter 6: SQL injection": security/web-application-hacking/09-chapter-6-sql-injection.md
+        - "Chapter 7: Command, template, XML and NoSQL injection": security/web-application-hacking/10-chapter-7-command-template-xml-and-nosql-injection.md
+        - "Chapter 8: Cross-site scripting": security/web-application-hacking/11-chapter-8-cross-site-scripting.md
+        - "Chapter 9: Broken access control": security/web-application-hacking/12-chapter-9-broken-access-control.md
+        - "Chapter 10: Authentication and session flaws": security/web-application-hacking/13-chapter-10-authentication-and-session-flaws.md
+        - "Chapter 11: CSRF, CORS and clickjacking": security/web-application-hacking/14-chapter-11-csrf-cors-and-clickjacking.md
+        - "Chapter 12: Server-side request forgery": security/web-application-hacking/15-chapter-12-server-side-request-forgery.md
+        - "Chapter 13: File uploads and path traversal": security/web-application-hacking/16-chapter-13-file-uploads-and-path-traversal.md
+        - "Chapter 14: Misconfiguration, components, cryptography and integrity": security/web-application-hacking/17-chapter-14-misconfiguration-components-cryptography-and-inte.md
+        - "Chapter 15: Business logic flaws and race conditions": security/web-application-hacking/18-chapter-15-business-logic-flaws-and-race-conditions.md
+        - "Chapter 16: API security": security/web-application-hacking/19-chapter-16-api-security.md
+        - "Part III: Bug bounties": security/web-application-hacking/20-part-iii-bug-bounties.md
+        - "Chapter 17: How bug bounty programs work": security/web-application-hacking/21-chapter-17-how-bug-bounty-programs-work.md
+        - "Chapter 18: Writing reports and coordinated disclosure": security/web-application-hacking/22-chapter-18-writing-reports-and-coordinated-disclosure.md
+        - "Chapter 19: Building a practice and a career": security/web-application-hacking/23-chapter-19-building-a-practice-and-a-career.md
+        - "Appendix A: Answers to the exercises": security/web-application-hacking/24-appendix-a-answers-to-the-exercises.md
+        - "Appendix B: Web testing checklist": security/web-application-hacking/25-appendix-b-web-testing-checklist.md
+        - "Appendix C: Glossary": security/web-application-hacking/26-appendix-c-glossary.md
+        - "Appendix D: References": security/web-application-hacking/27-appendix-d-references.md
+        - "Appendix E: How the code was checked": security/web-application-hacking/28-appendix-e-how-the-code-was-checked.md
+      - "Network, Wireless and Active Directory Hacking":
+        - "Overview": security/network-wireless-ad-hacking/index.md
+        - "Preface": security/network-wireless-ad-hacking/01-preface.md
+        - "Chapter 1: Rules of engagement": security/network-wireless-ad-hacking/02-chapter-1-rules-of-engagement.md
+        - "Chapter 2: Building the lab": security/network-wireless-ad-hacking/03-chapter-2-building-the-lab.md
+        - "Chapter 3: Networks the way attackers see them": security/network-wireless-ad-hacking/04-chapter-3-networks-the-way-attackers-see-them.md
+        - "Chapter 4: Discovery and scanning": security/network-wireless-ad-hacking/05-chapter-4-discovery-and-scanning.md
+        - "Chapter 5: Service enumeration": security/network-wireless-ad-hacking/06-chapter-5-service-enumeration.md
+        - "Chapter 6: Machine-in-the-middle on the LAN": security/network-wireless-ad-hacking/07-chapter-6-machine-in-the-middle-on-the-lan.md
+        - "Chapter 7: Pivoting": security/network-wireless-ad-hacking/08-chapter-7-pivoting.md
+        - "Chapter 8: How Wi-Fi works": security/network-wireless-ad-hacking/09-chapter-8-how-wi-fi-works.md
+        - "Chapter 9: Testing your own WPA2 network": security/network-wireless-ad-hacking/10-chapter-9-testing-your-own-wpa2-network.md
+        - "Chapter 10: WPA3, rogue access points and evil twins": security/network-wireless-ad-hacking/11-chapter-10-wpa3-rogue-access-points-and-evil-twins.md
+        - "Chapter 11: Active Directory fundamentals": security/network-wireless-ad-hacking/12-chapter-11-active-directory-fundamentals.md
+        - "Chapter 12: Enumerating Active Directory": security/network-wireless-ad-hacking/13-chapter-12-enumerating-active-directory.md
+        - "Chapter 13: Attacking Kerberos": security/network-wireless-ad-hacking/14-chapter-13-attacking-kerberos.md
+        - "Chapter 14: NTLM, credential theft and relay": security/network-wireless-ad-hacking/15-chapter-14-ntlm-credential-theft-and-relay.md
+        - "Chapter 15: Privilege escalation, lateral movement and domain dominance": security/network-wireless-ad-hacking/16-chapter-15-privilege-escalation-lateral-movement-and-domain.md
+        - "Chapter 16: Detecting and stopping it all": security/network-wireless-ad-hacking/17-chapter-16-detecting-and-stopping-it-all.md
+        - "Chapter 17: The engagement report": security/network-wireless-ad-hacking/18-chapter-17-the-engagement-report.md
+        - "Appendix A: Lab build quick reference": security/network-wireless-ad-hacking/19-appendix-a-lab-build-quick-reference.md
+        - "Appendix B: Tool reference": security/network-wireless-ad-hacking/20-appendix-b-tool-reference.md
+        - "Appendix C: Glossary": security/network-wireless-ad-hacking/21-appendix-c-glossary.md
+        - "Appendix D: References and further reading": security/network-wireless-ad-hacking/22-appendix-d-references-and-further-reading.md
+        - "Appendix E: How the examples were tested": security/network-wireless-ad-hacking/23-appendix-e-how-the-examples-were-tested.md

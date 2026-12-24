@@ -148,6 +148,33 @@ CODING_BOOKS = [
 ]
 CODING_GROUPS = ["General programming", "Game development", "Scripting and tools"]
 
+# Security books, added here as each one is finished. Files live in books_src/security/.
+SECURITY_SRC = SRC / "security"
+SECURITY_DIR = DOCS / "security"
+SECURITY_BOOKS = [
+    ("01-cybersecurity-foundations.md", "cybersecurity-foundations",
+     "Cybersecurity Foundations",
+     "How attacks and defenses work: threat modelling, networking, cryptography, identity, "
+     "endpoints, web and cloud security, ATT&CK, risk frameworks, security operations and careers.",
+     "Cybersecurity"),
+    ("02-defensive-security-and-incident-response.md", "defensive-security-incident-response",
+     "Defensive Security and Incident Response",
+     "Harden Linux, Windows and networks, collect logs, write detections, hunt threats, manage "
+     "vulnerabilities, defend cloud workloads, and handle incidents from first alert to forensics.",
+     "Cybersecurity"),
+    ("04-web-application-hacking-and-bug-bounties.md", "web-application-hacking",
+     "Web Application Hacking and Bug Bounties",
+     "Find and fix web flaws legally, in your own lab: injection, XSS, access control, "
+     "authentication, SSRF, API security and business logic, then bug bounty reports and careers.",
+     "Ethical hacking"),
+    ("05-network-wireless-and-active-directory-hacking.md", "network-wireless-ad-hacking",
+     "Network, Wireless and Active Directory Hacking",
+     "Authorized network testing in your own lab: scanning, enumeration, pivoting, Wi-Fi, "
+     "Kerberos and NTLM attacks on Active Directory, with detection for every step and the report.",
+     "Ethical hacking"),
+]
+SECURITY_GROUPS = ["Cybersecurity", "Ethical hacking"]
+
 # Kept for older scripts that read the AI list under its first name.
 BOOKS = AI_BOOKS
 
@@ -173,6 +200,14 @@ SHELVES = [
         "card": "Programming from first principles: Python, algorithms, software design, "
                 "developer tools and how computers work, plus game development from the "
                 "game loop to game AI, and Lua, Roblox and Blender from first steps to advanced.",
+        "guide": False,
+    },
+    {
+        "key": "security", "name": "Security books", "src": SECURITY_SRC, "out": SECURITY_DIR,
+        "url": "security", "landing": "security/index.md", "books": SECURITY_BOOKS,
+        "groups": SECURITY_GROUPS, "title": "Security books",
+        "lead": "Practitioner books on defending systems and on authorized security testing.",
+        "card": "Cybersecurity and ethical hacking for defenders and authorized testers.",
         "guide": False,
     },
 ]
@@ -406,15 +441,16 @@ def write_nav(shelves):
     tpl = (ROOT / "mkdocs.base.yml").read_text(encoding="utf-8")
     if len(shelves) > 1:
         tpl = re.sub(r"(?m)^site_description: .*$",
-                     "site_description: Practitioner books on artificial intelligence and "
-                     "programming, free to read and searchable.", tpl)
+                     "site_description: Practitioner books on artificial intelligence, "
+                     + ("programming and security" if len(shelves) > 2 else "programming")
+                     + ", free to read and searchable.", tpl)
     lines = ["nav:", "  - Home: index.md"]
     for shelf in shelves:
         lines.append(f'  - "{shelf["name"]}":')
         lines.append(f'    - {shelf["landing"]}')
         if shelf["guide"]:
             lines.append("    - Library guide: guide.md")
-        grouped = shelf["key"] != "ai"  # coding books sit under group headings in the menu
+        grouped = shelf["key"] != "ai"  # coding and security books sit under group headings
         for group in shelf["groups"]:
             books = [b for b in shelf["built"] if b[5] == group]
             if not books:
@@ -483,10 +519,12 @@ def write_home(shelves):
     total_books = sum(len(s["built"]) for s in shelves)
     total_pages = sum(chapter_count(s["built"]) for s in shelves)
     if len(shelves) > 1:
-        lead = ("Practitioner books on artificial intelligence and programming, from the "
-                "mathematics underneath every model and the code underneath every program to "
-                "building, evaluating and governing real systems. Free to read, searchable, "
-                "and written for students, engineers and researchers.")
+        topics = {2: "artificial intelligence and programming",
+                  3: "artificial intelligence, programming and security"}.get(len(shelves), "technology")
+        lead = (f"Practitioner books on {topics}, from the mathematics underneath every model "
+                "and the code underneath every program to building, evaluating, securing and "
+                "governing real systems. Free to read, searchable, and written for students, "
+                "engineers and researchers.")
     else:
         lead = (f"{plural(total_books, 'practitioner book').capitalize()} on artificial "
                 "intelligence, from the mathematics underneath every model to building, "

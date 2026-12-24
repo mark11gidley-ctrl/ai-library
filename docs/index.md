@@ -6,9 +6,9 @@ hide:
 
 # The AI Library
 
-<p class="lead">Practitioner books on artificial intelligence and programming, from the mathematics underneath every model and the code underneath every program to building, evaluating and governing real systems. Free to read, searchable, and written for students, engineers and researchers.</p>
+<p class="lead">Practitioner books on artificial intelligence, programming and security, from the mathematics underneath every model and the code underneath every program to building, evaluating, securing and governing real systems. Free to read, searchable, and written for students, engineers and researchers.</p>
 
-<div class="stats"><span><b>27</b> books</span><span><b>2</b> shelves</span><span><b>532</b> chapters and appendices</span><span>Edition of <b>December 2026</b></span></div>
+<div class="stats"><span><b>31</b> books</span><span><b>3</b> shelves</span><span><b>624</b> chapters and appendices</span><span>Edition of <b>December 2026</b></span></div>
 
 ## Shelves
 
@@ -81,6 +81,26 @@ hide:
     - [Advanced Blender for Game Developers](coding/advanced-blender-for-game-developers/index.md)
 
     [Browse the Coding books :material-arrow-right:](coding/index.md)
+
+-   **[Security books](security/index.md)**
+
+    ---
+
+    Cybersecurity and ethical hacking for defenders and authorized testers.
+
+    <small>4 books · 92 chapters and appendices</small>
+
+    **Cybersecurity**
+
+    - [Cybersecurity Foundations](security/cybersecurity-foundations/index.md)
+    - [Defensive Security and Incident Response](security/defensive-security-incident-response/index.md)
+
+    **Ethical hacking**
+
+    - [Web Application Hacking and Bug Bounties](security/web-application-hacking/index.md)
+    - [Network, Wireless and Active Directory Hacking](security/network-wireless-ad-hacking/index.md)
+
+    [Browse the Security books :material-arrow-right:](security/index.md)
 
 </div>
 

@@ -1,0 +1,39 @@
+# Appendix C: Glossary
+
+
+- **Active Directory (AD):** Microsoft's directory service managing identities and access across a Windows network.
+- **ARP (Address Resolution Protocol):** maps IP addresses to MAC addresses on a local segment; unauthenticated, hence spoofable.
+- **AS-REP roasting:** cracking the AS-REP of an account that does not require Kerberos pre-authentication, needing no credential.
+- **BloodHound:** a tool that models AD as a graph of attack paths.
+- **BSSID:** the MAC address identifying a specific wireless access point.
+- **CCMP:** the AES-based cipher used by WPA2.
+- **DCSync:** abusing directory-replication rights to pull password hashes from a DC.
+- **Deauthentication attack:** forging 802.11 deauth frames to disconnect a client, often to force a handshake.
+- **Domain controller (DC):** a server holding the AD database and answering authentication.
+- **Evil twin:** a rogue access point impersonating a legitimate SSID to lure clients.
+- **gMSA (Group Managed Service Account):** an AD account whose long password AD manages and rotates automatically.
+- **Golden ticket:** a forged Kerberos TGT made with the `krbtgt` key, granting arbitrary identity.
+- **Handshake (4-way):** the WPA2 key-exchange that proves knowledge of the passphrase and derives session keys.
+- **Kerberoasting:** requesting a service ticket for an SPN and cracking it offline to recover the service account's password.
+- **Kerberos:** AD's default authentication protocol, based on tickets issued by the KDC.
+- **KDC (Key Distribution Center):** the Kerberos service on a DC that issues tickets.
+- **LAPS:** Local Administrator Password Solution; unique, rotated local admin passwords per machine.
+- **Lateral movement:** moving from one compromised host to another using stolen credentials.
+- **LLMNR / NBT-NS:** legacy Windows name-resolution protocols that broadcast queries and can be poisoned.
+- **MAC address:** a 48-bit hardware address identifying a network interface on a segment.
+- **MIC (Message Integrity Code):** the value in the WPA2 handshake proving each side derived the same keys.
+- **MITM (machine-in-the-middle):** an attacker positioned to read/alter traffic between two parties.
+- **Monitor mode:** a wireless card mode that captures all 802.11 frames in the air, not just those addressed to it.
+- **NTLM:** a legacy challenge-response authentication protocol; its response derives from the NT hash.
+- **NT hash:** MD4 of the UTF-16LE password; password-equivalent for NTLM and RC4 Kerberos.
+- **PMK / PMKID / PTK / KCK:** the WPA2 key hierarchy (master key, its identifier, the per-session transient key, and the key that signs the handshake).
+- **Pass-the-hash / pass-the-ticket:** authenticating with a stolen NT hash or Kerberos ticket instead of a password.
+- **Pivoting:** using a compromised host as a relay to reach networks beyond it.
+- **RID:** the relative identifier at the end of a SID, naming a principal within a domain.
+- **SAE (Simultaneous Authentication of Equals):** WPA3's password-authenticated key exchange, resistant to offline cracking.
+- **SID (Security Identifier):** the immutable identifier Windows uses for a principal in access checks.
+- **SMB signing:** cryptographic signing of SMB sessions; prevents NTLM relay.
+- **SPN (Service Principal Name):** maps a service instance to its account; the basis of Kerberoasting.
+- **TGT / TGS:** the ticket-granting ticket (proves identity to the KDC) and the service ticket (proves access to a service).
+- **WIDS:** wireless intrusion-detection system.
+- **WPA2 / WPA3:** current and newer Wi-Fi security; WPA3's SAE removes WPA2's offline-cracking weakness.

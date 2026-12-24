@@ -1,0 +1,4 @@
+# Part II: Finding and fixing flaws
+
+
+Part II works through the flaws that matter most in real applications, roughly in the order of the OWASP Top 10:2025, whose categories are A01 Broken Access Control, A02 Security Misconfiguration, A03 Software Supply Chain Failures, A04 Cryptographic Failures, A05 Injection, A06 Insecure Design, A07 Authentication Failures, A08 Software or Data Integrity Failures, A09 Security Logging and Alerting Failures, and A10 Mishandling of Exceptional Conditions ([OWASP Top 10:2025](https://top10.owasp.org/2025/0x00_2025-Introduction/)). The 2025 edition folded server-side request forgery into Broken Access Control; this book still gives it a chapter of its own because it works so differently. Every chapter follows the same pattern: how the flaw arises, how to find it, a lab where you exploit it and fix it, practice targets, and exercises.

@@ -68,6 +68,9 @@ for shelf, fname, slug in ALL_BOOKS:
         t = p.read_text(encoding="utf-8")
         m = re.search(r'<article class="md-content__inner md-typeset">(.*?)</article>', t, re.S)
         body = m.group(1) if m else ""
+        # Inside a code block the highlighter's tags never separate characters on screen,
+        # so remove them without a gap there; everywhere else a tag ends a word.
+        body = re.sub(r"<pre\b.*?</pre>", lambda m: re.sub(r"<[^>]+>", "", m.group(0)), body, flags=re.S)
         body = re.sub(r"<[^>]+>", " ", body)
         html_text += " " + html.unescape(body)
     # Ordered-list numbers, fence language tags and raw HTML tags in prose are not
