@@ -7,7 +7,7 @@ hide:
 
 <p class="lead">Practitioner books on programming, from writing your first programs to designing clean software, working with developer tools and understanding the machine underneath, then building games in Python, the browser, Unity, Godot and Roblox, with Lua and Blender alongside.</p>
 
-<div class="stats"><span><b>21</b> books</span><span><b>448</b> chapters and appendices</span><span>Edition of <b>December 2026</b></span></div>
+<div class="stats"><span><b>22</b> books</span><span><b>469</b> chapters and appendices</span><span>Edition of <b>December 2026</b></span></div>
 
 ## General programming
 
@@ -136,6 +136,14 @@ hide:
     ---
 
     The sequel to 3D Animation: creature locomotion, advanced rigging and deformation, facial systems, directable dynamics, runtime animation, animator tools and pipelines.
+
+    <small>21 chapters and appendices</small>
+
+-   **[Expert 3D Animation: Procedural Motion, Runtime Systems and Animation Technology](../coding/expert-3d-animation/index.md)**
+
+    ---
+
+    The third animation book: procedural motion, runtime animation systems and animation technology for games and real-time engines.
 
     <small>21 chapters and appendices</small>
 

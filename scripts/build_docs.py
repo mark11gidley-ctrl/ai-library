@@ -152,6 +152,11 @@ CODING_BOOKS = [
      "The sequel to 3D Animation: creature locomotion, advanced rigging and deformation, facial "
      "systems, directable dynamics, runtime animation, animator tools and pipelines.",
      "Game development"),
+    ("22-expert-3d-animation.md", "expert-3d-animation",
+     "Expert 3D Animation",
+     "The third animation book: procedural motion, runtime animation systems and animation "
+     "technology for games and real-time engines.",
+     "Game development"),
     ("11-lua.md", "lua-handbook",
      "The Lua Handbook",
      "Lua from first steps to tables, metatables, coroutines and the C API, then Lua in games "
