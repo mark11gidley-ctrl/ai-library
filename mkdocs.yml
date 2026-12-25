@@ -321,6 +321,31 @@ nav:
       - "Appendix C: Glossary": books/expert-prompting/22-appendix-c-glossary.md
       - "Appendix D: Sources and further reading": books/expert-prompting/23-appendix-d-sources-and-further-reading.md
       - "Appendix E: What was and was not checked": books/expert-prompting/24-appendix-e-what-was-and-was-not-checked.md
+    - "Prompting in the Field: Domain Playbooks for Building with Language Models":
+      - "Overview": books/prompting-in-the-field/index.md
+      - "Preface": books/prompting-in-the-field/01-preface.md
+      - "Part I: Method": books/prompting-in-the-field/02-part-i-method.md
+      - "Chapter 1: From requirements to a prompted system": books/prompting-in-the-field/03-chapter-1-from-requirements-to-a-prompted-system.md
+      - "Chapter 2: Latency and cost budgets by domain": books/prompting-in-the-field/04-chapter-2-latency-and-cost-budgets-by-domain.md
+      - "Part II: Domain playbooks": books/prompting-in-the-field/05-part-ii-domain-playbooks.md
+      - "Chapter 3: Customer support assistants": books/prompting-in-the-field/06-chapter-3-customer-support-assistants.md
+      - "Chapter 4: Coding assistants and code agents": books/prompting-in-the-field/07-chapter-4-coding-assistants-and-code-agents.md
+      - "Chapter 5: Data analysis and text-to-SQL": books/prompting-in-the-field/08-chapter-5-data-analysis-and-text-to-sql.md
+      - "Chapter 6: Document extraction and review": books/prompting-in-the-field/09-chapter-6-document-extraction-and-review.md
+      - "Chapter 7: Research and knowledge assistants": books/prompting-in-the-field/10-chapter-7-research-and-knowledge-assistants.md
+      - "Chapter 8: Teaching and tutoring": books/prompting-in-the-field/11-chapter-8-teaching-and-tutoring.md
+      - "Chapter 9: Writing, marketing and brand voice": books/prompting-in-the-field/12-chapter-9-writing-marketing-and-brand-voice.md
+      - "Chapter 10: Games, characters and interactive worlds": books/prompting-in-the-field/13-chapter-10-games-characters-and-interactive-worlds.md
+      - "Chapter 11: Voice and wearable assistants": books/prompting-in-the-field/14-chapter-11-voice-and-wearable-assistants.md
+      - "Chapter 12: High-stakes domains: health, law and finance": books/prompting-in-the-field/15-chapter-12-high-stakes-domains-health-law-and-finance.md
+      - "Part III: Across domains": books/prompting-in-the-field/16-part-iii-across-domains.md
+      - "Chapter 13: Assistants that act for people": books/prompting-in-the-field/17-chapter-13-assistants-that-act-for-people.md
+      - "Chapter 14: Pilots, launches and measuring outcomes": books/prompting-in-the-field/18-chapter-14-pilots-launches-and-measuring-outcomes.md
+      - "Appendix A: Playbook cards": books/prompting-in-the-field/19-appendix-a-playbook-cards.md
+      - "Appendix B: Exercise solutions": books/prompting-in-the-field/20-appendix-b-exercise-solutions.md
+      - "Appendix C: Glossary": books/prompting-in-the-field/21-appendix-c-glossary.md
+      - "Appendix D: Sources and further reading": books/prompting-in-the-field/22-appendix-d-sources-and-further-reading.md
+      - "Appendix E: What was and was not checked": books/prompting-in-the-field/23-appendix-e-what-was-and-was-not-checked.md
     - "Data for AI":
       - "Overview": books/data-for-ai/index.md
       - "Preface": books/data-for-ai/01-preface.md
@@ -677,6 +702,29 @@ nav:
         - "Appendix D: Tinkerton 3 Listings": coding/expert-game-modding/20-appendix-d-tinkerton-3-listings.md
         - "Appendix E: Resources": coding/expert-game-modding/21-appendix-e-resources.md
         - "Appendix F: What Was and Was Not Run": coding/expert-game-modding/22-appendix-f-what-was-and-was-not-run.md
+      - "Master Game Modding":
+        - "Overview": coding/master-game-modding/index.md
+        - "Preface": coding/master-game-modding/01-preface.md
+        - "Chapter 1: Asking Answerable Questions, Ethically": coding/master-game-modding/02-chapter-1-asking-answerable-questions-ethically.md
+        - "Chapter 2: Building a Reproducible Ecosystem Dataset": coding/master-game-modding/03-chapter-2-building-a-reproducible-ecosystem-dataset.md
+        - "Chapter 3: The Dependency Graph": coding/master-game-modding/04-chapter-3-the-dependency-graph.md
+        - "Chapter 4: How Long Mods Live": coding/master-game-modding/05-chapter-4-how-long-mods-live.md
+        - "Chapter 5: Reading Mod Code Without Running It": coding/master-game-modding/06-chapter-5-reading-mod-code-without-running-it.md
+        - "Chapter 6: Predicting Conflicts and Measuring the Prediction": coding/master-game-modding/07-chapter-6-predicting-conflicts-and-measuring-the-prediction.md
+        - "Chapter 7: What Is This Mod Allowed to Do?": coding/master-game-modding/08-chapter-7-what-is-this-mod-allowed-to-do.md
+        - "Chapter 8: Fuzzing Loaders and Parsers": coding/master-game-modding/09-chapter-8-fuzzing-loaders-and-parsers.md
+        - "Chapter 9: Properties, Differences and Metamorphic Relations": coding/master-game-modding/10-chapter-9-properties-differences-and-metamorphic-relations.md
+        - "Chapter 10: Testing Interactions Without Testing Everything": coding/master-game-modding/11-chapter-10-testing-interactions-without-testing-everything.md
+        - "Chapter 11: Honest Models on Mod Data": coding/master-game-modding/12-chapter-11-honest-models-on-mod-data.md
+        - "Chapter 12: Language Models as Modding Assistants": coding/master-game-modding/13-chapter-12-language-models-as-modding-assistants.md
+        - "Chapter 13: Generated Content and the Ethics of AI Mods": coding/master-game-modding/14-chapter-13-generated-content-and-the-ethics-of-ai-mods.md
+        - "Chapter 14: Capstone: An Ecosystem Health Study": coding/master-game-modding/15-chapter-14-capstone-an-ecosystem-health-study.md
+        - "Appendix A: Exercise Solutions": coding/master-game-modding/16-appendix-a-exercise-solutions.md
+        - "Appendix B: Glossary": coding/master-game-modding/17-appendix-b-glossary.md
+        - "Appendix C: Checklists": coding/master-game-modding/18-appendix-c-checklists.md
+        - "Appendix D: Tinkerton Lab Listings": coding/master-game-modding/19-appendix-d-tinkerton-lab-listings.md
+        - "Appendix E: Resources": coding/master-game-modding/20-appendix-e-resources.md
+        - "Appendix F: What Was and Was Not Run": coding/master-game-modding/21-appendix-f-what-was-and-was-not-run.md
       - "3D Animation":
         - "Overview": coding/3d-animation/index.md
         - "Preface": coding/3d-animation/01-preface.md
@@ -747,6 +795,30 @@ nav:
         - "Appendix B. Mathematics reference": coding/expert-3d-animation/19-appendix-b-mathematics-reference.md
         - "Appendix C. Glossary": coding/expert-3d-animation/20-appendix-c-glossary.md
         - "Appendix D. Sources and further reading": coding/expert-3d-animation/21-appendix-d-sources-and-further-reading.md
+      - "Master 3D Animation":
+        - "Overview": coding/master-3d-animation/index.md
+        - "Preface": coding/master-3d-animation/01-preface.md
+        - "Chapter 1. Full-body inverse kinematics: Jacobians, damping and priorities": coding/master-3d-animation/02-chapter-1-full-body-inverse-kinematics-jacobians-damping-and.md
+        - "Chapter 2. Rigs as dataflow graphs: evaluation, caching and rig performance": coding/master-3d-animation/03-chapter-2-rigs-as-dataflow-graphs-evaluation-caching-and-rig.md
+        - "Chapter 3. Automatic skin weights: heat, harmonic and bounded biharmonic weights": coding/master-3d-animation/04-chapter-3-automatic-skin-weights-heat-harmonic-and-bounded-b.md
+        - "Chapter 4. Learning a rig from animation: skinning decomposition": coding/master-3d-animation/05-chapter-4-learning-a-rig-from-animation-skinning-decompositi.md
+        - "Chapter 5. Delta Mush: smoothing a deformation while keeping its detail": coding/master-3d-animation/06-chapter-5-delta-mush-smoothing-a-deformation-while-keeping-i.md
+        - "Chapter 6. As-rigid-as-possible deformation": coding/master-3d-animation/07-chapter-6-as-rigid-as-possible-deformation.md
+        - "Chapter 7. Cage deformers: mean value and harmonic coordinates": coding/master-3d-animation/08-chapter-7-cage-deformers-mean-value-and-harmonic-coordinates.md
+        - "Chapter 8. Learned deformers: predicting expensive deformation from the pose": coding/master-3d-animation/09-chapter-8-learned-deformers-predicting-expensive-deformation.md
+        - "Chapter 9. Projective dynamics: flesh and jiggle you can afford": coding/master-3d-animation/10-chapter-9-projective-dynamics-flesh-and-jiggle-you-can-affor.md
+        - "Chapter 10. Cloth on a moving body: solvers, collisions and long range attachments": coding/master-3d-animation/11-chapter-10-cloth-on-a-moving-body-solvers-collisions-and-lon.md
+        - "Chapter 11. Hair and fur: strands, follow-the-leader and guide hairs": coding/master-3d-animation/12-chapter-11-hair-and-fur-strands-follow-the-leader-and-guide.md
+        - "Chapter 12. Motion warping and motion signal processing": coding/master-3d-animation/13-chapter-12-motion-warping-and-motion-signal-processing.md
+        - "Chapter 13. Time alignment: dynamic time warping for animators": coding/master-3d-animation/14-chapter-13-time-alignment-dynamic-time-warping-for-animators.md
+        - "Chapter 14. Spacetime optimisation: when the principles of animation fall out of physics": coding/master-3d-animation/15-chapter-14-spacetime-optimisation-when-the-principles-of-ani.md
+        - "Chapter 15. Motion graphs: the structure of a motion database": coding/master-3d-animation/16-chapter-15-motion-graphs-the-structure-of-a-motion-database.md
+        - "Chapter 16. From paper to production tool: building and testing a Blender extension": coding/master-3d-animation/17-chapter-16-from-paper-to-production-tool-building-and-testin.md
+        - "Appendix A. Exercise solutions": coding/master-3d-animation/18-appendix-a-exercise-solutions.md
+        - "Appendix B. Mathematics reference": coding/master-3d-animation/19-appendix-b-mathematics-reference.md
+        - "Appendix C. Shared code and the extension files": coding/master-3d-animation/20-appendix-c-shared-code-and-the-extension-files.md
+        - "Appendix D. Glossary": coding/master-3d-animation/21-appendix-d-glossary.md
+        - "Appendix E. Sources and further reading": coding/master-3d-animation/22-appendix-e-sources-and-further-reading.md
     - "Scripting and tools":
       - "The Lua Handbook":
         - "Overview": coding/lua-handbook/index.md

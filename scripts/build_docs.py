@@ -67,6 +67,11 @@ AI_BOOKS = [
      "The third prompting book: the evidence base, reasoning models and test-time compute, long-horizon "
      "agents, specifying behaviour, security architecture, prompt optimisation and doing prompt research.",
      "Engineering"),
+    ("15-prompting-in-the-field.md", "prompting-in-the-field",
+     "Prompting in the Field: Domain Playbooks for Building with Language Models",
+     "The fourth prompting book: playbooks for support, coding, data, documents, research, tutoring, "
+     "writing, games, voice and high-stakes domains, plus assistants that act for people.",
+     "Engineering"),
     ("09-data.md", "data-for-ai", "Data for AI",
      "Collecting, cleaning, labeling, filtering, governing and evaluating the data "
      "that models are trained and tested on.", "Engineering"),
@@ -142,6 +147,11 @@ CODING_BOOKS = [
      "The third modding book: engine architecture, dependency resolution, virtual file systems, "
      "structured patching, hot reload, modpacks, crash triage, porting and leading large mod teams.",
      "Game development"),
+    ("23-master-game-modding.md", "master-game-modding",
+     "Master Game Modding",
+     "The fourth modding book: ecosystem datasets, dependency graphs, static analysis, conflict "
+     "prediction, fuzzing, interaction testing, honest models and AI assistants for mod ecosystems.",
+     "Game development"),
     ("18-3d-animation.md", "3d-animation",
      "3D Animation",
      "From first keyframe to demo reel in Blender: animation principles, timing, rigging, walk "
@@ -156,6 +166,11 @@ CODING_BOOKS = [
      "Expert 3D Animation",
      "The third animation book: procedural motion, runtime animation systems and animation "
      "technology for games and real-time engines.",
+     "Game development"),
+    ("24-master-3d-animation.md", "master-3d-animation",
+     "Master 3D Animation",
+     "The fourth animation book: full-body IK, automatic skin weights, Delta Mush, cage and learned "
+     "deformers, cloth, hair, motion warping and building a tested Blender add-on.",
      "Game development"),
     ("11-lua.md", "lua-handbook",
      "The Lua Handbook",

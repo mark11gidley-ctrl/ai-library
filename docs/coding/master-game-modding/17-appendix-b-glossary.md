@@ -1,0 +1,37 @@
+# Appendix B: Glossary
+
+
+- **AUC (area under the ROC curve):** the chance that a model scores a random positive example above a random negative one; 0.5 is guessing, 1.0 is perfect.
+- **Author reach:** the number of distinct mods affected if every mod an author owns shipped a bad update, including everything that depends on them.
+- **Bootstrap interval:** a range for a statistic found by recomputing it on many resamples of the data drawn with replacement.
+- **BM25:** a ranking function that scores documents by how often they contain a query's words, discounted for common words and long documents.
+- **Brier score:** the mean squared difference between predicted probabilities and actual outcomes; lower is better.
+- **Calibration:** how well predicted probabilities match observed frequencies.
+- **Capability:** something outside the game a mod may use, such as files or the network, declared in its manifest.
+- **Censoring:** an observation whose end is unknown because the study ended first; the subject survived at least that long.
+- **Constant propagation:** a static analysis that replaces names with the constant values they are known to hold.
+- **Corpus (fuzzing):** the set of inputs a fuzzer keeps and mutates, each chosen because it reached new code.
+- **Coverage guidance:** keeping inputs that reach code no earlier input reached.
+- **Covering suite (pairwise):** a set of test configurations in which every pair of options appears together at least once.
+- **Differential testing:** running two implementations on the same inputs and investigating every disagreement.
+- **Dorfman pooling:** group testing in pools of fixed size, retesting each member of a failing pool.
+- **Group testing:** finding the few defective items in a large set by testing groups rather than items.
+- **Kaplan-Meier estimator:** a survival curve estimated as a running product of conditional survival probabilities, correct under censoring.
+- **Leakage:** information in a feature that would not be available when the prediction is needed.
+- **Least privilege:** giving each component only the capabilities it needs.
+- **Log-rank test:** a test of whether two survival curves differ more than chance would explain.
+- **Metamorphic relation:** a rule about how a program's outputs must relate when its input changes in a known way.
+- **Naive Bayes:** a classifier that assumes features are independent given the class.
+- **PageRank:** a score in which a node is important if important nodes point to it.
+- **Precision:** the share of reported positives that are real.
+- **Prompt injection:** instructions in a model's input that change its behaviour in unintended ways; indirect injection arrives through content the model reads.
+- **Property-based testing:** checking a rule over many generated inputs and shrinking any failing input.
+- **Provenance record:** a note of how an asset or dataset was made: tools, inputs, seeds and checks.
+- **Reach:** the number of mods that depend on a mod directly or transitively.
+- **Recall:** the share of real positives that are reported.
+- **Shrinking:** reducing a failing test input to a smaller one that still fails.
+- **Signature (crash):** a short string computed from a failure so that failures from the same bug share it.
+- **Snapshot:** a fixed copy of collected data, identified by a hash.
+- **Strongly connected component:** a set of nodes that can all reach each other; any with more than one node is a cycle.
+- **Validity (construct, internal, external), reliability:** the four ways a study can be wrong; see 1.4.
+- **Wave Function Collapse:** a constraint-based generation method that repeatedly fixes the cell with the fewest options and propagates the consequences.

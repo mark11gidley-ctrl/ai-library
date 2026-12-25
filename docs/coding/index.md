@@ -7,7 +7,7 @@ hide:
 
 <p class="lead">Practitioner books on programming, from writing your first programs to designing clean software, working with developer tools and understanding the machine underneath, then building games in Python, the browser, Unity, Godot and Roblox, with Lua and Blender alongside.</p>
 
-<div class="stats"><span><b>22</b> books</span><span><b>469</b> chapters and appendices</span><span>Edition of <b>December 2026</b></span></div>
+<div class="stats"><span><b>24</b> books</span><span><b>512</b> chapters and appendices</span><span>Edition of <b>December 2026</b></span></div>
 
 ## General programming
 
@@ -123,6 +123,14 @@ hide:
 
     <small>22 chapters and appendices</small>
 
+-   **[Master Game Modding: Analysis, Automation and AI for Mod Ecosystems](../coding/master-game-modding/index.md)**
+
+    ---
+
+    The fourth modding book: ecosystem datasets, dependency graphs, static analysis, conflict prediction, fuzzing, interaction testing, honest models and AI assistants for mod ecosystems.
+
+    <small>21 chapters and appendices</small>
+
 -   **[3D Animation: From First Keyframe to Demo Reel](../coding/3d-animation/index.md)**
 
     ---
@@ -146,6 +154,14 @@ hide:
     The third animation book: procedural motion, runtime animation systems and animation technology for games and real-time engines.
 
     <small>21 chapters and appendices</small>
+
+-   **[Master 3D Animation: Deformation, Simulation and Motion Editing from First Principles](../coding/master-3d-animation/index.md)**
+
+    ---
+
+    The fourth animation book: full-body IK, automatic skin weights, Delta Mush, cage and learned deformers, cloth, hair, motion warping and building a tested Blender add-on.
+
+    <small>22 chapters and appendices</small>
 
 </div>
 
