@@ -1,0 +1,32 @@
+# Appendix C: Glossary
+
+
+- **Ablation:** removing one component (a rule, an example, a step) and measuring the effect.
+- **Abstention:** a deliberate “I can’t answer this reliably” output, designed as part of the product.
+- **Attack success rate:** the share of injection or red-team tests in which the system did what the attacker wanted.
+- **Attribute grid:** a set of dimensions whose combinations specify synthetic examples.
+- **Brier score:** the mean squared difference between stated confidence and the outcome.
+- **Calibration:** agreement between stated confidence and observed accuracy.
+- **Canary release:** giving a new version to a small share of live traffic before everyone.
+- **Cohen’s kappa:** agreement between two raters beyond what chance would produce.
+- **Constrained decoding:** masking tokens during generation so that output must match a grammar or schema.
+- **Context engineering:** deciding which tokens a model sees on each call, in what order and form.
+- **Contextual retrieval:** prepending a model-written description of each chunk’s place in its document before indexing.
+- **Discordant cases:** cases where one of two compared prompts passes and the other fails.
+- **Expected calibration error (ECE):** the average gap between confidence and accuracy across confidence bins.
+- **False-alarm rate:** the share of correct outputs a verifier wrongly rejects.
+- **HyDE:** searching with a model-written hypothetical answer passage instead of the raw question.
+- **McNemar test:** a test of whether discordant cases split more unevenly than chance.
+- **MRR (mean reciprocal rank):** the average of 1/rank of the first relevant result.
+- **Over-refusal:** declining requests that policy says should be answered.
+- **pass@k:** the chance that at least one of k runs passes.
+- **pass^k:** the chance that all k runs pass.
+- **Prompt caching:** reuse of computation for a byte-identical prompt prefix across requests.
+- **Prompt system:** the prompt plus model, settings, context, template and output handling, treated as one component.
+- **Recall@k:** the share of relevant passages that appear in the top k retrieved.
+- **Release gate:** an automated check that blocks a change that fails defined criteria.
+- **Risk–coverage table:** accuracy and share of questions answered at each confidence threshold.
+- **Shadow mode:** running a new version on copied live traffic without showing its outputs to users.
+- **Under-refusal:** answering requests that policy says should be declined.
+- **Wilson interval:** a confidence interval for a proportion that behaves well for small samples.
+- **Winner’s curse:** the upward bias in the score of the best of many noisily measured candidates.

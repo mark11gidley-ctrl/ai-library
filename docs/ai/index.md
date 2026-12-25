@@ -7,7 +7,7 @@ hide:
 
 <p class="lead">Practitioner books on artificial intelligence, from the mathematics underneath every model to building, evaluating and governing real systems.</p>
 
-<div class="stats"><span><b>12</b> books</span><span><b>214</b> chapters and appendices</span><span>Edition of <b>December 2026</b></span></div>
+<div class="stats"><span><b>13</b> books</span><span><b>237</b> chapters and appendices</span><span>Edition of <b>December 2026</b></span></div>
 
 [New here? Start with the library guide](../guide.md){ .md-button }
 
@@ -98,6 +98,14 @@ hide:
     Writing prompts that get reliable results: clear instructions, examples, system prompts, structured output, reasoning, retrieval, tools and agents, code, evaluation and prompt injection.
 
     <small>22 chapters and appendices</small>
+
+-   **[Advanced Prompting: Engineering Reliable Prompts at Scale](../books/advanced-prompting/index.md)**
+
+    ---
+
+    The sequel to Prompting AI Well: context engineering, prompt pipelines, agents, rigorous evaluation and running prompts in production.
+
+    <small>23 chapters and appendices</small>
 
 -   **[Data for AI: A Practitioner’s Guide](../books/data-for-ai/index.md)**
 

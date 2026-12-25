@@ -59,6 +59,10 @@ AI_BOOKS = [
      "Writing prompts that get reliable results: clear instructions, examples, system prompts, "
      "structured output, reasoning, retrieval, tools and agents, code, evaluation and prompt injection.",
      "Engineering"),
+    ("13-advanced-prompting.md", "advanced-prompting", "Advanced Prompting: Engineering Reliable Prompts at Scale",
+     "The sequel to Prompting AI Well: context engineering, prompt pipelines, agents, rigorous "
+     "evaluation and running prompts in production.",
+     "Engineering"),
     ("09-data.md", "data-for-ai", "Data for AI",
      "Collecting, cleaning, labeling, filtering, governing and evaluating the data "
      "that models are trained and tested on.", "Engineering"),
@@ -124,10 +128,20 @@ CODING_BOOKS = [
      "From a first texture swap to a published mod: game files and assets, data-driven and scripted "
      "mods, mod loaders, testing, packaging, publishing and the legal ground rules.",
      "Game development"),
+    ("19-advanced-game-modding.md", "advanced-game-modding",
+     "Advanced Game Modding",
+     "The sequel to Modding Games: binary formats, modding tools, Harmony and Mixin code mods, "
+     "mod APIs, multiplayer, saves, performance, testing and security, within the same rules.",
+     "Game development"),
     ("18-3d-animation.md", "3d-animation",
      "3D Animation",
      "From first keyframe to demo reel in Blender: animation principles, timing, rigging, walk "
      "cycles, acting and lip sync, motion capture, game animation and exporting to game engines.",
+     "Game development"),
+    ("20-advanced-3d-animation.md", "advanced-3d-animation",
+     "Advanced 3D Animation",
+     "The sequel to 3D Animation: creature locomotion, advanced rigging and deformation, facial "
+     "systems, directable dynamics, runtime animation, animator tools and pipelines.",
      "Game development"),
     ("11-lua.md", "lua-handbook",
      "The Lua Handbook",

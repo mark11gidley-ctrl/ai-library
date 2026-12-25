@@ -270,6 +270,31 @@ nav:
       - "Appendix B: Exercise solutions": books/prompting-ai-well/20-appendix-b-exercise-solutions.md
       - "Appendix C: Glossary": books/prompting-ai-well/21-appendix-c-glossary.md
       - "Appendix D: Sources and further reading": books/prompting-ai-well/22-appendix-d-sources-and-further-reading.md
+    - "Advanced Prompting: Engineering Reliable Prompts at Scale":
+      - "Overview": books/advanced-prompting/index.md
+      - "Preface": books/advanced-prompting/01-preface.md
+      - "Part I: Deeper foundations": books/advanced-prompting/02-part-i-deeper-foundations.md
+      - "Chapter 1: Prompts as systems": books/advanced-prompting/03-chapter-1-prompts-as-systems.md
+      - "Chapter 2: Context engineering": books/advanced-prompting/04-chapter-2-context-engineering.md
+      - "Chapter 3: Long system prompts and rule hierarchies": books/advanced-prompting/05-chapter-3-long-system-prompts-and-rule-hierarchies.md
+      - "Chapter 4: Calibration, abstention and honest outputs": books/advanced-prompting/06-chapter-4-calibration-abstention-and-honest-outputs.md
+      - "Part II: Advanced patterns": books/advanced-prompting/07-part-ii-advanced-patterns.md
+      - "Chapter 5: Multi-turn and conversation design": books/advanced-prompting/08-chapter-5-multi-turn-and-conversation-design.md
+      - "Chapter 6: Prompt pipelines and orchestration": books/advanced-prompting/09-chapter-6-prompt-pipelines-and-orchestration.md
+      - "Chapter 7: Advanced structured generation": books/advanced-prompting/10-chapter-7-advanced-structured-generation.md
+      - "Chapter 8: Advanced retrieval prompting": books/advanced-prompting/11-chapter-8-advanced-retrieval-prompting.md
+      - "Chapter 9: Prompting agents and multi-agent systems": books/advanced-prompting/12-chapter-9-prompting-agents-and-multi-agent-systems.md
+      - "Chapter 10: Synthetic data from prompts": books/advanced-prompting/13-chapter-10-synthetic-data-from-prompts.md
+      - "Part III: Measurement and operations": books/advanced-prompting/14-part-iii-measurement-and-operations.md
+      - "Chapter 11: Rigorous evaluation": books/advanced-prompting/15-chapter-11-rigorous-evaluation.md
+      - "Chapter 12: Automatic prompt optimization in practice": books/advanced-prompting/16-chapter-12-automatic-prompt-optimization-in-practice.md
+      - "Chapter 13: Production prompt operations": books/advanced-prompting/17-chapter-13-production-prompt-operations.md
+      - "Chapter 14: Robustness testing and red teaming": books/advanced-prompting/18-chapter-14-robustness-testing-and-red-teaming.md
+      - "Appendix A: Pattern catalogue": books/advanced-prompting/19-appendix-a-pattern-catalogue.md
+      - "Appendix B: Exercise solutions": books/advanced-prompting/20-appendix-b-exercise-solutions.md
+      - "Appendix C: Glossary": books/advanced-prompting/21-appendix-c-glossary.md
+      - "Appendix D: Sources and further reading": books/advanced-prompting/22-appendix-d-sources-and-further-reading.md
+      - "Appendix E: What was and was not checked": books/advanced-prompting/23-appendix-e-what-was-and-was-not-checked.md
     - "Data for AI":
       - "Overview": books/data-for-ai/index.md
       - "Preface": books/data-for-ai/01-preface.md
@@ -577,6 +602,31 @@ nav:
         - "Appendix C: Checklists": coding/modding-games/18-appendix-c-checklists.md
         - "Appendix D: Tinkerton Full Listing": coding/modding-games/19-appendix-d-tinkerton-full-listing.md
         - "Appendix E: Resources": coding/modding-games/20-appendix-e-resources.md
+      - "Advanced Game Modding":
+        - "Overview": coding/advanced-game-modding/index.md
+        - "Preface": coding/advanced-game-modding/01-preface.md
+        - "Chapter 1: Advanced Modding, Scope and Rules": coding/advanced-game-modding/02-chapter-1-advanced-modding-scope-and-rules.md
+        - "Chapter 2: Reading and Writing Binary Formats": coding/advanced-game-modding/03-chapter-2-reading-and-writing-binary-formats.md
+        - "Chapter 3: Building Modding Tools": coding/advanced-game-modding/04-chapter-3-building-modding-tools.md
+        - "Chapter 4: How Code Gets into a Game": coding/advanced-game-modding/05-chapter-4-how-code-gets-into-a-game.md
+        - "Chapter 5: Harmony in Depth": coding/advanced-game-modding/06-chapter-5-harmony-in-depth.md
+        - "Chapter 6: The JVM and Mixin": coding/advanced-game-modding/07-chapter-6-the-jvm-and-mixin.md
+        - "Chapter 7: Unity and Unreal Games Without Official Tools": coding/advanced-game-modding/08-chapter-7-unity-and-unreal-games-without-official-tools.md
+        - "Chapter 8: Designing Mod APIs and Frameworks": coding/advanced-game-modding/09-chapter-8-designing-mod-apis-and-frameworks.md
+        - "Chapter 9: Lua Mod Platforms in Depth": coding/advanced-game-modding/10-chapter-9-lua-mod-platforms-in-depth.md
+        - "Chapter 10: Multiplayer and Determinism": coding/advanced-game-modding/11-chapter-10-multiplayer-and-determinism.md
+        - "Chapter 11: Saves and Data Migration": coding/advanced-game-modding/12-chapter-11-saves-and-data-migration.md
+        - "Chapter 12: Performance": coding/advanced-game-modding/13-chapter-12-performance.md
+        - "Chapter 13: Testing and Continuous Integration": coding/advanced-game-modding/14-chapter-13-testing-and-continuous-integration.md
+        - "Chapter 14: Security for Mod Authors and Loader Makers": coding/advanced-game-modding/15-chapter-14-security-for-mod-authors-and-loader-makers.md
+        - "Chapter 15: Total Conversions and Large Projects": coding/advanced-game-modding/16-chapter-15-total-conversions-and-large-projects.md
+        - "Chapter 16: Sustaining a Large Mod for Years": coding/advanced-game-modding/17-chapter-16-sustaining-a-large-mod-for-years.md
+        - "Appendix A: Exercise Solutions": coding/advanced-game-modding/18-appendix-a-exercise-solutions.md
+        - "Appendix B: Glossary": coding/advanced-game-modding/19-appendix-b-glossary.md
+        - "Appendix C: Checklists": coding/advanced-game-modding/20-appendix-c-checklists.md
+        - "Appendix D: Tinkerton 2 Listings": coding/advanced-game-modding/21-appendix-d-tinkerton-2-listings.md
+        - "Appendix E: Resources": coding/advanced-game-modding/22-appendix-e-resources.md
+        - "Appendix F: What Was and Was Not Run": coding/advanced-game-modding/23-appendix-f-what-was-and-was-not-run.md
       - "3D Animation":
         - "Overview": coding/3d-animation/index.md
         - "Preface": coding/3d-animation/01-preface.md
@@ -601,6 +651,29 @@ nav:
         - "Appendix B. Translating between Blender, Maya and other programs": coding/3d-animation/20-appendix-b-translating-between-blender-maya-and-other-progra.md
         - "Appendix C. Glossary": coding/3d-animation/21-appendix-c-glossary.md
         - "Appendix D. Sources and further reading": coding/3d-animation/22-appendix-d-sources-and-further-reading.md
+      - "Advanced 3D Animation":
+        - "Overview": coding/advanced-3d-animation/index.md
+        - "Preface": coding/advanced-3d-animation/01-preface.md
+        - "Chapter 1. Curve craft: rotation mathematics and motion analysis": coding/advanced-3d-animation/02-chapter-1-curve-craft-rotation-mathematics-and-motion-analys.md
+        - "Chapter 2. Creature and quadruped locomotion": coding/advanced-3d-animation/03-chapter-2-creature-and-quadruped-locomotion.md
+        - "Chapter 3. Advanced acting and two-character scenes": coding/advanced-3d-animation/04-chapter-3-advanced-acting-and-two-character-scenes.md
+        - "Chapter 4. Advanced rigging: spaces, spines and twist": coding/advanced-3d-animation/05-chapter-4-advanced-rigging-spaces-spines-and-twist.md
+        - "Chapter 5. Deformation: skinning mathematics, correctives and volume": coding/advanced-3d-animation/06-chapter-5-deformation-skinning-mathematics-correctives-and-v.md
+        - "Chapter 6. Facial systems: FACS rigs, capture and lip sync": coding/advanced-3d-animation/07-chapter-6-facial-systems-facs-rigs-capture-and-lip-sync.md
+        - "Chapter 7. Secondary motion and dynamics you can direct": coding/advanced-3d-animation/08-chapter-7-secondary-motion-and-dynamics-you-can-direct.md
+        - "Chapter 8. Interaction, props and contact": coding/advanced-3d-animation/09-chapter-8-interaction-props-and-contact.md
+        - "Chapter 9. Advanced motion capture: solving, retargeting, contacts and layers": coding/advanced-3d-animation/10-chapter-9-advanced-motion-capture-solving-retargeting-contac.md
+        - "Chapter 10. Runtime animation: IK, blending, inertialisation and motion matching": coding/advanced-3d-animation/11-chapter-10-runtime-animation-ik-blending-inertialisation-and.md
+        - "Chapter 11. Building animator tools in Blender Python": coding/advanced-3d-animation/12-chapter-11-building-animator-tools-in-blender-python.md
+        - "Chapter 12. Physics-based and machine-learning animation": coding/advanced-3d-animation/13-chapter-12-physics-based-and-machine-learning-animation.md
+        - "Chapter 13. Stylised 3D animation": coding/advanced-3d-animation/14-chapter-13-stylised-3d-animation.md
+        - "Chapter 14. Pipelines: linking, caches, versions and reviews": coding/advanced-3d-animation/15-chapter-14-pipelines-linking-caches-versions-and-reviews.md
+        - "Chapter 15. Previs, layout and animation supervision": coding/advanced-3d-animation/16-chapter-15-previs-layout-and-animation-supervision.md
+        - "Chapter 16. Specialising: careers in feature, games and technical animation": coding/advanced-3d-animation/17-chapter-16-specialising-careers-in-feature-games-and-technic.md
+        - "Appendix A. Exercise solutions": coding/advanced-3d-animation/18-appendix-a-exercise-solutions.md
+        - "Appendix B. Mathematics reference": coding/advanced-3d-animation/19-appendix-b-mathematics-reference.md
+        - "Appendix C. Glossary": coding/advanced-3d-animation/20-appendix-c-glossary.md
+        - "Appendix D. Sources and further reading": coding/advanced-3d-animation/21-appendix-d-sources-and-further-reading.md
     - "Scripting and tools":
       - "The Lua Handbook":
         - "Overview": coding/lua-handbook/index.md

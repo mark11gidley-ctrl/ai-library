@@ -7,7 +7,7 @@ hide:
 
 <p class="lead">Practitioner books on programming, from writing your first programs to designing clean software, working with developer tools and understanding the machine underneath, then building games in Python, the browser, Unity, Godot and Roblox, with Lua and Blender alongside.</p>
 
-<div class="stats"><span><b>18</b> books</span><span><b>382</b> chapters and appendices</span><span>Edition of <b>December 2026</b></span></div>
+<div class="stats"><span><b>20</b> books</span><span><b>426</b> chapters and appendices</span><span>Edition of <b>December 2026</b></span></div>
 
 ## General programming
 
@@ -107,6 +107,14 @@ hide:
 
     <small>20 chapters and appendices</small>
 
+-   **[Advanced Game Modding](../coding/advanced-game-modding/index.md)**
+
+    ---
+
+    The sequel to Modding Games: binary formats, modding tools, Harmony and Mixin code mods, mod APIs, multiplayer, saves, performance, testing and security, within the same rules.
+
+    <small>23 chapters and appendices</small>
+
 -   **[3D Animation: From First Keyframe to Demo Reel](../coding/3d-animation/index.md)**
 
     ---
@@ -114,6 +122,14 @@ hide:
     From first keyframe to demo reel in Blender: animation principles, timing, rigging, walk cycles, acting and lip sync, motion capture, game animation and exporting to game engines.
 
     <small>22 chapters and appendices</small>
+
+-   **[Advanced 3D Animation: Mechanics, Rigs, Dynamics and Real-Time Systems](../coding/advanced-3d-animation/index.md)**
+
+    ---
+
+    The sequel to 3D Animation: creature locomotion, advanced rigging and deformation, facial systems, directable dynamics, runtime animation, animator tools and pipelines.
+
+    <small>21 chapters and appendices</small>
 
 </div>
 
