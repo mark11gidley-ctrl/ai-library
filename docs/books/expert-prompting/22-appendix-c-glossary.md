@@ -1,0 +1,34 @@
+# Appendix C: Glossary
+
+
+- **Activation steering:** changing a model's behaviour by adding a vector to its internal activations at inference time.
+- **Adaptive attack:** an attack optimised against a specific defence, as opposed to a fixed list of attack strings.
+- **Attribution graph:** an interpretability method that traces which internal features contribute to an output.
+- **Bradley-Terry model:** a rating model in which the probability that one item beats another depends on the difference in their strengths.
+- **Cascade:** a design that tries a cheap model first and escalates to a more expensive one when confidence is low.
+- **Chain of command:** an ordering of instruction sources by authority, such as platform, developer and user.
+- **Compaction:** summarising an agent's context to continue in a fresh window while keeping what matters.
+- **Contamination:** test items appearing in a model's training data.
+- **Context distillation:** fine-tuning a model to behave without a prompt as it did with it.
+- **Context rot:** the decline in a model's use of information as its context grows longer.
+- **Contextual calibration:** correcting a model's label bias using its outputs on a content-free input.
+- **Coverage (pass@n):** the probability that at least one of n samples is correct.
+- **Dual LLM pattern:** separating a privileged model that uses tools from a quarantined model that reads untrusted content.
+- **Feature:** a direction in a model's activations that corresponds to an interpretable concept.
+- **Harness:** the code around an agent: loop, tools, context policy, memory, delegation and permissions.
+- **Induction head:** an attention mechanism that continues a pattern seen earlier in the context.
+- **Instruction hierarchy:** training a model to prioritise privileged instructions over lower-privileged ones.
+- **Many-shot prompting:** in-context learning with hundreds or thousands of examples.
+- **Pareto frontier:** the set of options for which no alternative is better on every objective at once.
+- **Position bias:** a judge's tendency to prefer answers in a particular position.
+- **Process supervision:** feedback on each reasoning step rather than only the final answer.
+- **Residual stream:** the running vector at each token position that a transformer's layers read from and add to.
+- **Router:** a component that chooses which model handles a request before any model is called.
+- **Self-consistency:** sampling several reasoning paths and taking the most common answer.
+- **Semantic entropy:** uncertainty computed over clusters of answers that mean the same thing.
+- **Set-of-Mark prompting:** labelling image regions with visible marks so a model can refer to them by label.
+- **Soft prompt:** learned continuous vectors prepended to the input in place of words.
+- **Spotlighting:** transforming untrusted input so the model can tell where it came from.
+- **Taint tracking:** marking values derived from untrusted sources and propagating the mark through computation.
+- **Test-time compute:** inference spent beyond a single answer: reasoning, sampling, verification.
+- **Verbosity bias:** a judge's tendency to prefer longer answers.

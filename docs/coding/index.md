@@ -7,7 +7,7 @@ hide:
 
 <p class="lead">Practitioner books on programming, from writing your first programs to designing clean software, working with developer tools and understanding the machine underneath, then building games in Python, the browser, Unity, Godot and Roblox, with Lua and Blender alongside.</p>
 
-<div class="stats"><span><b>20</b> books</span><span><b>426</b> chapters and appendices</span><span>Edition of <b>December 2026</b></span></div>
+<div class="stats"><span><b>21</b> books</span><span><b>448</b> chapters and appendices</span><span>Edition of <b>December 2026</b></span></div>
 
 ## General programming
 
@@ -114,6 +114,14 @@ hide:
     The sequel to Modding Games: binary formats, modding tools, Harmony and Mixin code mods, mod APIs, multiplayer, saves, performance, testing and security, within the same rules.
 
     <small>23 chapters and appendices</small>
+
+-   **[Expert Game Modding: Platforms, Engines and Ecosystems](../coding/expert-game-modding/index.md)**
+
+    ---
+
+    The third modding book: engine architecture, dependency resolution, virtual file systems, structured patching, hot reload, modpacks, crash triage, porting and leading large mod teams.
+
+    <small>22 chapters and appendices</small>
 
 -   **[3D Animation: From First Keyframe to Demo Reel](../coding/3d-animation/index.md)**
 

@@ -295,6 +295,32 @@ nav:
       - "Appendix C: Glossary": books/advanced-prompting/21-appendix-c-glossary.md
       - "Appendix D: Sources and further reading": books/advanced-prompting/22-appendix-d-sources-and-further-reading.md
       - "Appendix E: What was and was not checked": books/advanced-prompting/23-appendix-e-what-was-and-was-not-checked.md
+    - "Expert Prompting: The Science of Steering Language Models":
+      - "Overview": books/expert-prompting/index.md
+      - "Preface": books/expert-prompting/01-preface.md
+      - "Part I: The science of prompting": books/expert-prompting/02-part-i-the-science-of-prompting.md
+      - "Chapter 1: The evidence base": books/expert-prompting/03-chapter-1-the-evidence-base.md
+      - "Chapter 2: Instruments": books/expert-prompting/04-chapter-2-instruments.md
+      - "Chapter 3: Inside the model": books/expert-prompting/05-chapter-3-inside-the-model.md
+      - "Chapter 4: Reasoning models and thinking budgets": books/expert-prompting/06-chapter-4-reasoning-models-and-thinking-budgets.md
+      - "Part II: Spending compute wisely": books/expert-prompting/07-part-ii-spending-compute-wisely.md
+      - "Chapter 5: Test-time compute": books/expert-prompting/08-chapter-5-test-time-compute.md
+      - "Chapter 6: Cascades, routing and inference economics": books/expert-prompting/09-chapter-6-cascades-routing-and-inference-economics.md
+      - "Part III: Frontier systems": books/expert-prompting/10-part-iii-frontier-systems.md
+      - "Chapter 7: Long-horizon agents and harness design": books/expert-prompting/11-chapter-7-long-horizon-agents-and-harness-design.md
+      - "Chapter 8: Expert multimodal prompting": books/expert-prompting/12-chapter-8-expert-multimodal-prompting.md
+      - "Chapter 9: Specifying behaviour": books/expert-prompting/13-chapter-9-specifying-behaviour.md
+      - "Chapter 10: Security architecture for prompted systems": books/expert-prompting/14-chapter-10-security-architecture-for-prompted-systems.md
+      - "Part IV: Optimisation, adaptation and research": books/expert-prompting/15-part-iv-optimisation-adaptation-and-research.md
+      - "Chapter 11: Prompt optimisation research": books/expert-prompting/16-chapter-11-prompt-optimisation-research.md
+      - "Chapter 12: Beyond the prompt": books/expert-prompting/17-chapter-12-beyond-the-prompt.md
+      - "Chapter 13: Evaluation at the frontier": books/expert-prompting/18-chapter-13-evaluation-at-the-frontier.md
+      - "Chapter 14: Doing prompt research": books/expert-prompting/19-chapter-14-doing-prompt-research.md
+      - "Appendix A: Decision guides": books/expert-prompting/20-appendix-a-decision-guides.md
+      - "Appendix B: Exercise solutions": books/expert-prompting/21-appendix-b-exercise-solutions.md
+      - "Appendix C: Glossary": books/expert-prompting/22-appendix-c-glossary.md
+      - "Appendix D: Sources and further reading": books/expert-prompting/23-appendix-d-sources-and-further-reading.md
+      - "Appendix E: What was and was not checked": books/expert-prompting/24-appendix-e-what-was-and-was-not-checked.md
     - "Data for AI":
       - "Overview": books/data-for-ai/index.md
       - "Preface": books/data-for-ai/01-preface.md
@@ -627,6 +653,30 @@ nav:
         - "Appendix D: Tinkerton 2 Listings": coding/advanced-game-modding/21-appendix-d-tinkerton-2-listings.md
         - "Appendix E: Resources": coding/advanced-game-modding/22-appendix-e-resources.md
         - "Appendix F: What Was and Was Not Run": coding/advanced-game-modding/23-appendix-f-what-was-and-was-not-run.md
+      - "Expert Game Modding":
+        - "Overview": coding/expert-game-modding/index.md
+        - "Preface": coding/expert-game-modding/01-preface.md
+        - "Chapter 1: The Law, Licences and Terms Behind Expert Work": coding/expert-game-modding/02-chapter-1-the-law-licences-and-terms-behind-expert-work.md
+        - "Chapter 2: Engine Architecture for Modders": coding/expert-game-modding/03-chapter-2-engine-architecture-for-modders.md
+        - "Chapter 3: Dependency Resolution That Explains Itself": coding/expert-game-modding/04-chapter-3-dependency-resolution-that-explains-itself.md
+        - "Chapter 4: Virtual File Systems and Overlays": coding/expert-game-modding/05-chapter-4-virtual-file-systems-and-overlays.md
+        - "Chapter 5: Structured Patching of Game Data": coding/expert-game-modding/06-chapter-5-structured-patching-of-game-data.md
+        - "Chapter 6: Hot Reload and Live Mod Development": coding/expert-game-modding/07-chapter-6-hot-reload-and-live-mod-development.md
+        - "Chapter 7: Resource Budgets and Isolation for Script Mods": coding/expert-game-modding/08-chapter-7-resource-budgets-and-isolation-for-script-mods.md
+        - "Chapter 8: Content-Addressed Distribution and Delta Updates": coding/expert-game-modding/09-chapter-8-content-addressed-distribution-and-delta-updates.md
+        - "Chapter 9: Modpacks: Reproducible, Testable, Bisectable": coding/expert-game-modding/10-chapter-9-modpacks-reproducible-testable-bisectable.md
+        - "Chapter 10: Crash Triage at Scale": coding/expert-game-modding/11-chapter-10-crash-triage-at-scale.md
+        - "Chapter 11: Porting Mods Across Game Updates": coding/expert-game-modding/12-chapter-11-porting-mods-across-game-updates.md
+        - "Chapter 12: Source Ports and Engine Reimplementations": coding/expert-game-modding/13-chapter-12-source-ports-and-engine-reimplementations.md
+        - "Chapter 13: Leading a Large Mod Team": coding/expert-game-modding/14-chapter-13-leading-a-large-mod-team.md
+        - "Chapter 14: From Mod to Career and Commercial Game": coding/expert-game-modding/15-chapter-14-from-mod-to-career-and-commercial-game.md
+        - "Chapter 15: Capstone: Tinkerton 3, a Moddable Game Platform": coding/expert-game-modding/16-chapter-15-capstone-tinkerton-3-a-moddable-game-platform.md
+        - "Appendix A: Exercise Solutions": coding/expert-game-modding/17-appendix-a-exercise-solutions.md
+        - "Appendix B: Glossary": coding/expert-game-modding/18-appendix-b-glossary.md
+        - "Appendix C: Checklists": coding/expert-game-modding/19-appendix-c-checklists.md
+        - "Appendix D: Tinkerton 3 Listings": coding/expert-game-modding/20-appendix-d-tinkerton-3-listings.md
+        - "Appendix E: Resources": coding/expert-game-modding/21-appendix-e-resources.md
+        - "Appendix F: What Was and Was Not Run": coding/expert-game-modding/22-appendix-f-what-was-and-was-not-run.md
       - "3D Animation":
         - "Overview": coding/3d-animation/index.md
         - "Preface": coding/3d-animation/01-preface.md

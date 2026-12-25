@@ -7,7 +7,7 @@ hide:
 
 <p class="lead">Practitioner books on artificial intelligence, from the mathematics underneath every model to building, evaluating and governing real systems.</p>
 
-<div class="stats"><span><b>13</b> books</span><span><b>237</b> chapters and appendices</span><span>Edition of <b>December 2026</b></span></div>
+<div class="stats"><span><b>14</b> books</span><span><b>261</b> chapters and appendices</span><span>Edition of <b>December 2026</b></span></div>
 
 [New here? Start with the library guide](../guide.md){ .md-button }
 
@@ -106,6 +106,14 @@ hide:
     The sequel to Prompting AI Well: context engineering, prompt pipelines, agents, rigorous evaluation and running prompts in production.
 
     <small>23 chapters and appendices</small>
+
+-   **[Expert Prompting: The Science of Steering Language Models](../books/expert-prompting/index.md)**
+
+    ---
+
+    The third prompting book: the evidence base, reasoning models and test-time compute, long-horizon agents, specifying behaviour, security architecture, prompt optimisation and doing prompt research.
+
+    <small>24 chapters and appendices</small>
 
 -   **[Data for AI: A Practitioner’s Guide](../books/data-for-ai/index.md)**
 

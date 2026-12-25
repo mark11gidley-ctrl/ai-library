@@ -63,6 +63,10 @@ AI_BOOKS = [
      "The sequel to Prompting AI Well: context engineering, prompt pipelines, agents, rigorous "
      "evaluation and running prompts in production.",
      "Engineering"),
+    ("14-expert-prompting.md", "expert-prompting", "Expert Prompting: The Science of Steering Language Models",
+     "The third prompting book: the evidence base, reasoning models and test-time compute, long-horizon "
+     "agents, specifying behaviour, security architecture, prompt optimisation and doing prompt research.",
+     "Engineering"),
     ("09-data.md", "data-for-ai", "Data for AI",
      "Collecting, cleaning, labeling, filtering, governing and evaluating the data "
      "that models are trained and tested on.", "Engineering"),
@@ -132,6 +136,11 @@ CODING_BOOKS = [
      "Advanced Game Modding",
      "The sequel to Modding Games: binary formats, modding tools, Harmony and Mixin code mods, "
      "mod APIs, multiplayer, saves, performance, testing and security, within the same rules.",
+     "Game development"),
+    ("21-expert-game-modding.md", "expert-game-modding",
+     "Expert Game Modding",
+     "The third modding book: engine architecture, dependency resolution, virtual file systems, "
+     "structured patching, hot reload, modpacks, crash triage, porting and leading large mod teams.",
      "Game development"),
     ("18-3d-animation.md", "3d-animation",
      "3D Animation",

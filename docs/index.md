@@ -8,7 +8,7 @@ hide:
 
 <p class="lead">Practitioner books on artificial intelligence, programming and security, from the mathematics underneath every model and the code underneath every program to building, evaluating, securing and governing real systems. Free to read, searchable, and written for students, engineers and researchers.</p>
 
-<div class="stats"><span><b>37</b> books</span><span><b>3</b> shelves</span><span><b>755</b> chapters and appendices</span><span>Edition of <b>December 2026</b></span></div>
+<div class="stats"><span><b>39</b> books</span><span><b>3</b> shelves</span><span><b>801</b> chapters and appendices</span><span>Edition of <b>December 2026</b></span></div>
 
 ## Shelves
 
@@ -20,7 +20,7 @@ hide:
 
     Artificial intelligence from the mathematics up: models, data, hardware, agents, research and safety.
 
-    <small>13 books · 237 chapters and appendices</small>
+    <small>14 books · 261 chapters and appendices</small>
 
     **Foundations**
 
@@ -40,6 +40,7 @@ hide:
     - [Building AI Systems](books/building-ai-systems/index.md)
     - [Prompting AI Well: A Practical Handbook](books/prompting-ai-well/index.md)
     - [Advanced Prompting: Engineering Reliable Prompts at Scale](books/advanced-prompting/index.md)
+    - [Expert Prompting: The Science of Steering Language Models](books/expert-prompting/index.md)
     - [Data for AI](books/data-for-ai/index.md)
     - [AI Hardware and Efficient On-Device AI](books/ai-hardware-on-device/index.md)
 
@@ -55,7 +56,7 @@ hide:
 
     Programming from first principles: Python, algorithms, software design, developer tools and how computers work, plus game development from the game loop to game AI, and Lua, Roblox and Blender from first steps to advanced.
 
-    <small>20 books · 426 chapters and appendices</small>
+    <small>21 books · 448 chapters and appendices</small>
 
     **General programming**
 
@@ -74,6 +75,7 @@ hide:
     - [Game AI](coding/game-ai/index.md)
     - [Modding Games](coding/modding-games/index.md)
     - [Advanced Game Modding](coding/advanced-game-modding/index.md)
+    - [Expert Game Modding](coding/expert-game-modding/index.md)
     - [3D Animation](coding/3d-animation/index.md)
     - [Advanced 3D Animation](coding/advanced-3d-animation/index.md)
 
